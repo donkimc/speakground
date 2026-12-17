@@ -1,8 +1,9 @@
 "use client";
 
-import { Button, KoreanHint } from "@fluentloop/ui";
+import { KoreanHint } from "@fluentloop/ui";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+
+import { BackArrow } from "@/components/back-arrow";
 
 /**
  * Back returns to the previous SpeakGround page. End leaves this activity
@@ -17,26 +18,25 @@ export function ActivityBar({
   endHref: string;
   endLabel: string;
 }) {
-  const router = useRouter();
-
-  function goBack() {
-    const referrer = document.referrer;
-    if (referrer.startsWith(window.location.origin) && window.history.length > 1) {
-      router.back();
-      return;
-    }
-    router.push(fallbackHref);
-  }
-
   return (
     <div className="mb-6 space-y-2">
-      <div className="flex gap-2">
-        <Button type="button" variant="secondary" className="flex-1" onClick={goBack}>
-          Back
-        </Button>
-        <Button asChild variant="secondary" className="flex-1">
-          <Link href={endHref}>{endLabel}</Link>
-        </Button>
+      <div className="flex items-center justify-between">
+        <BackArrow fallbackHref={fallbackHref} />
+        <Link
+          href={endHref}
+          aria-label={endLabel}
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <svg viewBox="0 0 24 24" className="size-6" aria-hidden="true">
+            <path
+              d="M6 6l12 12M18 6 6 18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+            />
+          </svg>
+        </Link>
       </div>
       <KoreanHint>이전 페이지로 돌아가거나, 여기서 끝낼 수 있어요.</KoreanHint>
     </div>
