@@ -67,3 +67,18 @@ export function adjustLevelFromScore(
   }
   return current;
 }
+
+/**
+ * Move at most one band after one AI-voice conversation.
+ * A missing level starts at B1. The result never leaves A2–C1.
+ */
+export function adjustLevelFromMove(
+  level: LevelBand | null | undefined,
+  move: "up" | "stay" | "down",
+): LevelBand {
+  const current = level ?? DEFAULT_LEVEL;
+  const index = LEVEL_BANDS.indexOf(current);
+  if (move === "up") return LEVEL_BANDS[Math.min(index + 1, LEVEL_BANDS.length - 1)] ?? current;
+  if (move === "down") return LEVEL_BANDS[Math.max(index - 1, 0)] ?? current;
+  return current;
+}

@@ -19,7 +19,7 @@ export function hostStudyBriefPrompt(meetup: {
     "",
     "The pack is for Korean adults around B1–B2 who will talk in person. Another system will turn your instructions into vocabulary, idioms, discussion questions, and a short quiz on those words and idioms.",
     "",
-    "Read the meetup contents below and write a brief that says what the pack must include. Name the situations, ideas, words, and phrases that belong. Stay inside these contents. Do not switch to a different topic.",
+    "Read the meetup contents below and write a brief that says what the pack must include. Name the situations, ideas, words, and phrases that belong. The same brief also shapes a spoken AI conversation, so include what they should talk about, how they might say it, and any sounds to practice. Stay inside these contents. Do not switch to a different topic.",
     "",
     `Meetup title: ${title}`,
     `Topic: ${topic}`,

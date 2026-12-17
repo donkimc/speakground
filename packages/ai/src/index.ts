@@ -6,4 +6,5 @@ export * from "./prompts";
 export * from "./provider";
 export * from "./schemas";
 export * from "./study-pack";
+export * from "./talk-study";
 export * from "./writing-feedback";

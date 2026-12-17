@@ -4,6 +4,7 @@ import { Badge, Button, Flashcard, KoreanHint, ListenButton } from "@fluentloop/
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
+import { PromptBox } from "@/components/prompt-box";
 import type { StudyCardView, StudyView } from "@/lib/study";
 
 import { StudyPackMaker } from "./study-pack-maker";
@@ -127,6 +128,25 @@ export function StudyPackView({ view, showKorean }: { view: StudyView; showKorea
       ) : (
         errorBox
       )}
+
+      {view.voicePrompt ? (
+        <section className="space-y-2" aria-labelledby="voice-heading">
+          <h2 id="voice-heading" className="text-lg font-semibold">
+            AI voice conversation
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Copy this into ChatGPT, Claude, or another voice chat. It runs a spoken conversation
+            on this topic: expression, pronunciation, and the ideas in the instructions.
+          </p>
+          {showKorean ? (
+            <KoreanHint>
+              ChatGPT, Claude, 또는 음성 대화에 붙여 넣으세요. 표현, 발음, 그리고 이 주제로
+              말합니다.
+            </KoreanHint>
+          ) : null}
+          <PromptBox id="voice-prompt" label="AI voice prompt" value={view.voicePrompt} />
+        </section>
+      ) : null}
 
       <nav aria-label="Study sections" className="sticky top-0 z-10 -mx-4 bg-background px-4 py-2">
         <ul className="flex gap-2">

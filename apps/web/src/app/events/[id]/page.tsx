@@ -2,16 +2,19 @@ import { Badge, Button, KoreanHint } from "@fluentloop/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { PhotoUploader } from "@/app/album/photo-uploader";
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
+import { FruitIcon } from "@/components/fruit-icon";
 import { PlaceMap } from "@/components/place-map";
 import { eventRoomId } from "@/lib/chat";
-import { loadEventDetail } from "@/lib/events";
+import { type EventPerson, loadEventDetail } from "@/lib/events";
 import { memberOrRedirect } from "@/lib/member";
 import { resolvePlacePoint } from "@/lib/places";
 import { studyLink } from "@/lib/study";
 
 import { EventActions } from "./event-actions";
+import { MakeHost } from "./make-host";
 import { RemovePerson } from "./remove-person";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +73,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           rsvpOpen={event.rsvpOpen}
           cancelled={event.cancelled}
           canManage={event.canManage}
+          hosting={event.hostId === member.userId}
         />
       </div>
 
@@ -85,6 +89,12 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         <Button asChild variant="secondary" className="mt-3 w-full">
           <Link href={`/chat/${chatRoomId}`}>Event chat</Link>
         </Button>
+      ) : null}
+
+      {event.isEventHost || event.canManage ? (
+        <div className="mt-6">
+          <PhotoUploader events={[]} defaultEventId={event.id} locked />
+        </div>
       ) : null}
 
       <Button asChild variant="secondary" className="mt-3 w-full">
@@ -124,14 +134,22 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           <p className="text-sm text-muted-foreground">No one yet. Be the first.</p>
         ) : (
           <ul className="flex flex-wrap gap-2">
-            {event.goingPeople.map((person) => (
-              <li key={person.userId} className="inline-flex items-center gap-1">
-                <Badge>{person.name}</Badge>
-                {event.canManage && person.userId !== member.userId ? (
-                  <RemovePerson eventId={event.id} userId={person.userId} name={person.name} />
-                ) : null}
-              </li>
-            ))}
+            {[...event.goingPeople]
+              .sort((a, b) => hostRank(event, a.userId) - hostRank(event, b.userId))
+              .map((person) => (
+                <PersonChip
+                  key={person.userId}
+                  person={person}
+                  eventId={event.id}
+                  host={event.hostIds.includes(person.userId)}
+                  canAssign={event.isEventHost && !event.hostIds.includes(person.userId)}
+                  canRemove={
+                    event.canManage &&
+                    person.userId !== member.userId &&
+                    person.userId !== event.hostId
+                  }
+                />
+              ))}
           </ul>
         )}
       </section>
@@ -143,19 +161,69 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           </h2>
           <ol className="flex flex-wrap gap-2">
             {event.waitlist.map((person, index) => (
-              <li key={person.userId} className="inline-flex items-center gap-1">
-                <Badge variant="muted">
-                  {index + 1}. {person.name}
-                </Badge>
-                {event.canManage && person.userId !== member.userId ? (
-                  <RemovePerson eventId={event.id} userId={person.userId} name={person.name} />
-                ) : null}
-              </li>
+              <PersonChip
+                key={person.userId}
+                person={person}
+                eventId={event.id}
+                canRemove={
+                  event.canManage &&
+                  person.userId !== member.userId &&
+                  person.userId !== event.hostId
+                }
+                order={index + 1}
+              />
             ))}
           </ol>
         </section>
       ) : null}
       <AppNav />
     </main>
+  );
+}
+
+function hostRank(event: { hostId: string | null; hostIds: string[] }, userId: string) {
+  if (userId === event.hostId) return 0;
+  if (event.hostIds.includes(userId)) return 1;
+  return 2;
+}
+
+function PersonChip({
+  person,
+  eventId,
+  canRemove,
+  canAssign = false,
+  host = false,
+  order,
+}: {
+  person: EventPerson;
+  eventId: string;
+  canRemove: boolean;
+  canAssign?: boolean;
+  host?: boolean;
+  order?: number;
+}) {
+  const label = order ? `${order}. ${person.name}` : person.name;
+  return (
+    <li className="inline-flex items-center gap-2 rounded-full border border-border bg-card py-1 pr-3 pl-1">
+      {person.picture === "custom" ? (
+        // Custom pictures are served only to members of this group.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={`/api/profile/${person.userId}`}
+          alt=""
+          width={32}
+          height={32}
+          className="size-8 rounded-full object-cover"
+        />
+      ) : (
+        <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted">
+          <FruitIcon fruit={person.picture} className="size-8" />
+        </span>
+      )}
+      <span className="text-sm font-medium">{label}</span>
+      {host ? <Badge>Host</Badge> : null}
+      {canAssign ? <MakeHost eventId={eventId} userId={person.userId} name={person.name} /> : null}
+      {canRemove ? <RemovePerson eventId={eventId} userId={person.userId} name={person.name} /> : null}
+    </li>
   );
 }

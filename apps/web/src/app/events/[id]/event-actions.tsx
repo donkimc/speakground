@@ -10,12 +10,15 @@ export function EventActions({
   rsvpOpen,
   cancelled,
   canManage,
+  hosting,
 }: {
   eventId: string;
   myStatus: string | null;
   rsvpOpen: boolean;
   cancelled: boolean;
   canManage: boolean;
+  /** The member created this meetup, so they stay on it. */
+  hosting: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -49,22 +52,30 @@ export function EventActions({
       {joined ? (
         <div className="space-y-2">
           <p className="font-medium" role="status">
-            {myStatus === "going" ? "You're going." : "You're on the waitlist."}
+            {hosting && myStatus === "going"
+              ? "You're hosting."
+              : myStatus === "going"
+                ? "You're going."
+                : "You're on the waitlist."}
           </p>
           <KoreanHint>
-            {myStatus === "going"
-              ? "참석으로 등록됐어요."
-              : "대기 명단에 있어요. 자리가 나면 자동으로 참석돼요."}
+            {hosting && myStatus === "going"
+              ? "만든 모임의 호스트는 참석을 취소할 수 없어요."
+              : myStatus === "going"
+                ? "참석으로 등록됐어요."
+                : "대기 명단에 있어요. 자리가 나면 자동으로 참석돼요."}
           </KoreanHint>
-          <Button
-            type="button"
-            variant="secondary"
-            className="w-full"
-            disabled={pending}
-            onClick={() => send(`/api/events/${eventId}/rsvp`, "POST", { going: false })}
-          >
-            {myStatus === "going" ? "I can't go" : "Leave the waitlist"}
-          </Button>
+          {hosting && myStatus === "going" ? null : (
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              disabled={pending}
+              onClick={() => send(`/api/events/${eventId}/rsvp`, "POST", { going: false })}
+            >
+              {myStatus === "going" ? "I can't go" : "Leave the waitlist"}
+            </Button>
+          )}
         </div>
       ) : rsvpOpen ? (
         <Button

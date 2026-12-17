@@ -141,6 +141,20 @@
       "when": 1760640000000,
       "tag": "0018_group_intro",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1760650000000,
+      "tag": "0019_event_kinds",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1760660000000,
+      "tag": "0020_event_hosts",
+      "breakpoints": true
     }
   ]
 }

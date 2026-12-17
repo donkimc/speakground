@@ -5,6 +5,8 @@ import { Button, KoreanHint, Label, Textarea } from "@fluentloop/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { PromptBox } from "@/components/prompt-box";
+
 export function StudyPackMaker({
   eventId,
   topic,
@@ -21,19 +23,8 @@ export function StudyPackMaker({
   const router = useRouter();
   const [mode, setMode] = useState<"instructions" | "auto">("instructions");
   const [instructions, setInstructions] = useState("");
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
-
-  async function copyPrompt() {
-    try {
-      await navigator.clipboard.writeText(briefPrompt);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-      setError("Select the prompt and copy it.");
-    }
-  }
 
   async function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -101,7 +92,8 @@ export function StudyPackMaker({
         <>
           <p className="text-sm text-muted-foreground">
             Copy this prompt into ChatGPT or Claude. It asks that AI to write instructions from
-            this meetup. Paste the answer below, then make the pack.
+            this meetup. Paste the answer below. Those instructions make the study pack and the
+            voice conversation together.
           </p>
           {showKorean ? (
             <KoreanHint>
@@ -111,10 +103,7 @@ export function StudyPackMaker({
           ) : null}
           <div className="space-y-2">
             <Label htmlFor="study-brief-prompt">Prompt</Label>
-            <Textarea id="study-brief-prompt" readOnly rows={10} value={briefPrompt} />
-            <Button type="button" variant="secondary" onClick={() => void copyPrompt()}>
-              {copied ? "Copied" : "Copy prompt"}
-            </Button>
+            <PromptBox id="study-brief-prompt" label="Prompt" value={briefPrompt} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="study-instructions">Instructions</Label>

@@ -1,10 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  canAssignEventHost,
+  canSeeEvent,
   formatEventTime,
+  normalizeMeetingUrl,
   parseKoreaDateTime,
   rsvpOpen,
   rsvpStatusFor,
+  seatsOpen,
   seatsToFill,
   seriesStarts,
   toKoreaDateTimeInput,
@@ -87,6 +91,58 @@ describe("RSVP capacity", () => {
     expect(rsvpOpen({ status: "scheduled", endsAt }, new Date("2026-12-20T11:00:00Z"))).toBe(true);
     expect(rsvpOpen({ status: "scheduled", endsAt }, new Date("2026-12-20T12:00:00Z"))).toBe(false);
     expect(rsvpOpen({ status: "cancelled", endsAt }, new Date("2026-12-19T00:00:00Z"))).toBe(false);
+  });
+});
+
+describe("event hosts", () => {
+  it("lets a meetup host name someone who is going, without touching a group role", () => {
+    expect(
+      canAssignEventHost({
+        actorIsEventHost: true,
+        targetStatus: "going",
+        targetIsEventHost: false,
+      }),
+    ).toBe(true);
+    expect(
+      canAssignEventHost({
+        actorIsEventHost: true,
+        targetStatus: "waitlist",
+        targetIsEventHost: false,
+      }),
+    ).toBe(false);
+    expect(
+      canAssignEventHost({
+        actorIsEventHost: false,
+        targetStatus: "going",
+        targetIsEventHost: false,
+      }),
+    ).toBe(false);
+    expect(
+      canAssignEventHost({
+        actorIsEventHost: true,
+        targetStatus: "going",
+        targetIsEventHost: true,
+      }),
+    ).toBe(false);
+  });
+});
+
+describe("who can see a meetup", () => {
+  it("hides a private meetup until someone is invited", () => {
+    expect(canSeeEvent({ visibility: "public", canManage: false, invited: false })).toBe(true);
+    expect(canSeeEvent({ visibility: "private", canManage: false, invited: false })).toBe(false);
+    expect(canSeeEvent({ visibility: "private", canManage: false, invited: true })).toBe(true);
+    expect(canSeeEvent({ visibility: "private", canManage: true, invited: false })).toBe(true);
+  });
+
+  it("treats zero seats as closed and keeps a meeting link to http(s)", () => {
+    expect(seatsOpen(0)).toBe(false);
+    expect(seatsOpen(null)).toBe(true);
+    expect(seatsOpen(4)).toBe(true);
+    expect(normalizeMeetingUrl("https://meet.example.com/room")).toBe(
+      "https://meet.example.com/room",
+    );
+    expect(normalizeMeetingUrl("javascript:alert(1)")).toBeNull();
   });
 });
 

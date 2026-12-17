@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  adjustLevelFromMove,
   adjustLevelFromScore,
   bandForRating,
   isLevelBand,
@@ -45,6 +46,15 @@ describe("adjustLevelFromScore", () => {
     expect(adjustLevelFromScore("B2", 3, 0)).toBe("B2");
     expect(adjustLevelFromScore("B2", -1, 8)).toBe("B2");
     expect(adjustLevelFromScore(null, 9, 8)).toBe("B1");
+  });
+
+  it("moves one band after a voice conversation", () => {
+    expect(adjustLevelFromMove("B1", "up")).toBe("B1+");
+    expect(adjustLevelFromMove("B1", "stay")).toBe("B1");
+    expect(adjustLevelFromMove("B1", "down")).toBe("A2");
+    expect(adjustLevelFromMove("A2", "down")).toBe("A2");
+    expect(adjustLevelFromMove("C1", "up")).toBe("C1");
+    expect(adjustLevelFromMove(null, "stay")).toBe("B1");
   });
 
   it("recognizes only the bands this app uses", () => {

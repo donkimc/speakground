@@ -19,6 +19,7 @@ import {
   STUDY_INSTRUCTION_MAX,
   STUDY_INSTRUCTION_MIN,
   STUDY_QUIZ_COUNT,
+  voicePrompt,
 } from "@fluentloop/core";
 import {
   findEvent,
@@ -89,6 +90,7 @@ export type StudyView =
       result: { score: number; total: number; review: QuizReview[] } | null;
       canManage: boolean;
       model: string;
+      voicePrompt: string;
     };
 
 function parsePack(content: unknown): StudyPack | null {
@@ -167,6 +169,7 @@ export async function loadStudy(member: Member, eventId: string): Promise<StudyV
         : null,
     canManage,
     model: row.model,
+    voicePrompt: row.voicePrompt,
   };
 }
 
@@ -232,6 +235,7 @@ export async function generateStudyPack(
       }),
     );
     if (problems.length === 0) {
+      const notes = event.handoutMd.trim() || event.description;
       await saveDraftPack(db, {
         eventId,
         groupId: member.groupId,
@@ -239,6 +243,15 @@ export async function generateStudyPack(
         content: result.data,
         promptId: STUDY_PACK_PROMPT_ID,
         model: result.model,
+        voicePrompt: voicePrompt({
+          title: event.title,
+          topic: topic || event.title,
+          details: notes,
+          instructions: brief,
+          level: "B1–B2",
+          format: event.format === "online" ? "online" : "in_person",
+          attendance: null,
+        }),
       });
       return { ok: true };
     }

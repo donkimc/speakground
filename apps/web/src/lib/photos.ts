@@ -1,4 +1,5 @@
 import {
+  can,
   canRemove,
   formatChatTime,
   PHOTO_CAPTION_MAX,
@@ -13,6 +14,7 @@ import {
   findEvent,
   findPhoto,
   insertPhoto,
+  listEventHostIds,
   listPhotos,
 } from "@fluentloop/db";
 
@@ -112,6 +114,12 @@ export async function uploadPhoto(member: Member, form: FormData): Promise<Resul
   if (eventIdRaw) {
     const event = await findEvent(getDb(), member.groupId, eventIdRaw);
     if (!event) return { ok: false, status: 404, error: "That event no longer exists." };
+    const hostIds = await listEventHostIds(getDb(), event.id);
+    const isEventHost =
+      hostIds.includes(member.userId) || event.createdBy === member.userId;
+    if (!isEventHost && !can(member.role, "active", "events.manage")) {
+      return { ok: false, status: 403, error: "A host adds photos for a meetup." };
+    }
     eventId = event.id;
   }
 

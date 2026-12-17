@@ -25,6 +25,31 @@ export async function insertPhoto(db: Database, row: typeof photos.$inferInsert)
   await db.insert(photos).values(row);
 }
 
+/** Newest live photo for each event, when one has been uploaded. */
+export async function latestEventPhotoIds(
+  db: Database,
+  groupId: string,
+  eventIds: readonly string[],
+) {
+  const covers = new Map<string, string>();
+  if (eventIds.length === 0) return covers;
+  const rows = await db
+    .select({ eventId: photos.eventId, id: photos.id })
+    .from(photos)
+    .where(
+      and(
+        eq(photos.groupId, groupId),
+        isNull(photos.deletedAt),
+        inArray(photos.eventId, [...eventIds]),
+      ),
+    )
+    .orderBy(desc(photos.createdAt));
+  for (const row of rows) {
+    if (row.eventId && !covers.has(row.eventId)) covers.set(row.eventId, row.id);
+  }
+  return covers;
+}
+
 /** Live photos in the group, newest first. Optionally only one event's. */
 export async function listPhotos(
   db: Database,

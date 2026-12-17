@@ -165,8 +165,21 @@ export const events = pgTable(
     longitude: doublePrecision("longitude"),
     startsAt: timestamp("starts_at", { withTimezone: true }).notNull(),
     endsAt: timestamp("ends_at", { withTimezone: true }).notNull(),
-    /** Null means no limit. */
+    /** Participation seats. Null means no limit. */
     capacity: integer("capacity"),
+    /**
+     * Audit seats. Null means no limit. 0 means nobody can audit.
+     * Existing meetups start at 0 until a host opens audit seats.
+     */
+    auditCapacity: integer("audit_capacity"),
+    /** "public" (every member) or "private" (invited people and hosts). */
+    visibility: text("visibility").notNull().default("public"),
+    /** "in_person" or "online". */
+    format: text("format").notNull().default("in_person"),
+    /** Call link for an online meetup. Empty for an in-person meetup. */
+    meetingUrl: text("meeting_url").notNull().default(""),
+    /** Markdown handout. Empty when the written details are the handout. */
+    handoutMd: text("handout_md").notNull().default(""),
     /** "scheduled" or "cancelled". */
     status: text("status").notNull().default("scheduled"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
@@ -190,11 +203,71 @@ export const eventRsvps = pgTable(
     requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
     /** A host removed this person. They cannot take a seat again. */
     removedByHost: boolean("removed_by_host").notNull().default(false),
+    /** "participation" (live meetup) or "audit" (study the topic). */
+    attendance: text("attendance").notNull().default("participation"),
   },
   (table) => [
     primaryKey({ columns: [table.eventId, table.userId] }),
     index("event_rsvps_user_idx").on(table.userId),
   ],
+);
+
+/**
+ * Hosts of one meetup. This is not a group admin role.
+ * The creator is always included. They can name other people who are going.
+ */
+export const eventHosts = pgTable(
+  "event_hosts",
+  {
+    eventId: text("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    assignedBy: text("assigned_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.eventId, table.userId] })],
+);
+
+/** People invited to a private meetup. Public meetups do not use this table. */
+export const eventInvites = pgTable(
+  "event_invites",
+  {
+    eventId: text("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    invitedBy: text("invited_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.eventId, table.userId] })],
+);
+
+/**
+ * One pasted AI-voice feedback per person per meetup.
+ * `study` is the customized pack made from that feedback.
+ */
+export const eventTalkSessions = pgTable(
+  "event_talk_sessions",
+  {
+    eventId: text("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    feedback: text("feedback").notNull(),
+    level: text("level").notNull(),
+    study: jsonb("study").notNull(),
+    promptId: text("prompt_id").notNull(),
+    model: text("model").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.eventId, table.userId] })],
 );
 
 /** Who was at a meetup. `method` is "qr" (scanned) or "manual" (host marked). */
@@ -235,6 +308,8 @@ export const eventStudyPacks = pgTable("event_study_packs", {
   content: jsonb("content").notNull(),
   promptId: text("prompt_id").notNull(),
   model: text("model").notNull(),
+  /** Spoken-conversation prompt made with this pack from the host's instructions. */
+  voicePrompt: text("voice_prompt").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   publishedAt: timestamp("published_at", { withTimezone: true }),
 });
@@ -671,6 +746,9 @@ export const schema = {
   joinQuestions,
   events,
   eventRsvps,
+  eventHosts,
+  eventInvites,
+  eventTalkSessions,
   attendance,
   eventStudyPacks,
   eventConversationReviews,

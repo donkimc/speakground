@@ -1,0 +1,30 @@
+{
+  "feedback": "You ordered clearly and asked a follow-up question. Practice the word decaf and stay at this level.",
+  "study": {
+    "move": "stay",
+    "summary": {
+      "en": "Keep the clear order, and practice asking for decaf without switching to Korean.",
+      "ko": "주문을 분명하게 유지하고, 한국어로 바꾸지 않고 디카페인을 요청하는 연습을 하세요."
+    },
+    "cards": [
+      {
+        "term": "decaf",
+        "meaningEn": "Coffee without caffeine.",
+        "meaningKo": "카페인이 없는 커피.",
+        "example": "Can I get a decaf latte?"
+      },
+      {
+        "term": "for here",
+        "meaningEn": "You will drink it in the cafe.",
+        "meaningKo": "카페에서 마시고 갈 때 쓰는 말입니다.",
+        "example": "For here, please."
+      },
+      {
+        "term": "to go",
+        "meaningEn": "You will take the drink with you.",
+        "meaningKo": "음료를 가져갈 때 쓰는 말입니다.",
+        "example": "Could I get this to go?"
+      }
+    ]
+  }
+}

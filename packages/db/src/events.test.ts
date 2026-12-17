@@ -69,6 +69,20 @@ describe("changeRsvp", () => {
     expect(await statuses(db)).toEqual({ a: "going", b: "going", c: "waitlist" });
   });
 
+  it("keeps audit seats separate from participation", async () => {
+    const db = await setup(1);
+    await updateEventCapacity(
+      db,
+      { groupId: "main", eventId: "e1", capacity: 1, auditCapacity: 1 },
+      rules,
+    );
+    const go = (userId: string, attendance: "participation" | "audit") =>
+      changeRsvp(db, { groupId: "main", eventId: "e1", userId, going: true, attendance }, rules);
+    expect(await go("a", "participation")).toBe("going");
+    expect(await go("b", "participation")).toBe("waitlist");
+    expect(await go("c", "audit")).toBe("going");
+  });
+
   it("keeps a removed person from taking a seat again", async () => {
     const db = await setup(2);
     await changeRsvp(db, { groupId: "main", eventId: "e1", userId: "a", going: true }, rules);

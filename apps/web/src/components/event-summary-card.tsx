@@ -20,6 +20,17 @@ export function EventSummaryCard({ event }: { event: EventSummary }) {
         place={event.location}
         topic={event.topic}
         cancelled={event.cancelled}
+        image={
+          event.photoId ? (
+            // Served by the auth-checked photo route. next/image cannot send the session.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={`/api/photos/${event.photoId}?size=thumb`}
+              alt=""
+              className="size-full object-cover"
+            />
+          ) : null
+        }
         footer={
           <>
             <Badge variant="muted">{seats}</Badge>

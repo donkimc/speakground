@@ -1,4 +1,4 @@
-import { formatEventTime } from "@fluentloop/core";
+import { can, formatEventTime } from "@fluentloop/core";
 import { listPastEvents, listUpcomingEvents } from "@fluentloop/db";
 import { KoreanHint } from "@fluentloop/ui";
 import Link from "next/link";
@@ -50,7 +50,10 @@ export default async function AlbumPage({
       </div>
 
       {available ? (
-        <PhotoUploader events={eventOptions} defaultEventId={event?.id ?? ""} />
+        <PhotoUploader
+          events={can(member.role, "active", "events.manage") ? eventOptions : []}
+          defaultEventId={event?.id ?? ""}
+        />
       ) : (
         <p className="mb-6 text-sm text-muted-foreground">
           The photo album is not set up yet. Ask the host.

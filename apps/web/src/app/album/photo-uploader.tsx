@@ -30,9 +30,12 @@ async function encode(
 export function PhotoUploader({
   events,
   defaultEventId,
+  locked = false,
 }: {
   events: { id: string; label: string }[];
   defaultEventId: string;
+  /** This meetup only. The host adds its photos from the event page. */
+  locked?: boolean;
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -61,7 +64,8 @@ export function PhotoUploader({
         form.set("width", String(full.width));
         form.set("height", String(full.height));
         form.set("caption", caption);
-        if (eventId) form.set("eventId", eventId);
+        const meetupId = locked ? defaultEventId : eventId;
+        if (meetupId) form.set("eventId", meetupId);
         const response = await fetch("/api/photos", { method: "POST", body: form });
         const data = (await response.json().catch(() => ({}))) as { error?: string };
         if (!response.ok) {
@@ -83,22 +87,26 @@ export function PhotoUploader({
 
   return (
     <div className="space-y-3 rounded-lg border border-border bg-card px-4 py-4">
-      <div className="space-y-2">
-        <Label htmlFor="photo-event">Meetup</Label>
-        <select
-          id="photo-event"
-          className="flex h-11 w-full rounded-lg border border-border bg-card px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          value={eventId}
-          onChange={(e) => setEventId(e.target.value)}
-        >
-          <option value="">Not from a meetup</option>
-          {events.map((event) => (
-            <option key={event.id} value={event.id}>
-              {event.label}
-            </option>
-          ))}
-        </select>
-      </div>
+      {locked ? (
+        <p className="text-sm font-medium">Add a photo for this meetup</p>
+      ) : (
+        <div className="space-y-2">
+          <Label htmlFor="photo-event">Meetup</Label>
+          <select
+            id="photo-event"
+            className="flex h-11 w-full rounded-lg border border-border bg-card px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            value={eventId}
+            onChange={(e) => setEventId(e.target.value)}
+          >
+            <option value="">Not from a meetup</option>
+            {events.map((event) => (
+              <option key={event.id} value={event.id}>
+                {event.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       <div className="space-y-2">
         <Label htmlFor="photo-caption">Caption (optional)</Label>
         <Input

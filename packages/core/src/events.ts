@@ -1,3 +1,5 @@
+import { handoutProblem } from "./handout";
+
 /**
  * Meetup events: recurring dates, RSVP capacity and Korea-time formatting.
  * Korea has no daylight saving time, so a fixed +09:00 offset is exact.
@@ -13,6 +15,78 @@ export const MAX_SERIES_EVENTS = 6;
 
 export const RSVP_STATUSES = ["going", "waitlist", "cancelled"] as const;
 export type RsvpStatus = (typeof RSVP_STATUSES)[number];
+
+/** Public meetups are listed for every member. Private meetups are invitation only. */
+export const EVENT_VISIBILITIES = ["public", "private"] as const;
+export type EventVisibility = (typeof EVENT_VISIBILITIES)[number];
+
+/** In person uses a place. Online uses a meeting link. */
+export const MEETUP_FORMATS = ["in_person", "online"] as const;
+export type MeetupFormat = (typeof MEETUP_FORMATS)[number];
+
+/** Participation is the live meetup. Audit is studying the topic without a live seat. */
+export const ATTENDANCES = ["participation", "audit"] as const;
+export type Attendance = (typeof ATTENDANCES)[number];
+
+export function isAttendance(value: string): value is Attendance {
+  return (ATTENDANCES as readonly string[]).includes(value);
+}
+
+/**
+ * An event host may name someone who is going as another host of that meetup.
+ * This does not make them a group admin.
+ */
+export function canAssignEventHost(input: {
+  actorIsEventHost: boolean;
+  targetStatus: string | null;
+  targetIsEventHost: boolean;
+}): boolean {
+  return input.actorIsEventHost && input.targetStatus === "going" && !input.targetIsEventHost;
+}
+
+/** Private meetups are visible to hosts and to people the host invited. */
+export function canSeeEvent(input: {
+  visibility: string;
+  canManage: boolean;
+  invited: boolean;
+}): boolean {
+  if (input.visibility !== "private") return true;
+  return input.canManage || input.invited;
+}
+
+/** Zero seats means that way of joining is closed. Null means no limit. */
+export function seatsOpen(capacity: number | null): boolean {
+  return capacity !== 0;
+}
+
+const MEETING_URL_MAX = 500;
+
+/** An http(s) meeting link, or null when the text is not one. */
+export function normalizeMeetingUrl(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed || trimmed.length > MEETING_URL_MAX) return null;
+  let url: URL;
+  try {
+    url = new URL(trimmed);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  return url.toString();
+}
+
+/** A problem with the meeting link or the uploaded handout. Null means the meetup can be saved. */
+export function meetupFieldProblem(input: {
+  format: string;
+  meetingUrl: string;
+  handoutMd: string;
+}): "meeting" | "handout-long" | "handout-binary" | null {
+  if (input.format === "online" && !normalizeMeetingUrl(input.meetingUrl)) return "meeting";
+  const handout = handoutProblem(input.handoutMd);
+  if (handout === "long") return "handout-long";
+  if (handout === "binary") return "handout-binary";
+  return null;
+}
 
 /** Parse a `datetime-local` value ("2026-12-20T19:00") as Korea time. */
 export function parseKoreaDateTime(value: string): Date | null {

@@ -39,13 +39,15 @@ export async function saveDraftPack(
     content: unknown;
     promptId: string;
     model: string;
+    voicePrompt?: string;
   },
 ) {
+  const voicePrompt = input.voicePrompt ?? "";
   await db.transaction(async (tx) => {
     await tx.delete(studyQuizResponses).where(eq(studyQuizResponses.eventId, input.eventId));
     await tx
       .insert(eventStudyPacks)
-      .values({ ...input, status: "draft" })
+      .values({ ...input, voicePrompt, status: "draft" })
       .onConflictDoUpdate({
         target: eventStudyPacks.eventId,
         set: {
@@ -53,6 +55,7 @@ export async function saveDraftPack(
           content: input.content,
           promptId: input.promptId,
           model: input.model,
+          voicePrompt,
           status: "draft",
           createdAt: new Date(),
           publishedAt: null,

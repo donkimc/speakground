@@ -1,0 +1,25 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+import { assignEventHost } from "@/lib/events";
+import { requireMember } from "@/lib/member";
+
+const bodySchema = z.object({ userId: z.string().min(1).max(80) });
+
+export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const member = await requireMember("events.rsvp");
+    if (member instanceof NextResponse) return member;
+    const parsed = bodySchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Choose a participant." }, { status: 400 });
+    }
+    const { id } = await params;
+    const result = await assignEventHost(member, id, parsed.data.userId);
+    if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    console.error("[events]", error instanceof Error ? error.message : error);
+    return NextResponse.json({ error: "Could not name that host." }, { status: 503 });
+  }
+}

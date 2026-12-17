@@ -46,10 +46,14 @@ export {
   listDirectChats,
   setDirectChatStatus,
 } from "./direct-chats";
+export { addEventHost, listEventHostIds, removeEventHost } from "./event-hosts";
+export { insertEventInvite, isEventInvitee, listEventInvites } from "./event-invites";
 export {
   changeRsvp,
+  countByAttendance,
   countGoing,
   type EventRow,
+  type EventViewer,
   findEvent,
   findNextEvent,
   findRsvp,
@@ -57,6 +61,7 @@ export {
   listPastEvents,
   listRsvps,
   listUpcomingEvents,
+  listUserRsvpDetails,
   listUserRsvps,
   removeFromEvent,
   type RsvpRules,
@@ -116,6 +121,7 @@ export {
   findPhoto,
   findPhotosInGroup,
   insertPhoto,
+  latestEventPhotoIds,
   listPhotos,
   type PhotoRow,
 } from "./photos";
@@ -163,3 +169,4 @@ export {
   setPackPublished,
   type StudyPackRow,
 } from "./study-packs";
+export { findTalkSession, saveTalkSession } from "./talk-sessions";

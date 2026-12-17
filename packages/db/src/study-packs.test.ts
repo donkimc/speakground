@@ -52,10 +52,11 @@ describe("study packs", () => {
     const { db, draft } = await setup();
     await setPackPublished(db, "main", "e1", true);
     await saveQuizResponse(db, { eventId: "e1", userId: "ann", answers: [0], score: 1 });
-    await saveDraftPack(db, { ...draft, content: { v: 2 } });
+    await saveDraftPack(db, { ...draft, content: { v: 2 }, voicePrompt: "Talk about travel." });
     const pack = await findStudyPack(db, "main", "e1");
     expect(pack?.status).toBe("draft");
     expect(pack?.content).toEqual({ v: 2 });
+    expect(pack?.voicePrompt).toBe("Talk about travel.");
     expect(await findQuizResponse(db, "e1", "ann")).toBeNull();
   });
 });

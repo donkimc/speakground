@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 
 import { AppNav } from "@/components/app-nav";
 import { EventSummaryCard } from "@/components/event-summary-card";
-import { HomeCarousel } from "@/components/home-carousel";
 import { Logo } from "@/components/logo";
 import { PublicIntro } from "@/components/public-intro";
 import { listRooms } from "@/lib/chat";
@@ -14,7 +13,7 @@ import { COPY } from "@/lib/copy";
 import { currentLocale } from "@/lib/current-locale";
 import { getDb } from "@/lib/db";
 import { loadEventLists } from "@/lib/events";
-import { loadMemberHomeSlides, loadPublicHomeSlides } from "@/lib/home-slides";
+import { loadPublicHomeSlides } from "@/lib/home-slides";
 import { memberOrRedirect } from "@/lib/member";
 import { albumAvailable, loadPhotos } from "@/lib/photos";
 import { getSession } from "@/lib/session";
@@ -58,10 +57,9 @@ export default async function HomePage({
       listPosts(getDb(), membership.groupId, null, 4),
     ]);
     const upcoming = lists.upcoming.filter((event) => !event.cancelled).slice(0, 3);
-    const [study, recentPhotos, homeSlides] = await Promise.all([
+    const [study, recentPhotos] = await Promise.all([
       loadStudyHome(member, upcoming),
       albumAvailable() ? loadPhotos(member, null, 6) : [],
-      loadMemberHomeSlides(membership.groupId),
     ]);
     const newChats = rooms.filter((room) => room.unread > 0);
     const displayName =
@@ -80,13 +78,6 @@ export default async function HomePage({
             Hi, <span className="font-medium text-foreground">{displayName}</span>.
           </p>
         </div>
-        <section className="space-y-3" aria-labelledby="meet-heading">
-          <h2 id="meet-heading" className="text-lg font-semibold">
-            How we meet
-          </h2>
-          <KoreanHint>이렇게 만나요.</KoreanHint>
-          <HomeCarousel slides={homeSlides} />
-        </section>
         <section className="space-y-3" aria-labelledby="upcoming-heading">
           <div className="flex items-center justify-between gap-3">
             <h2 id="upcoming-heading" className="text-lg font-semibold">

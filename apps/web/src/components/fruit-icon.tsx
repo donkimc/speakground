@@ -2,9 +2,15 @@ import type { ProfileFruit } from "@fluentloop/core";
 import type { ReactNode } from "react";
 
 /** A drawn fruit, used as the profile picture a member picks. */
-export function FruitIcon({ fruit }: { fruit: ProfileFruit }) {
+export function FruitIcon({
+  fruit,
+  className = "size-14",
+}: {
+  fruit: ProfileFruit;
+  className?: string;
+}) {
   return (
-    <svg viewBox="0 0 64 64" className="size-14" aria-hidden="true">
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
       {FRUIT[fruit]}
     </svg>
   );

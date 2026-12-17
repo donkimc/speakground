@@ -1,0 +1,169 @@
+/** Uploaded Markdown handout. Long enough for a Notion export, short enough to store. */
+export const HANDOUT_MAX = 80_000;
+
+export type HandoutInline =
+  | { type: "text"; text: string }
+  | { type: "strong"; text: string }
+  | { type: "em"; text: string }
+  | { type: "code"; text: string }
+  | { type: "link"; text: string; href: string };
+
+export type HandoutBlock =
+  | { type: "heading"; level: 1 | 2 | 3; inlines: HandoutInline[] }
+  | { type: "paragraph"; inlines: HandoutInline[] }
+  | {
+      type: "list";
+      ordered: boolean;
+      items: { checked: boolean | null; inlines: HandoutInline[] }[];
+    }
+  | { type: "quote"; inlines: HandoutInline[] }
+  | { type: "code"; text: string }
+  | { type: "rule" };
+
+/** Why a handout cannot be saved. Null means it can. */
+export function handoutProblem(text: string): "long" | "binary" | null {
+  if (text.length > HANDOUT_MAX) return "long";
+  if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(text)) return "binary";
+  return null;
+}
+
+export function normalizeHandout(text: string): string {
+  return text.replaceAll("\u0000", "").replaceAll("\r\n", "\n").trim();
+}
+
+function safeHref(value: string): string | null {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+/** Inline marks. Raw HTML stays as text so a handout cannot inject markup. */
+export function parseInlines(source: string): HandoutInline[] {
+  const inlines: HandoutInline[] = [];
+  const pattern = /(`[^`\n]+`)|(\*\*[^*]+\*\*)|(\*[^*\n]+\*)|(\[[^\]]+\]\([^)\s]+\))/g;
+  let cursor = 0;
+  for (const match of source.matchAll(pattern)) {
+    const index = match.index ?? 0;
+    if (index > cursor) inlines.push({ type: "text", text: source.slice(cursor, index) });
+    const token = match[0];
+    if (token.startsWith("`")) inlines.push({ type: "code", text: token.slice(1, -1) });
+    else if (token.startsWith("**")) inlines.push({ type: "strong", text: token.slice(2, -2) });
+    else if (token.startsWith("*")) inlines.push({ type: "em", text: token.slice(1, -1) });
+    else {
+      const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(token);
+      const href = link ? safeHref(link[2] ?? "") : null;
+      if (link && href) inlines.push({ type: "link", text: link[1] ?? "", href });
+      else inlines.push({ type: "text", text: token });
+    }
+    cursor = index + token.length;
+  }
+  if (cursor < source.length) inlines.push({ type: "text", text: source.slice(cursor) });
+  const merged: HandoutInline[] = [];
+  for (const item of inlines) {
+    const previous = merged.at(-1);
+    if (item.type === "text" && previous?.type === "text") previous.text += item.text;
+    else if (item.type !== "text" || item.text.length > 0) merged.push({ ...item });
+    // Copy text nodes so a later merge does not mutate a shared object.
+  }
+  return merged;
+}
+
+function listItem(line: string): { ordered: boolean; checked: boolean | null; text: string } | null {
+  const task = /^[-*] \[([ xX])\]\s+(.*)$/.exec(line);
+  if (task) return { ordered: false, checked: task[1] !== " ", text: task[2] ?? "" };
+  const bullet = /^[-*]\s+(.*)$/.exec(line);
+  if (bullet) return { ordered: false, checked: null, text: bullet[1] ?? "" };
+  const numbered = /^\d+\.\s+(.*)$/.exec(line);
+  if (numbered) return { ordered: true, checked: null, text: numbered[1] ?? "" };
+  return null;
+}
+
+/** A small Markdown document: headings, lists, quotes, code, and links. */
+export function parseHandout(markdown: string): HandoutBlock[] {
+  const lines = normalizeHandout(markdown).split("\n");
+  const blocks: HandoutBlock[] = [];
+  let index = 0;
+
+  while (index < lines.length) {
+    const line = lines[index] ?? "";
+    if (!line.trim()) {
+      index += 1;
+      continue;
+    }
+
+    if (line.startsWith("```")) {
+      const code: string[] = [];
+      index += 1;
+      while (index < lines.length && !(lines[index] ?? "").startsWith("```")) {
+        code.push(lines[index] ?? "");
+        index += 1;
+      }
+      if (index < lines.length) index += 1;
+      blocks.push({ type: "code", text: code.join("\n") });
+      continue;
+    }
+
+    if (/^---+$/.test(line.trim())) {
+      blocks.push({ type: "rule" });
+      index += 1;
+      continue;
+    }
+
+    const heading = /^(#{1,3})\s+(.*)$/.exec(line);
+    if (heading) {
+      const marks = heading[1] ?? "#";
+      const level = marks.length as 1 | 2 | 3;
+      blocks.push({ type: "heading", level, inlines: parseInlines(heading[2] ?? "") });
+      index += 1;
+      continue;
+    }
+
+    if (line.startsWith(">")) {
+      const quote: string[] = [];
+      while (index < lines.length && (lines[index] ?? "").startsWith(">")) {
+        quote.push((lines[index] ?? "").replace(/^>\s?/, ""));
+        index += 1;
+      }
+      blocks.push({ type: "quote", inlines: parseInlines(quote.join(" ")) });
+      continue;
+    }
+
+    const item = listItem(line);
+    if (item) {
+      const items: { checked: boolean | null; inlines: HandoutInline[] }[] = [];
+      const ordered = item.ordered;
+      while (index < lines.length) {
+        const next = listItem(lines[index] ?? "");
+        if (!next || next.ordered !== ordered) break;
+        items.push({ checked: next.checked, inlines: parseInlines(next.text) });
+        index += 1;
+      }
+      blocks.push({ type: "list", ordered, items });
+      continue;
+    }
+
+    const paragraph: string[] = [];
+    while (index < lines.length) {
+      const current = lines[index] ?? "";
+      if (
+        !current.trim() ||
+        current.startsWith("```") ||
+        current.startsWith(">") ||
+        /^(#{1,3})\s+/.test(current) ||
+        /^---+$/.test(current.trim()) ||
+        listItem(current)
+      ) {
+        break;
+      }
+      paragraph.push(current.trim());
+      index += 1;
+    }
+    blocks.push({ type: "paragraph", inlines: parseInlines(paragraph.join(" ")) });
+  }
+
+  return blocks;
+}
