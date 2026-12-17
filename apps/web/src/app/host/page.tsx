@@ -3,7 +3,6 @@ import { KoreanHint } from "@fluentloop/ui";
 
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
-import { SiteHeader } from "@/components/site-header";
 import { loadHostHomeSlides } from "@/lib/home-slides";
 import { loadHostView, loadReports } from "@/lib/host";
 import { memberOrRedirect } from "@/lib/member";
@@ -27,7 +26,6 @@ export default async function HostPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28">
-      <SiteHeader />
       <ActivityBar fallbackHref="/me" endHref="/me" endLabel="End" />
       <div className="mb-8 space-y-2">
         <p className="text-sm font-medium text-primary">{actor.groupName}</p>

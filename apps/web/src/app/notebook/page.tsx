@@ -2,7 +2,6 @@ import { KoreanHint } from "@fluentloop/ui";
 
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
-import { SiteHeader } from "@/components/site-header";
 import { memberOrRedirect } from "@/lib/member";
 import { loadNotebook } from "@/lib/notebook";
 
@@ -22,8 +21,7 @@ export default async function NotebookPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28">
-      <SiteHeader />
-      <ActivityBar fallbackHref="/" endHref="/" endLabel="End" />
+      <ActivityBar fallbackHref="/study" endHref="/study" endLabel="End" />
       <div className="mb-8 space-y-2">
         <h1 className="text-2xl font-bold tracking-tight">Notebook</h1>
         <p className="text-muted-foreground">Phrases from answers you missed, ready to review.</p>

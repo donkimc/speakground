@@ -1,8 +1,10 @@
 import {
   canDeleteMessage,
+  canReadDirectChat,
   canUseRoom,
   CHAT_RATE_WINDOW_MS,
   cleanMessage,
+  type DirectChatStatus,
   EVENT_ROOM_DAYS_AFTER,
   formatEventTime,
   rateLimited,
@@ -18,6 +20,7 @@ import {
   deleteMessage,
   ensureEventRooms,
   ensureGroupRoom,
+  findDirectChatByRoom,
   findEvent,
   findMembershipForUser,
   findMessage,
@@ -25,6 +28,8 @@ import {
   findRsvp,
   insertMessage,
   lastMessages,
+  listDirectChats,
+  listMembers,
   listRecentMessages,
   listUpcomingEvents,
   listUserRsvps,
@@ -52,6 +57,20 @@ export type RoomAccess = {
 };
 
 type ActionResult<T = object> = ({ ok: true } & T) | { ok: false; status: number; error: string };
+
+function asRoomKind(kind: string): RoomKind {
+  if (kind === "event" || kind === "direct") return kind;
+  return "group";
+}
+
+function asDirectStatus(status: string): DirectChatStatus {
+  if (status === "accepted" || status === "declined") return status;
+  return "pending";
+}
+
+function personName(row: { displayName: string | null; name: string }): string {
+  return row.displayName?.trim() || row.name;
+}
 
 /** The rooms this member can use: the group room and event rooms they belong to. */
 export async function listRooms(member: Member): Promise<RoomSummary[]> {
@@ -84,6 +103,36 @@ export async function listRooms(member: Member): Promise<RoomSummary[]> {
     if (room) rooms.push({ room, title: event.title, subtitle: formatEventTime(event.startsAt) });
   }
 
+  const [directs, people] = await Promise.all([
+    listDirectChats(db, member.groupId, member.userId),
+    listMembers(db, member.groupId, ["active"]),
+  ]);
+  const names = new Map(people.map((person) => [person.userId, personName(person)]));
+  for (const chat of directs) {
+    if (
+      !canReadDirectChat({
+        userId: member.userId,
+        low: chat.userLow,
+        high: chat.userHigh,
+        status: asDirectStatus(chat.status),
+      })
+    ) {
+      continue;
+    }
+    const otherId = chat.userLow === member.userId ? chat.userHigh : chat.userLow;
+    rooms.push({
+      room: {
+        id: chat.roomId,
+        groupId: chat.groupId,
+        kind: "direct",
+        eventId: null,
+        createdAt: chat.createdAt,
+      },
+      title: names.get(otherId) ?? "Member",
+      subtitle: "Private chat",
+    });
+  }
+
   const ids = rooms.map(({ room }) => room.id);
   const [unread, last] = await Promise.all([
     countUnread(db, member.userId, ids),
@@ -91,7 +140,7 @@ export async function listRooms(member: Member): Promise<RoomSummary[]> {
   ]);
   return rooms.map(({ room, title, subtitle }) => ({
     id: room.id,
-    kind: room.kind === "event" ? "event" : "group",
+    kind: asRoomKind(room.kind),
     title,
     subtitle,
     unread: unread.get(room.id) ?? 0,
@@ -119,7 +168,31 @@ export async function roomAccess(
 ): Promise<RoomAccess | null> {
   const found = await findRoom(getDb(), person.groupId, roomId);
   if (!found) return null;
-  const kind: RoomKind = found.room.kind === "event" ? "event" : "group";
+  const kind = asRoomKind(found.room.kind);
+  if (kind === "direct") {
+    const direct = await findDirectChatByRoom(getDb(), person.groupId, roomId);
+    if (
+      !direct ||
+      !canReadDirectChat({
+        userId: person.userId,
+        low: direct.userLow,
+        high: direct.userHigh,
+        status: asDirectStatus(direct.status),
+      })
+    ) {
+      return null;
+    }
+    const otherId = direct.userLow === person.userId ? direct.userHigh : direct.userLow;
+    const people = await listMembers(getDb(), person.groupId, ["active"]);
+    const other = people.find((row) => row.userId === otherId);
+    return {
+      id: found.room.id,
+      kind,
+      eventId: null,
+      title: other ? personName(other) : "Member",
+      subtitle: "Private chat",
+    };
+  }
   let rsvpStatus: string | null = null;
   if (kind === "event" && found.room.eventId) {
     rsvpStatus = (await findRsvp(getDb(), found.room.eventId, person.userId))?.status ?? null;

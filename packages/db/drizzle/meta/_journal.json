@@ -127,6 +127,20 @@
       "when": 1760620000000,
       "tag": "0016_conversation_reviews",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1760630000000,
+      "tag": "0017_direct_chats",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1760640000000,
+      "tag": "0018_group_intro",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { can } from "@fluentloop/core";
-import { findGroup, findMembershipForUser } from "@fluentloop/db";
+import { findGroup, findMembershipForUser, listPosts } from "@fluentloop/db";
 import { Button, KoreanHint } from "@fluentloop/ui";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -9,17 +9,16 @@ import { EventSummaryCard } from "@/components/event-summary-card";
 import { HomeCarousel } from "@/components/home-carousel";
 import { Logo } from "@/components/logo";
 import { PublicIntro } from "@/components/public-intro";
-import { loadPinnedNotice } from "@/lib/board";
-import { totalUnread } from "@/lib/chat";
+import { listRooms } from "@/lib/chat";
 import { COPY } from "@/lib/copy";
 import { currentLocale } from "@/lib/current-locale";
 import { getDb } from "@/lib/db";
-import { loadNextEvent } from "@/lib/events";
+import { loadEventLists } from "@/lib/events";
 import { loadMemberHomeSlides, loadPublicHomeSlides } from "@/lib/home-slides";
 import { memberOrRedirect } from "@/lib/member";
 import { albumAvailable, loadPhotos } from "@/lib/photos";
 import { getSession } from "@/lib/session";
-import { studyLink } from "@/lib/study";
+import { loadStudyHome } from "@/lib/study-review";
 
 export const dynamic = "force-dynamic";
 
@@ -52,17 +51,19 @@ export default async function HomePage({
 
   if (session && membership) {
     const member = await memberOrRedirect();
-    const [group, nextEvent, unread, notice] = await Promise.all([
+    const [group, lists, rooms, posts] = await Promise.all([
       findGroup(getDb(), membership.groupId),
-      loadNextEvent(member),
-      totalUnread(member),
-      loadPinnedNotice(member),
+      loadEventLists(member),
+      listRooms(member),
+      listPosts(getDb(), membership.groupId, null, 4),
     ]);
-    const [nextStudy, recentPhotos, homeSlides] = await Promise.all([
-      nextEvent ? studyLink(member, nextEvent.id) : null,
+    const upcoming = lists.upcoming.filter((event) => !event.cancelled).slice(0, 3);
+    const [study, recentPhotos, homeSlides] = await Promise.all([
+      loadStudyHome(member, upcoming),
       albumAvailable() ? loadPhotos(member, null, 6) : [],
       loadMemberHomeSlides(membership.groupId),
     ]);
+    const newChats = rooms.filter((room) => room.unread > 0);
     const displayName =
       (session.user as { displayName?: string | null }).displayName?.trim() ||
       session.user.name?.trim();
@@ -86,44 +87,129 @@ export default async function HomePage({
           <KoreanHint>이렇게 만나요.</KoreanHint>
           <HomeCarousel slides={homeSlides} />
         </section>
-        {notice ? (
-          <Link
-            href={`/board/${notice.id}`}
-            className="block space-y-1 rounded-lg border border-border bg-accent px-4 py-3 text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          >
-            <span className="block text-xs font-semibold tracking-wide uppercase">Notice</span>
-            <span className="block font-semibold">{notice.title}</span>
-            <span className="line-clamp-2 block text-sm">{notice.body}</span>
-          </Link>
-        ) : null}
-        <section className="space-y-3" aria-labelledby="next-heading">
-          <h2 id="next-heading" className="text-lg font-semibold">
-            Next meetup
-          </h2>
-          {nextEvent ? (
-            <>
-              <EventSummaryCard event={nextEvent} />
-              {nextStudy === "study" ? (
-                <Button asChild className="w-full">
-                  <Link href={`/events/${nextEvent.id}/study`}>Study for this meetup</Link>
-                </Button>
-              ) : null}
-            </>
-          ) : (
+        <section className="space-y-3" aria-labelledby="upcoming-heading">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="upcoming-heading" className="text-lg font-semibold">
+              Upcoming events
+            </h2>
+            <Link href="/events" className="text-sm font-medium text-primary">
+              All
+            </Link>
+          </div>
+          <KoreanHint>다가오는 모임</KoreanHint>
+          {upcoming.length === 0 ? (
             <p className="text-sm text-muted-foreground">No meetup scheduled yet.</p>
+          ) : (
+            <ul className="space-y-3">
+              {upcoming.map((event) => (
+                <li key={event.id}>
+                  <EventSummaryCard event={event} />
+                </li>
+              ))}
+            </ul>
           )}
           {can(member.role, "active", "events.manage") ? (
             <Button asChild className="w-full">
               <Link href="/events/new">Create meetup</Link>
             </Button>
           ) : null}
-          <KoreanHint>다음 모임</KoreanHint>
         </section>
-        <Button asChild variant="secondary" className="w-full">
-          <Link href="/chat">
-            {unread > 0 ? `Chat · ${unread > 99 ? "99+" : unread} unread` : "Chat with the group"}
-          </Link>
-        </Button>
+        <section className="space-y-3" aria-labelledby="board-heading">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="board-heading" className="text-lg font-semibold">
+              Board
+            </h2>
+            <Link href="/board" className="text-sm font-medium text-primary">
+              All
+            </Link>
+          </div>
+          <KoreanHint>게시판의 최근 글</KoreanHint>
+          {posts.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No posts yet.</p>
+          ) : (
+            <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+              {posts.map((post) => (
+                <li key={post.id}>
+                  <Link
+                    href={`/board/${post.id}`}
+                    className="block space-y-0.5 px-4 py-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                  >
+                    <span className="block text-xs font-semibold tracking-wide text-primary uppercase">
+                      {post.category}
+                    </span>
+                    <span className="block font-medium">{post.title}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="space-y-3" aria-labelledby="chat-heading">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="chat-heading" className="text-lg font-semibold">
+              New chat
+            </h2>
+            <Link href="/chat" className="text-sm font-medium text-primary">
+              All
+            </Link>
+          </div>
+          <KoreanHint>아직 읽지 않은 대화</KoreanHint>
+          {newChats.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No new messages.</p>
+          ) : (
+            <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+              {newChats.map((room) => (
+                <li key={room.id}>
+                  <Link
+                    href={`/chat/${room.id}`}
+                    className="flex items-center justify-between gap-3 px-4 py-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                  >
+                    <span className="min-w-0">
+                      <span className="block font-medium">{room.title}</span>
+                      <span className="block truncate text-sm text-muted-foreground">
+                        {room.last?.body ?? room.subtitle}
+                      </span>
+                    </span>
+                    <span className="text-sm font-semibold text-primary">
+                      {room.unread > 99 ? "99+" : room.unread}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="space-y-3" aria-labelledby="study-heading">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="study-heading" className="text-lg font-semibold">
+              New study
+            </h2>
+            <Link href="/study" className="text-sm font-medium text-primary">
+              Study
+            </Link>
+          </div>
+          <KoreanHint>새로 할 공부</KoreanHint>
+          {!study.practicedToday || study.newPacks.length > 0 ? (
+            <ul className="space-y-2">
+              {!study.practicedToday ? (
+                <li>
+                  <Button asChild className="w-full">
+                    <Link href="/practice">Today&apos;s practice</Link>
+                  </Button>
+                </li>
+              ) : null}
+              {study.newPacks.map((event) => (
+                <li key={event.id}>
+                  <Button asChild variant="secondary" className="w-full">
+                    <Link href={`/events/${event.id}/study`}>Study for {event.title}</Link>
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted-foreground">You&apos;re caught up.</p>
+          )}
+        </section>
         <section className="space-y-3" aria-labelledby="photos-heading">
           <div className="flex items-center justify-between">
             <h2 id="photos-heading" className="text-lg font-semibold">
@@ -158,18 +244,6 @@ export default async function HomePage({
               ))}
             </ul>
           )}
-        </section>
-        <section className="space-y-3" aria-labelledby="study-heading">
-          <h2 id="study-heading" className="text-lg font-semibold">
-            Study
-          </h2>
-          <Button asChild className="w-full">
-            <Link href="/practice">Today&apos;s practice</Link>
-          </Button>
-          <Button asChild variant="secondary" className="w-full">
-            <Link href="/notebook">Notebook</Link>
-          </Button>
-          <KoreanHint>매일 5~10분, 내 수준에 맞춘 영어 학습.</KoreanHint>
         </section>
         <AppNav />
       </main>

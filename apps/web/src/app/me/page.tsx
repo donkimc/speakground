@@ -89,15 +89,6 @@ export default async function MePage() {
           </Button>
         ) : null}
         <Button asChild variant="secondary" className="w-full">
-          <Link href="/practice">Today&apos;s practice</Link>
-        </Button>
-        <Button asChild variant="secondary" className="w-full">
-          <Link href="/progress">Progress</Link>
-        </Button>
-        <Button asChild variant="secondary" className="w-full">
-          <Link href="/notebook">Notebook</Link>
-        </Button>
-        <Button asChild variant="secondary" className="w-full">
           <Link href="/placement">Placement test</Link>
         </Button>
         <SignOutButton className="w-full" />

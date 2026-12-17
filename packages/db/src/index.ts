@@ -39,6 +39,14 @@ export { createDb, type Database, listenTo } from "./client";
 export { findConversationReview, saveConversationReview } from "./conversation-reviews";
 export { countCurriculumNodes, type CurriculumRow, replaceCurriculum } from "./curriculum";
 export {
+  type DirectChatRow,
+  findDirectChat,
+  findDirectChatByRoom,
+  insertDirectChat,
+  listDirectChats,
+  setDirectChatStatus,
+} from "./direct-chats";
+export {
   changeRsvp,
   countGoing,
   type EventRow,
@@ -50,6 +58,7 @@ export {
   listRsvps,
   listUpcomingEvents,
   listUserRsvps,
+  removeFromEvent,
   type RsvpRules,
   updateEvent,
   updateEventCapacity,
@@ -147,6 +156,7 @@ export {
 export {
   findQuizResponse,
   findStudyPack,
+  listCompletedQuizEventIds,
   listPublishedPackEventIds,
   saveDraftPack,
   saveQuizResponse,

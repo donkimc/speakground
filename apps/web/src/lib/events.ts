@@ -20,6 +20,7 @@ import {
   listRsvps,
   listUpcomingEvents,
   listUserRsvps,
+  removeFromEvent,
   updateEvent,
   updateEventCapacity,
 } from "@fluentloop/db";
@@ -238,5 +239,28 @@ export async function rsvp(
     RULES,
   );
   if (!status) return { ok: false, status: 404, error: "This event no longer exists." };
+  if (status === "removed") {
+    return { ok: false, status: 403, error: "A host removed you from this meetup." };
+  }
   return { ok: true, status };
+}
+
+/** A host or cohost takes this person off the meetup. They cannot rejoin it. */
+export async function removeEventPerson(
+  member: Member,
+  eventId: string,
+  userId: string,
+): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+  if (userId === member.userId) {
+    return { ok: false, status: 400, error: "You cannot remove yourself this way." };
+  }
+  const event = await findEvent(getDb(), member.groupId, eventId);
+  if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
+  const removed = await removeFromEvent(
+    getDb(),
+    { groupId: member.groupId, eventId, userId },
+    RULES,
+  );
+  if (!removed) return { ok: false, status: 404, error: "This event no longer exists." };
+  return { ok: true };
 }

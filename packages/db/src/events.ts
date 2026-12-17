@@ -174,12 +174,13 @@ export async function changeRsvp(
     if (!event) return null;
 
     const current = await tx
-      .select({ status: eventRsvps.status })
+      .select({ status: eventRsvps.status, removedByHost: eventRsvps.removedByHost })
       .from(eventRsvps)
       .where(and(eq(eventRsvps.eventId, input.eventId), eq(eventRsvps.userId, input.userId)));
     const was = current[0]?.status;
 
     if (input.going) {
+      if (current[0]?.removedByHost) return "removed";
       if (was === "going" || was === "waitlist") return was;
       const status = rules.statusFor(event.capacity, await goingCount(tx, input.eventId));
       await tx
@@ -199,6 +200,43 @@ export async function changeRsvp(
       .where(and(eq(eventRsvps.eventId, input.eventId), eq(eventRsvps.userId, input.userId)));
     if (was === "going") await promoteWaitlist(tx, input.eventId, event.capacity, rules);
     return "cancelled";
+  });
+}
+
+/** Take away this person's seat. They cannot RSVP for this meetup again. */
+export async function removeFromEvent(
+  db: Database,
+  input: { groupId: string; eventId: string; userId: string },
+  rules: RsvpRules,
+): Promise<boolean> {
+  return db.transaction(async (tx) => {
+    const locked = await tx
+      .select({ capacity: events.capacity })
+      .from(events)
+      .where(and(eq(events.groupId, input.groupId), eq(events.id, input.eventId)))
+      .for("update");
+    if (!locked[0]) return false;
+
+    const current = await tx
+      .select({ status: eventRsvps.status })
+      .from(eventRsvps)
+      .where(and(eq(eventRsvps.eventId, input.eventId), eq(eventRsvps.userId, input.userId)));
+    const was = current[0]?.status;
+
+    await tx
+      .insert(eventRsvps)
+      .values({
+        eventId: input.eventId,
+        userId: input.userId,
+        status: "cancelled",
+        removedByHost: true,
+      })
+      .onConflictDoUpdate({
+        target: [eventRsvps.eventId, eventRsvps.userId],
+        set: { status: "cancelled", removedByHost: true },
+      });
+    if (was === "going") await promoteWaitlist(tx, input.eventId, locked[0].capacity, rules);
+    return true;
   });
 }
 

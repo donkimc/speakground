@@ -2,9 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   canDeleteMessage,
+  canReadDirectChat,
   canUseRoom,
+  chatPair,
   cleanMessage,
   formatChatTime,
+  hostOpensDirectChat,
   rateLimited,
   resumeAfter,
 } from "./chat";
@@ -20,6 +23,23 @@ describe("canUseRoom", () => {
     expect(canUseRoom("event", "member", "cancelled")).toBe(false);
     expect(canUseRoom("event", "member", null)).toBe(false);
     expect(canUseRoom("event", "cohost", null)).toBe(true);
+    expect(canUseRoom("direct", "host", null)).toBe(false);
+  });
+});
+
+describe("direct chat", () => {
+  it("pairs two people in one order and skips a chat with yourself", () => {
+    expect(chatPair("b", "a")).toEqual({ low: "a", high: "b" });
+    expect(chatPair("a", "a")).toBeNull();
+  });
+
+  it("lets a host open a chat, and others only after it is accepted", () => {
+    expect(hostOpensDirectChat("host")).toBe(true);
+    expect(hostOpensDirectChat("cohost")).toBe(false);
+    expect(hostOpensDirectChat("member")).toBe(false);
+    expect(canReadDirectChat({ userId: "a", low: "a", high: "b", status: "pending" })).toBe(false);
+    expect(canReadDirectChat({ userId: "a", low: "a", high: "b", status: "accepted" })).toBe(true);
+    expect(canReadDirectChat({ userId: "c", low: "a", high: "b", status: "accepted" })).toBe(false);
   });
 });
 

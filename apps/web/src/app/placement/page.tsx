@@ -1,5 +1,4 @@
 import { ActivityBar } from "@/components/activity-bar";
-import { SiteHeader } from "@/components/site-header";
 import { currentLocale } from "@/lib/current-locale";
 import { memberOrRedirect } from "@/lib/member";
 import { loadPlacement } from "@/lib/placement";
@@ -15,7 +14,6 @@ export default async function PlacementPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center px-4 py-12">
-      <SiteHeader />
       <ActivityBar fallbackHref="/me" endHref="/" endLabel="End the test" />
       <PlacementTest
         initial={view}

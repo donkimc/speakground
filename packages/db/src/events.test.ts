@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { changeRsvp, insertEvents, listRsvps, updateEventCapacity } from "./events";
+import { changeRsvp, insertEvents, listRsvps, removeFromEvent, updateEventCapacity } from "./events";
 import { addUser, createTestDb } from "./test-db";
 
 const rules = {
@@ -67,5 +67,17 @@ describe("changeRsvp", () => {
     }
     await updateEventCapacity(db, { groupId: "main", eventId: "e1", capacity: 2 }, rules);
     expect(await statuses(db)).toEqual({ a: "going", b: "going", c: "waitlist" });
+  });
+
+  it("keeps a removed person from taking a seat again", async () => {
+    const db = await setup(2);
+    await changeRsvp(db, { groupId: "main", eventId: "e1", userId: "a", going: true }, rules);
+    expect(
+      await removeFromEvent(db, { groupId: "main", eventId: "e1", userId: "a" }, rules),
+    ).toBe(true);
+    expect(
+      await changeRsvp(db, { groupId: "main", eventId: "e1", userId: "a", going: true }, rules),
+    ).toBe("removed");
+    expect(await statuses(db)).toEqual({});
   });
 });

@@ -188,6 +188,8 @@ export const eventRsvps = pgTable(
     status: text("status").notNull(),
     /** When the person last asked for a seat. Orders the waitlist. */
     requestedAt: timestamp("requested_at", { withTimezone: true }).notNull().defaultNow(),
+    /** A host removed this person. They cannot take a seat again. */
+    removedByHost: boolean("removed_by_host").notNull().default(false),
   },
   (table) => [
     primaryKey({ columns: [table.eventId, table.userId] }),
@@ -273,7 +275,7 @@ export const studyQuizResponses = pgTable(
   (table) => [primaryKey({ columns: [table.eventId, table.userId] })],
 );
 
-/** A chat room: one for the whole group, and one per event. */
+/** A chat room: the group, one per event, or a private chat between two members. */
 export const chatRooms = pgTable(
   "chat_rooms",
   {
@@ -281,7 +283,7 @@ export const chatRooms = pgTable(
     groupId: text("group_id")
       .notNull()
       .references(() => groups.id, { onDelete: "cascade" }),
-    /** "group" or "event". */
+    /** "group", "event", or "direct". */
     kind: text("kind").notNull(),
     eventId: text("event_id").references(() => events.id, { onDelete: "cascade" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -289,6 +291,38 @@ export const chatRooms = pgTable(
   (table) => [
     uniqueIndex("chat_rooms_event_uidx").on(table.eventId),
     index("chat_rooms_group_kind_idx").on(table.groupId, table.kind),
+  ],
+);
+
+/**
+ * One private chat per pair in a group. `status` is pending until the other
+ * person accepts, unless a host opened it.
+ */
+export const directChats = pgTable(
+  "direct_chats",
+  {
+    id: text("id").primaryKey(),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    roomId: text("room_id")
+      .notNull()
+      .references(() => chatRooms.id, { onDelete: "cascade" }),
+    userLow: text("user_low")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    userHigh: text("user_high")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    requesterId: text("requester_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    status: text("status").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("direct_chats_pair_uidx").on(table.groupId, table.userLow, table.userHigh),
+    uniqueIndex("direct_chats_room_uidx").on(table.roomId),
   ],
 );
 
@@ -642,6 +676,7 @@ export const schema = {
   eventConversationReviews,
   studyQuizResponses,
   chatRooms,
+  directChats,
   chatMessages,
   chatReads,
   posts,

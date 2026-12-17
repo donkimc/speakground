@@ -278,7 +278,7 @@ export function HostTools({
                       });
                     }}
                   >
-                    Remove
+                    Remove from site
                   </Button>
                 </div>
               ) : null}

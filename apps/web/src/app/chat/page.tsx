@@ -5,13 +5,16 @@ import Link from "next/link";
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
 import { listRooms } from "@/lib/chat";
+import { directChatDirectory } from "@/lib/direct-chat";
 import { memberOrRedirect } from "@/lib/member";
+
+import { FindMember } from "./find-member";
 
 export const dynamic = "force-dynamic";
 
 export default async function ChatListPage() {
   const member = await memberOrRedirect("chat.use");
-  const rooms = await listRooms(member);
+  const [rooms, directory] = await Promise.all([listRooms(member), directChatDirectory(member)]);
   const now = new Date();
 
   return (
@@ -20,10 +23,11 @@ export default async function ChatListPage() {
       <div className="mb-6 space-y-1">
         <h1 className="text-2xl font-bold tracking-tight">Chat</h1>
         <p className="text-muted-foreground">
-          The group chat, plus a chat for each meetup you&apos;re going to.
+          The group chat, meetup chats, and private chats you have accepted.
         </p>
-        <KoreanHint>전체 채팅방과 참석하는 모임별 채팅방이에요.</KoreanHint>
+        <KoreanHint>전체 채팅, 모임 채팅, 그리고 수락한 개인 채팅이에요.</KoreanHint>
       </div>
+      <FindMember members={directory.members} requests={directory.requests} host={directory.host} />
       <ul className="divide-y divide-border rounded-lg border border-border bg-card">
         {rooms.map((room) => (
           <li key={room.id}>

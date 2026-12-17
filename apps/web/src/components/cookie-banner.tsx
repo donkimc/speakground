@@ -3,8 +3,8 @@
 import { Button } from "@fluentloop/ui";
 import { useEffect, useState } from "react";
 
-import type { AppCopy } from "@/lib/copy";
 import { COOKIE_CHOICE_EVENT, readCookieChoice, writeCookieChoice } from "@/lib/cookie-choice";
+import type { AppCopy } from "@/lib/copy";
 
 export function CookieBanner({ copy }: { copy: AppCopy }) {
   const [choice, setChoice] = useState<"accepted" | "refused" | "unknown">("unknown");

@@ -35,7 +35,7 @@ export function BottomNavItem({ active, asChild, className, ...props }: BottomNa
       <Component
         aria-current={active ? "page" : undefined}
         className={cn(
-          "flex min-h-14 items-center justify-center text-sm font-medium",
+          "flex min-h-16 w-full flex-col items-center justify-center gap-0.5 text-[11px] leading-none font-medium",
           "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset",
           active ? "text-primary" : "text-muted-foreground hover:text-foreground",
           className,

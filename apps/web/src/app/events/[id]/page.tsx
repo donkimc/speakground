@@ -12,6 +12,7 @@ import { resolvePlacePoint } from "@/lib/places";
 import { studyLink } from "@/lib/study";
 
 import { EventActions } from "./event-actions";
+import { RemovePerson } from "./remove-person";
 
 export const dynamic = "force-dynamic";
 
@@ -124,8 +125,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         ) : (
           <ul className="flex flex-wrap gap-2">
             {event.goingPeople.map((person) => (
-              <li key={person.userId}>
+              <li key={person.userId} className="inline-flex items-center gap-1">
                 <Badge>{person.name}</Badge>
+                {event.canManage && person.userId !== member.userId ? (
+                  <RemovePerson eventId={event.id} userId={person.userId} name={person.name} />
+                ) : null}
               </li>
             ))}
           </ul>
@@ -139,10 +143,13 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           </h2>
           <ol className="flex flex-wrap gap-2">
             {event.waitlist.map((person, index) => (
-              <li key={person.userId}>
+              <li key={person.userId} className="inline-flex items-center gap-1">
                 <Badge variant="muted">
                   {index + 1}. {person.name}
                 </Badge>
+                {event.canManage && person.userId !== member.userId ? (
+                  <RemovePerson eventId={event.id} userId={person.userId} name={person.name} />
+                ) : null}
               </li>
             ))}
           </ol>
