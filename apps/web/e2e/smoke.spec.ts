@@ -6,8 +6,8 @@ test("home page renders with Korean helper text", async ({ page }) => {
     "A private home for the group.",
   );
   await expect(page.locator('[lang="ko"]').first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /join speakground/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^log in$/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Enter with your email" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Sign in" })).toBeVisible();
 });
 
 test("login requests an email code", async ({ page }) => {
