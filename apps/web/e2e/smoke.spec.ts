@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("home page renders with Korean helper text", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Your English meetup");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("A private home for the group.");
   await expect(page.locator('[lang="ko"]').first()).toBeVisible();
   await expect(page.getByRole("link", { name: /join speakground/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /^log in$/i })).toBeVisible();
