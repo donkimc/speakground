@@ -46,6 +46,14 @@ export {
   listDirectChats,
   setDirectChatStatus,
 } from "./direct-chats";
+export {
+  type AiMessageRow,
+  type AiTalkEvent,
+  countAiUserMessagesSince,
+  insertAiMessages,
+  listAiMessages,
+  listAiTalkEvents,
+} from "./event-ai";
 export { addEventHost, listEventHostIds, removeEventHost } from "./event-hosts";
 export { insertEventInvite, isEventInvitee, listEventInvites } from "./event-invites";
 export {

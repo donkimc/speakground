@@ -21,9 +21,9 @@ export function FindMember({
   const [pendingId, setPendingId] = useState<string | null>(null);
 
   const needle = query.trim().toLowerCase();
-  const matches = needle
-    ? members.filter((person) => person.name.toLowerCase().includes(needle)).slice(0, 8)
-    : [];
+  const matches = members
+    .filter((person) => !needle || person.name.toLowerCase().includes(needle))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   async function post(url: string, body: unknown, goToRoom: boolean) {
     setError(null);
@@ -71,7 +71,7 @@ export function FindMember({
         />
       </label>
       {matches.length > 0 ? (
-        <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+        <ul className="max-h-80 divide-y divide-border overflow-y-auto rounded-lg border border-border bg-card">
           {matches.map((person) => (
             <li key={person.userId} className="flex items-center justify-between gap-3 px-4 py-3">
               <span className="font-medium">{person.name}</span>
@@ -89,6 +89,8 @@ export function FindMember({
             </li>
           ))}
         </ul>
+      ) : needle ? (
+        <p className="text-sm text-muted-foreground">No member with that name.</p>
       ) : null}
       {requests.length > 0 ? (
         <ul className="space-y-2">

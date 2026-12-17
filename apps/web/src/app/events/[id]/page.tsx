@@ -7,6 +7,7 @@ import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
 import { FruitIcon } from "@/components/fruit-icon";
 import { PlaceMap } from "@/components/place-map";
+import { loadAiTalk } from "@/lib/ai-talk";
 import { eventRoomId } from "@/lib/chat";
 import { type EventPerson, loadEventDetail } from "@/lib/events";
 import { memberOrRedirect } from "@/lib/member";
@@ -24,10 +25,11 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const event = await loadEventDetail(member, id);
   if (!event) notFound();
-  const [chatRoomId, study, place] = await Promise.all([
+  const [chatRoomId, study, place, talk] = await Promise.all([
     eventRoomId(member, event.id),
     studyLink(member, event.id),
     resolvePlacePoint(event.location, event.latitude, event.longitude),
+    loadAiTalk(member, event.id),
   ]);
 
   const seats =
@@ -64,6 +66,13 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           </div>
         ) : null}
         {event.description ? <p className="pt-2 whitespace-pre-wrap">{event.description}</p> : null}
+        {event.form.handoutMd ? (
+          <p className="pt-2">
+            <Link href={`/events/${event.id}/outline`} className="font-medium text-primary">
+              Topic outline
+            </Link>
+          </p>
+        ) : null}
       </div>
 
       <div className="mt-6">
@@ -82,6 +91,12 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           <Link href={`/events/${event.id}/study`}>
             {study === "study" ? "Study for this meetup" : "Prepare the study pack"}
           </Link>
+        </Button>
+      ) : null}
+
+      {talk ? (
+        <Button asChild variant="secondary" className="mt-3 w-full">
+          <Link href={`/events/${event.id}/talk`}>Talk with AI</Link>
         </Button>
       ) : null}
 

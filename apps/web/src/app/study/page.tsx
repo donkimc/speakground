@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
+import { listAiTalks } from "@/lib/ai-talk";
 import { loadEventLists } from "@/lib/events";
 import { readMemberLevel } from "@/lib/level";
 import { memberOrRedirect } from "@/lib/member";
@@ -12,9 +13,10 @@ export const dynamic = "force-dynamic";
 
 export default async function StudyPage() {
   const member = await memberOrRedirect("study.use");
-  const [{ upcoming }, level] = await Promise.all([
+  const [{ upcoming }, level, talks] = await Promise.all([
     loadEventLists(member),
     readMemberLevel(member.userId),
+    listAiTalks(member),
   ]);
   const study = await loadStudyHome(member, upcoming);
   const streakLabel = study.streak === 1 ? "1 day" : `${study.streak} days`;
@@ -52,6 +54,27 @@ export default async function StudyPage() {
           <Link href="/progress">Progress</Link>
         </Button>
       </div>
+
+      {talks.length > 0 ? (
+        <section className="mt-8 space-y-3" aria-labelledby="ai-talk-heading">
+          <h2 id="ai-talk-heading" className="text-lg font-semibold">
+            AI conversation
+          </h2>
+          <KoreanHint>스터디 팩이 만들어진 뒤, 주제로 영어 대화를 이어 가요.</KoreanHint>
+          <ul className="space-y-3">
+            {talks.map((talk) => (
+              <li key={talk.eventId}>
+                <Button asChild variant="secondary" className="w-full">
+                  <Link href={`/events/${talk.eventId}/talk`}>
+                    {talk.title}
+                    {talk.topic ? ` · ${talk.topic}` : ""}
+                  </Link>
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="mt-8 space-y-3" aria-labelledby="review-heading">
         <h2 id="review-heading" className="text-lg font-semibold">

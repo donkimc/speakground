@@ -1,4 +1,5 @@
 export * from "./conversation-review";
+export * from "./event-talk";
 export * from "./fake-provider";
 export * from "./groq-provider";
 export * from "./practice-set";

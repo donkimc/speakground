@@ -1,9 +1,9 @@
 "use client";
 
-import { MAX_SERIES_EVENTS, type Repeat } from "@fluentloop/core";
-import { Button, Input, Label, Textarea } from "@fluentloop/ui";
+import { handoutProblem, MAX_SERIES_EVENTS, normalizeHandout, type Repeat } from "@fluentloop/core";
+import { Button, Input, KoreanHint, Label, Textarea } from "@fluentloop/ui";
 import { useRouter } from "next/navigation";
-import { useCallback, useState, useTransition } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 
 import type { EventInput } from "@/lib/events";
 
@@ -20,6 +20,7 @@ const EMPTY: EventInput = {
   title: "",
   topic: "",
   description: "",
+  handoutMd: "",
   location: "",
   latitude: null,
   longitude: null,
@@ -37,6 +38,10 @@ export function EventForm({ eventId, initial }: { eventId?: string; initial?: Ev
   const [form, setForm] = useState<EventInput>(initial ?? EMPTY);
   const [repeat, setRepeat] = useState<Repeat>("once");
   const [count, setCount] = useState(4);
+  const [outlineName, setOutlineName] = useState<string | null>(
+    initial?.handoutMd ? "Outline saved" : null,
+  );
+  const outlineInput = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const onPlace = useCallback((place: Pick<EventInput, "location" | "latitude" | "longitude">) => {
@@ -142,13 +147,74 @@ export function EventForm({ eventId, initial }: { eventId?: string; initial?: Ev
         onChange={onPlace}
       />
       <div className="space-y-2">
-        <Label htmlFor="description">Details</Label>
+        <Label htmlFor="description">Summary</Label>
         <Textarea
           id="description"
           maxLength={2000}
+          placeholder="A short note people see before they join."
           value={form.description}
           onChange={(e) => update("description", e.target.value)}
         />
+        <KoreanHint>참석하기 전에 짧게 보이는 소개예요.</KoreanHint>
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="outline">Topic outline</Label>
+        <p className="text-sm text-muted-foreground">
+          Upload a Markdown file. Members open it from the meetup page.
+        </p>
+        <KoreanHint>주제 개요를 마크다운 파일로 올릴 수 있어요.</KoreanHint>
+        <input
+          ref={outlineInput}
+          id="outline"
+          type="file"
+          accept=".md,text/markdown"
+          className="sr-only"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            if (!file.name.toLowerCase().endsWith(".md")) {
+              setError("Upload a Markdown file (.md).");
+              return;
+            }
+            void file.text().then((text) => {
+              const outline = normalizeHandout(text);
+              const problem = handoutProblem(outline);
+              if (!outline) {
+                setError("That file is empty.");
+                return;
+              }
+              if (problem === "long") {
+                setError("That outline is too long.");
+                return;
+              }
+              if (problem === "binary") {
+                setError("Upload a Markdown text file.");
+                return;
+              }
+              setError(null);
+              update("handoutMd", outline);
+              setOutlineName(file.name);
+            });
+          }}
+        />
+        <Button type="button" variant="secondary" onClick={() => outlineInput.current?.click()}>
+          {outlineName ? "Replace outline" : "Upload .md file"}
+        </Button>
+        {outlineName ? <p className="text-sm">{outlineName}</p> : null}
+        {form.handoutMd ? (
+          <Button
+            type="button"
+            variant="ghost"
+            className="text-danger"
+            onClick={() => {
+              update("handoutMd", "");
+              setOutlineName(null);
+              if (outlineInput.current) outlineInput.current.value = "";
+            }}
+          >
+            Remove outline
+          </Button>
+        ) : null}
       </div>
 
       {eventId ? null : (

@@ -155,6 +155,13 @@
       "when": 1760660000000,
       "tag": "0020_event_hosts",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1760670000000,
+      "tag": "0021_event_ai_messages",
+      "breakpoints": true
     }
   ]
 }

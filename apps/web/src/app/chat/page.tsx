@@ -4,6 +4,7 @@ import Link from "next/link";
 
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
+import { listAiTalks } from "@/lib/ai-talk";
 import { listRooms } from "@/lib/chat";
 import { directChatDirectory } from "@/lib/direct-chat";
 import { memberOrRedirect } from "@/lib/member";
@@ -14,7 +15,11 @@ export const dynamic = "force-dynamic";
 
 export default async function ChatListPage() {
   const member = await memberOrRedirect("chat.use");
-  const [rooms, directory] = await Promise.all([listRooms(member), directChatDirectory(member)]);
+  const [rooms, directory, talks] = await Promise.all([
+    listRooms(member),
+    directChatDirectory(member),
+    listAiTalks(member),
+  ]);
   const now = new Date();
 
   return (
@@ -23,11 +28,35 @@ export default async function ChatListPage() {
       <div className="mb-6 space-y-1">
         <h1 className="text-2xl font-bold tracking-tight">Chat</h1>
         <p className="text-muted-foreground">
-          The group chat, meetup chats, and private chats you have accepted.
+          The group chat, meetup chats, private chats, and AI practice after a study pack.
         </p>
-        <KoreanHint>전체 채팅, 모임 채팅, 그리고 수락한 개인 채팅이에요.</KoreanHint>
+        <KoreanHint>전체 채팅, 모임 채팅, 수락한 개인 채팅, 그리고 스터디 팩 이후의 AI 연습이에요.</KoreanHint>
       </div>
       <FindMember members={directory.members} requests={directory.requests} host={directory.host} />
+      {talks.length > 0 ? (
+        <section className="mb-6 space-y-3" aria-labelledby="ai-talk-heading">
+          <h2 id="ai-talk-heading" className="text-lg font-semibold">
+            AI practice
+          </h2>
+          <KoreanHint>스터디 팩이 만들어진 모임의 AI 대화예요.</KoreanHint>
+          <ul className="divide-y divide-border rounded-lg border border-border bg-card">
+            {talks.map((talk) => (
+              <li key={talk.eventId}>
+                <Link
+                  href={`/events/${talk.eventId}/talk`}
+                  className="block px-4 py-3 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+                >
+                  <span className="block font-medium">{talk.title}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {talk.topic ? `${talk.topic} · ` : ""}
+                    {talk.when}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <ul className="divide-y divide-border rounded-lg border border-border bg-card">
         {rooms.map((room) => (
           <li key={room.id}>

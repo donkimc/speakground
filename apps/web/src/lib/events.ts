@@ -2,7 +2,9 @@ import {
   can,
   canAssignEventHost,
   formatEventTime,
+  handoutProblem,
   isProfileFruit,
+  normalizeHandout,
   parseKoreaDateTime,
   type ProfileFruit,
   REPEATS,
@@ -40,10 +42,25 @@ import type { Member } from "./member";
 
 const RULES = { statusFor: rsvpStatusFor, seatsToFill };
 
+const handoutField = z
+  .string()
+  .optional()
+  .transform((value) => normalizeHandout(value ?? ""))
+  .superRefine((value, ctx) => {
+    const problem = handoutProblem(value);
+    if (problem === "long") {
+      ctx.addIssue({ code: "custom", message: "That outline is too long." });
+    }
+    if (problem === "binary") {
+      ctx.addIssue({ code: "custom", message: "Upload a Markdown text file." });
+    }
+  });
+
 export const eventInputSchema = z.object({
   title: z.string().trim().min(2, "Give the event a title.").max(80, "Keep the title short."),
   topic: z.string().trim().max(120, "Keep the topic under 120 characters."),
-  description: z.string().trim().max(2000, "Keep the description under 2000 characters."),
+  description: z.string().trim().max(2000, "Keep the summary under 2000 characters."),
+  handoutMd: handoutField,
   location: z.string().trim().max(120, "Keep the place under 120 characters."),
   latitude: z.number().min(-90).max(90).nullable(),
   longitude: z.number().min(-180).max(180).nullable(),
@@ -211,6 +228,7 @@ export async function loadEventDetail(
       title: row.title,
       topic: row.topic,
       description: row.description,
+      handoutMd: row.handoutMd,
       location: row.location,
       latitude: row.latitude,
       longitude: row.longitude,
@@ -237,6 +255,7 @@ export async function createEvents(
     title: input.title,
     topic: input.topic,
     description: input.description,
+    handoutMd: input.handoutMd,
     location: input.location,
     ...placeCoordinates(input),
     startsAt,
@@ -275,6 +294,7 @@ export async function editEvent(member: Member, eventId: string, input: EventInp
     title: input.title,
     topic: input.topic,
     description: input.description,
+    handoutMd: input.handoutMd,
     location: input.location,
     ...placeCoordinates(input),
     startsAt,

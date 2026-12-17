@@ -4,6 +4,7 @@ export * from "./chat";
 export * from "./conversation-review";
 export * from "./curriculum";
 export * from "./email-notices";
+export * from "./event-talk";
 export * from "./events";
 export * from "./feedback";
 export * from "./handout";

@@ -270,6 +270,31 @@ export const eventTalkSessions = pgTable(
   (table) => [primaryKey({ columns: [table.eventId, table.userId] })],
 );
 
+/**
+ * A private topic conversation between one participant and the AI.
+ * It opens after the study pack exists. Messages stay with that person.
+ */
+export const eventAiMessages = pgTable(
+  "event_ai_messages",
+  {
+    id: text("id").primaryKey(),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** "user" or "assistant". */
+    role: text("role").notNull(),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("event_ai_messages_thread_idx").on(table.eventId, table.userId, table.createdAt)],
+);
+
 /** Who was at a meetup. `method` is "qr" (scanned) or "manual" (host marked). */
 export const attendance = pgTable(
   "attendance",
@@ -749,6 +774,7 @@ export const schema = {
   eventHosts,
   eventInvites,
   eventTalkSessions,
+  eventAiMessages,
   attendance,
   eventStudyPacks,
   eventConversationReviews,
