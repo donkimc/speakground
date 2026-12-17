@@ -44,6 +44,10 @@ export function LocationField({
   const skipQuery = useRef<string | null>(
     latitude != null && longitude != null ? location.trim() : null,
   );
+  const pointRef = useRef({ latitude, longitude });
+  useEffect(() => {
+    pointRef.current = { latitude, longitude };
+  }, [latitude, longitude]);
   const [places, setPlaces] = useState<Place[]>([]);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -70,36 +74,49 @@ export function LocationField({
         if (signal.aborted) return;
         if (!response.ok) {
           setPlaces([]);
-          setMessage("Map lookup is unavailable right now.");
-          onChange({ location, latitude: null, longitude: null });
+          setMessage("Map lookup is unavailable. Type a name, then tap the map to drop a pin.");
           return;
         }
         const body = (await response.json()) as { places?: unknown };
         const next = readPlaces(body.places);
         if (signal.aborted) return;
         setPlaces(next);
-        const first = next[0];
-        if (!first) {
-          setMessage("No place found for that search.");
-          onChange({ location, latitude: null, longitude: null });
-          return;
+        if (next.length === 0) {
+          const pinned = pointRef.current.latitude != null && pointRef.current.longitude != null;
+          setMessage(
+            pinned
+              ? "No place found. This name stays with your pin."
+              : "No place found. Keep this name, then tap the map to drop a pin.",
+          );
+        } else {
+          setMessage(null);
         }
-        setMessage(null);
-        onChange({ location, latitude: first.latitude, longitude: first.longitude });
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") return;
         if (signal.aborted) return;
         setPlaces([]);
-        setMessage("Map lookup is unavailable right now.");
+        setMessage("Map lookup is unavailable. Type a name, then tap the map to drop a pin.");
       }
     }
-  }, [location, onChange]);
+  }, [location]);
 
   function onType(value: string) {
     skipQuery.current = null;
     setPlaces([]);
     setMessage(null);
-    onChange({ location: value, latitude: null, longitude: null });
+    const keepPin = value.trim().length > 0;
+    onChange({
+      location: value,
+      latitude: keepPin ? latitude : null,
+      longitude: keepPin ? longitude : null,
+    });
+  }
+
+  function onPin(point: { latitude: number; longitude: number }) {
+    skipQuery.current = location.trim() || null;
+    setPlaces([]);
+    setMessage(location.trim() ? null : "Type a name for this pin.");
+    onChange({ location, latitude: point.latitude, longitude: point.longitude });
   }
 
   function pick(place: Place) {
@@ -119,7 +136,7 @@ export function LocationField({
   return (
     <div className="space-y-2">
       <Label htmlFor="location">Place</Label>
-      <KoreanHint>장소 이름이나 주소를 입력하고, 목록에서 고르세요.</KoreanHint>
+      <KoreanHint>검색이 안 되면 이름을 직접 적고, 지도를 눌러 위치를 찍으세요.</KoreanHint>
       <Input
         ref={inputRef}
         id="location"
@@ -164,9 +181,17 @@ export function LocationField({
           })}
         </ul>
       ) : null}
-      {pinned ? (
-        <PlaceMap latitude={latitude} longitude={longitude} label={location || "Meetup place"} />
-      ) : null}
+      <PlaceMap
+        latitude={latitude}
+        longitude={longitude}
+        label={location || "Meetup place"}
+        onPick={onPin}
+      />
+      <p className="text-xs text-muted-foreground">
+        {pinned
+          ? "Tap the map to move the pin. The name above is what members see."
+          : "Tap the map to drop a pin. You can name the place yourself."}
+      </p>
     </div>
   );
 }

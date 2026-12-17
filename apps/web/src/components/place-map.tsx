@@ -7,24 +7,26 @@ const LeafletMap = dynamic(() => import("./leaflet-map"), {
   loading: () => <div className="h-full w-full bg-muted" aria-hidden="true" />,
 });
 
-/** A 200px map of a meetup place. The written address stays outside this component. */
+/** A 200px map of a meetup place. Pass `onPick` so a host can drop the pin. */
 export function PlaceMap({
   latitude,
   longitude,
   label,
+  onPick,
 }: {
-  latitude: number;
-  longitude: number;
+  latitude: number | null;
+  longitude: number | null;
   label: string;
+  onPick?: (point: { latitude: number; longitude: number }) => void;
 }) {
   return (
     <div className="space-y-1">
       <div
         className="place-map h-[200px] w-full overflow-hidden rounded-lg border border-border"
         role="region"
-        aria-label={`Map of ${label}`}
+        aria-label={onPick ? `Map. Tap to set ${label}` : `Map of ${label}`}
       >
-        <LeafletMap latitude={latitude} longitude={longitude} label={label} />
+        <LeafletMap latitude={latitude} longitude={longitude} label={label} onPick={onPick} />
       </div>
       <p className="text-xs text-muted-foreground">
         <a
