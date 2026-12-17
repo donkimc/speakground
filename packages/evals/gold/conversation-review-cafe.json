@@ -1,0 +1,131 @@
+{
+  "transcript": "Mina: I want to order a coffee but the menu is confusing.\nJun: Me too. I always say one coffee please and then I don't know the size.\nMina: Last time I said big size and the barista asked me to repeat.\nJun: We can say Could I have a large oat latte?\nMina: What if I want it less sweet? I don't know that phrase.\nJun: Maybe not too sweet? I heard easy on the sugar in a show.\nMina: Let's also talk about sitting. The window seats were full, so we stood.\nJun: I wanted to ask if I could sit there, but I just looked around.",
+  "review": {
+    "summary": {
+      "en": "The group talked about ordering coffee when the menu is confusing. They practiced asking for a size, a large oat latte, and a drink that is less sweet. They also talked about the window seats being full and how to ask before sitting down.",
+      "ko": "모임은 메뉴가 헷갈릴 때 커피를 주문하는 이야기를 했어요. 사이즈, 큰 오트 라테, 덜 달게 달라고 말하는 연습을 했고, 창가 자리가 꽉 찼을 때 앉아도 되는지 묻는 말도 나눴어요."
+    },
+    "expression": {
+      "overview": {
+        "en": "The group got the idea across with short phrases. A few lines would sound clearer as a full polite request, with the size and the change said in the same sentence.",
+        "ko": "모임은 짧은 말로 뜻을 잘 전했어요. 몇 문장은 사이즈와 바꾸는 점을 한 문장에 넣어서 공손한 요청으로 말하면 더 분명해져요."
+      },
+      "changes": [
+        {
+          "original": "one coffee please",
+          "suggestion": "Could I have a coffee, please?",
+          "note": {
+            "en": "A full question sounds like an order the barista expects.",
+            "ko": "완전한 질문으로 말하면 바리스타가 기대한 주문이 돼요."
+          }
+        },
+        {
+          "original": "big size",
+          "suggestion": "a large",
+          "note": {
+            "en": "Cafe menus use small, medium, and large rather than big size.",
+            "ko": "카페 메뉴는 big size 대신 small, medium, large를 써요."
+          }
+        },
+        {
+          "original": "not too sweet",
+          "suggestion": "Could you make it less sweet?",
+          "note": {
+            "en": "A direct request is easier to hear than a short fragment.",
+            "ko": "짧은 조각보다 직접 부탁하는 문장이 더 잘 들려요."
+          }
+        },
+        {
+          "original": "I just looked around",
+          "suggestion": "I should have asked, \"Is this seat free?\"",
+          "note": {
+            "en": "Saying what you will ask names the next line to practice.",
+            "ko": "다음에 할 말을 그대로 말하면 연습할 문장이 분명해져요."
+          }
+        }
+      ]
+    },
+    "vocabulary": {
+      "overview": {
+        "en": "The conversation already reached for size, sweetness, and seats. A few cafe words would let the group say those ideas in the usual way.",
+        "ko": "대화에서 이미 사이즈, 단맛, 자리를 말하려고 했어요. 카페에서 흔한 말을 쓰면 그 뜻을 더 자연스럽게 전할 수 있어요."
+      },
+      "words": [
+        {
+          "term": "a large",
+          "meaning": {
+            "en": "The biggest usual drink size.",
+            "ko": "보통 음료에서 가장 큰 사이즈예요."
+          },
+          "example": "Could I have a large coffee, please?",
+          "why": {
+            "en": "They were trying to say big size.",
+            "ko": "큰 사이즈를 말하려고 했던 장면에 맞아요."
+          }
+        },
+        {
+          "term": "oat latte",
+          "meaning": {
+            "en": "A latte made with oat milk.",
+            "ko": "귀리 우유로 만든 라테예요."
+          },
+          "example": "Could I have a large oat latte?",
+          "why": {
+            "en": "Someone already offered this as the line to practice.",
+            "ko": "이미 연습하자고 꺼낸 문장에 들어 있어요."
+          }
+        },
+        {
+          "term": "less sweet",
+          "meaning": {
+            "en": "With less sugar than usual.",
+            "ko": "평소보다 설탕을 적게 해 달라는 뜻이에요."
+          },
+          "example": "Could you make it less sweet?",
+          "why": {
+            "en": "They wanted a way to ask for a drink that is not too sweet.",
+            "ko": "너무 달지 않게 해 달라고 묻고 싶어 했어요."
+          }
+        },
+        {
+          "term": "Is this seat free?",
+          "meaning": {
+            "en": "A question you ask before sitting in an empty chair.",
+            "ko": "빈 의자에 앉기 전에 묻는 말이에요."
+          },
+          "example": "Excuse me, is this seat free?",
+          "why": {
+            "en": "The window seats were full and they did not know how to ask.",
+            "ko": "창가 자리가 꽉 차서 어떻게 물을지 몰랐어요."
+          }
+        }
+      ]
+    },
+    "content": {
+      "overview": {
+        "en": "The group covered ordering, sweetness, and finding a seat. Each part stopped at the first useful phrase. One more detail on each would make the conversation fuller.",
+        "ko": "주문, 단맛, 자리 찾기까지 다뤘고, 각 부분은 첫 문장에서 멈췄어요. 각 장면에 한 가지를 더하면 대화가 더 풍부해져요."
+      },
+      "ideas": [
+        {
+          "point": {
+            "en": "After the drink order, add where to have it, such as for here or to go.",
+            "ko": "음료를 주문한 다음, 매장에서 마실지 가져갈지까지 말해 보세요."
+          }
+        },
+        {
+          "point": {
+            "en": "When asking for less sugar, also say how sweet, such as half sweet or only a little.",
+            "ko": "덜 달게 말할 때, 반만 달게 또는 조금만 달게처럼 정도까지 말해 보세요."
+          }
+        },
+        {
+          "point": {
+            "en": "After the window seats are full, ask about another spot, such as a table by the wall.",
+            "ko": "창가 자리가 없으면 벽 쪽 테이블처럼 다른 자리가 있는지도 물어보세요."
+          }
+        }
+      ]
+    }
+  }
+}

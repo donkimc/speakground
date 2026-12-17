@@ -1,0 +1,98 @@
+import { and, eq } from "drizzle-orm";
+
+import type { Database } from "./client";
+import { eventStudyPacks, studyQuizResponses } from "./schema";
+
+export type StudyPackRow = typeof eventStudyPacks.$inferSelect;
+
+export async function findStudyPack(db: Database, groupId: string, eventId: string) {
+  const rows = await db
+    .select()
+    .from(eventStudyPacks)
+    .where(and(eq(eventStudyPacks.groupId, groupId), eq(eventStudyPacks.eventId, eventId)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+/** Published packs for these events, so lists can show "Study" links. */
+export async function listPublishedPackEventIds(
+  db: Database,
+  groupId: string,
+): Promise<Set<string>> {
+  const rows = await db
+    .select({ eventId: eventStudyPacks.eventId })
+    .from(eventStudyPacks)
+    .where(and(eq(eventStudyPacks.groupId, groupId), eq(eventStudyPacks.status, "published")));
+  return new Set(rows.map((row) => row.eventId));
+}
+
+/**
+ * Save a newly generated pack as a draft. Replacing a pack also clears quiz
+ * answers, because they were scored against the old answer key.
+ */
+export async function saveDraftPack(
+  db: Database,
+  input: {
+    eventId: string;
+    groupId: string;
+    topic: string;
+    content: unknown;
+    promptId: string;
+    model: string;
+  },
+) {
+  await db.transaction(async (tx) => {
+    await tx.delete(studyQuizResponses).where(eq(studyQuizResponses.eventId, input.eventId));
+    await tx
+      .insert(eventStudyPacks)
+      .values({ ...input, status: "draft" })
+      .onConflictDoUpdate({
+        target: eventStudyPacks.eventId,
+        set: {
+          topic: input.topic,
+          content: input.content,
+          promptId: input.promptId,
+          model: input.model,
+          status: "draft",
+          createdAt: new Date(),
+          publishedAt: null,
+        },
+      });
+  });
+}
+
+export async function setPackPublished(
+  db: Database,
+  groupId: string,
+  eventId: string,
+  published: boolean,
+): Promise<boolean> {
+  const rows = await db
+    .update(eventStudyPacks)
+    .set({ status: published ? "published" : "draft", publishedAt: published ? new Date() : null })
+    .where(and(eq(eventStudyPacks.groupId, groupId), eq(eventStudyPacks.eventId, eventId)))
+    .returning({ eventId: eventStudyPacks.eventId });
+  return rows.length > 0;
+}
+
+export async function findQuizResponse(db: Database, eventId: string, userId: string) {
+  const rows = await db
+    .select()
+    .from(studyQuizResponses)
+    .where(and(eq(studyQuizResponses.eventId, eventId), eq(studyQuizResponses.userId, userId)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+/** One attempt per person. Returns false if they already answered. */
+export async function saveQuizResponse(
+  db: Database,
+  input: { eventId: string; userId: string; answers: number[]; score: number },
+): Promise<boolean> {
+  const rows = await db
+    .insert(studyQuizResponses)
+    .values(input)
+    .onConflictDoNothing()
+    .returning({ userId: studyQuizResponses.userId });
+  return rows.length > 0;
+}

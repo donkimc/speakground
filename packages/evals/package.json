@@ -1,0 +1,23 @@
+{
+  "name": "@fluentloop/evals",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "evals": "tsx src/run.ts",
+    "evals:groq": "tsx src/run-groq.ts",
+    "evals:study-pack": "tsx src/run-study-pack.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fluentloop/ai": "workspace:*",
+    "@fluentloop/core": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

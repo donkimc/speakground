@@ -1,0 +1,106 @@
+"use client";
+
+import { Button, KoreanHint } from "@fluentloop/ui";
+import { useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+
+export function EventActions({
+  eventId,
+  myStatus,
+  rsvpOpen,
+  cancelled,
+  canManage,
+}: {
+  eventId: string;
+  myStatus: string | null;
+  rsvpOpen: boolean;
+  cancelled: boolean;
+  canManage: boolean;
+}) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function send(url: string, method: "POST" | "PATCH", body: unknown) {
+    setError(null);
+    startTransition(async () => {
+      try {
+        const response = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const data = (await response.json().catch(() => ({}))) as { error?: string };
+        if (!response.ok) {
+          setError(data.error ?? "Could not save.");
+          return;
+        }
+        router.refresh();
+      } catch {
+        setError("Could not reach the server.");
+      }
+    });
+  }
+
+  const joined = myStatus === "going" || myStatus === "waitlist";
+
+  return (
+    <div className="space-y-3">
+      {joined ? (
+        <div className="space-y-2">
+          <p className="font-medium" role="status">
+            {myStatus === "going" ? "You're going." : "You're on the waitlist."}
+          </p>
+          <KoreanHint>
+            {myStatus === "going"
+              ? "참석으로 등록됐어요."
+              : "대기 명단에 있어요. 자리가 나면 자동으로 참석돼요."}
+          </KoreanHint>
+          <Button
+            type="button"
+            variant="secondary"
+            className="w-full"
+            disabled={pending}
+            onClick={() => send(`/api/events/${eventId}/rsvp`, "POST", { going: false })}
+          >
+            {myStatus === "going" ? "I can't go" : "Leave the waitlist"}
+          </Button>
+        </div>
+      ) : rsvpOpen ? (
+        <Button
+          type="button"
+          className="w-full"
+          disabled={pending}
+          onClick={() => send(`/api/events/${eventId}/rsvp`, "POST", { going: true })}
+        >
+          I&apos;m going
+        </Button>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {cancelled ? "This event was cancelled." : "RSVPs are closed."}
+        </p>
+      )}
+
+      {canManage ? (
+        <Button
+          type="button"
+          variant="ghost"
+          className={cancelled ? "w-full" : "w-full text-danger"}
+          disabled={pending}
+          onClick={() => {
+            if (!cancelled && !window.confirm("Cancel this event for everyone?")) return;
+            send(`/api/events/${eventId}`, "PATCH", { cancelled: !cancelled });
+          }}
+        >
+          {cancelled ? "Restore event" : "Cancel event"}
+        </Button>
+      ) : null}
+
+      {error ? (
+        <p className="text-sm text-danger" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,246 @@
+{
+  "topicKo": "여행 중 생긴 문제",
+  "intro": {
+    "en": "Everyone has a travel story that went wrong. Think about one of yours before the meetup.",
+    "ko": "누구나 여행에서 일이 꼬인 이야기가 하나쯤 있죠. 모임 전에 내 이야기를 하나 떠올려 보세요."
+  },
+  "vocabulary": [
+    {
+      "term": "delayed",
+      "meaning": { "en": "Later than planned.", "ko": "지연된, 늦어진" },
+      "example": "Our flight was delayed for three hours because of the snow."
+    },
+    {
+      "term": "layover",
+      "meaning": {
+        "en": "A short stop between two flights.",
+        "ko": "경유, 비행기를 갈아타기 위해 잠시 머무는 것"
+      },
+      "example": "We had a six-hour layover in Singapore."
+    },
+    {
+      "term": "lost luggage",
+      "meaning": {
+        "en": "Bags that the airline could not find after a flight.",
+        "ko": "분실 수하물"
+      },
+      "example": "I filled out a form for my lost luggage at the airport."
+    },
+    {
+      "term": "overbooked",
+      "meaning": {
+        "en": "Having more reservations than seats or rooms.",
+        "ko": "예약을 정원보다 많이 받은, 초과 예약된"
+      },
+      "example": "The hotel was overbooked, so they moved us to another one."
+    },
+    {
+      "term": "refund",
+      "meaning": { "en": "Money paid back to you.", "ko": "환불, 환불금" },
+      "example": "The airline gave me a full refund for the cancelled ticket."
+    },
+    {
+      "term": "itinerary",
+      "meaning": { "en": "A plan of where you will go and when.", "ko": "여행 일정표" },
+      "example": "I changed my itinerary after the train strike."
+    },
+    {
+      "term": "pickpocket",
+      "meaning": {
+        "en": "A thief who steals from bags or pockets in crowds.",
+        "ko": "소매치기"
+      },
+      "example": "A pickpocket took my wallet on the crowded subway."
+    },
+    {
+      "term": "jet lag",
+      "meaning": {
+        "en": "Tiredness after flying across time zones.",
+        "ko": "시차로 인한 피로, 시차 적응 문제"
+      },
+      "example": "I had terrible jet lag for the first two days in New York."
+    },
+    {
+      "term": "travel insurance",
+      "meaning": {
+        "en": "A plan that pays for problems such as illness or cancellations on a trip.",
+        "ko": "여행자 보험"
+      },
+      "example": "Travel insurance paid for my hospital visit in Bangkok."
+    },
+    {
+      "term": "stranded",
+      "meaning": {
+        "en": "Unable to leave a place because there is no transport.",
+        "ko": "발이 묶인, 오도 가도 못하게 된"
+      },
+      "example": "We were stranded at the station after the last bus left."
+    }
+  ],
+  "idioms": [
+    {
+      "term": "a blessing in disguise",
+      "meaning": {
+        "en": "Something that seems bad at first but turns out well.",
+        "ko": "처음엔 나빠 보였지만 결과적으로 좋은 일, 전화위복"
+      },
+      "example": "Missing that bus was a blessing in disguise, because we found a great cafe.",
+      "usage": "casual or neutral; telling a story"
+    },
+    {
+      "term": "go with the flow",
+      "meaning": {
+        "en": "Accept what happens and stay relaxed.",
+        "ko": "상황에 맞춰 흘러가는 대로 하다"
+      },
+      "example": "When our plans changed, we just went with the flow.",
+      "usage": "casual; with friends"
+    },
+    {
+      "term": "in the middle of nowhere",
+      "meaning": {
+        "en": "Far away from towns and people.",
+        "ko": "인적이 드문 외딴곳에"
+      },
+      "example": "Our car broke down in the middle of nowhere.",
+      "usage": "casual; describing places"
+    },
+    {
+      "term": "learn the hard way",
+      "meaning": {
+        "en": "Understand something because of a bad experience.",
+        "ko": "쓰라린 경험을 통해 배우다"
+      },
+      "example": "I learned the hard way to keep my passport in a safe place.",
+      "usage": "casual or neutral"
+    },
+    {
+      "term": "cut it close",
+      "meaning": {
+        "en": "Leave almost no extra time.",
+        "ko": "시간을 아슬아슬하게 맞추다"
+      },
+      "example": "We cut it close and reached the gate two minutes before boarding ended.",
+      "usage": "casual; about time"
+    }
+  ],
+  "discussion": [
+    {
+      "question": "What is the worst travel problem you have had?",
+      "questionKo": "여행 중에 겪은 가장 곤란한 일은 무엇이었나요?",
+      "starters": ["The worst thing that happened was ...", "I'll never forget the time ..."]
+    },
+    {
+      "question": "Do you plan every detail of a trip, or do you go with the flow?",
+      "questionKo": "여행을 꼼꼼히 계획하는 편인가요, 아니면 흘러가는 대로 하는 편인가요?",
+      "starters": ["I'm the kind of person who ...", "It depends on ..."]
+    },
+    {
+      "question": "Have you ever been stranded somewhere? What did you do?",
+      "questionKo": "어딘가에서 발이 묶인 적이 있나요? 어떻게 했나요?",
+      "starters": ["Once, I got stuck in ...", "In the end, we ..."]
+    },
+    {
+      "question": "Is travel insurance worth the money? Why or why not?",
+      "questionKo": "여행자 보험은 돈을 낼 가치가 있다고 생각하나요? 이유는요?",
+      "starters": ["In my opinion, ...", "It's worth it if ..."]
+    },
+    {
+      "question": "Tell us about a travel problem that turned out to be a blessing in disguise.",
+      "questionKo": "여행 중 문제가 오히려 전화위복이 된 경험을 이야기해 주세요.",
+      "starters": ["At first I was upset, but ...", "It turned out that ..."]
+    },
+    {
+      "question": "What advice would you give a friend before their first trip abroad?",
+      "questionKo": "첫 해외여행을 앞둔 친구에게 어떤 조언을 해 주고 싶나요?",
+      "starters": ["I'd tell them to ...", "One thing I learned the hard way is ..."]
+    }
+  ],
+  "quiz": [
+    {
+      "term": "layover",
+      "question": "We had a long __ in Tokyo before our flight to Seoul.",
+      "options": ["layover", "refund", "pickpocket", "itinerary"],
+      "answerIndex": 0,
+      "explanation": {
+        "en": "A layover is a stop between two flights.",
+        "ko": "layover는 두 비행 사이에 잠시 머무는 경유를 뜻해요."
+      }
+    },
+    {
+      "term": "refund",
+      "question": "The concert was cancelled, so I asked for a __.",
+      "options": ["layover", "refund", "jet lag", "stranded"],
+      "answerIndex": 1,
+      "explanation": {
+        "en": "A refund is money paid back to you.",
+        "ko": "refund는 돌려받는 돈, 즉 환불이에요."
+      }
+    },
+    {
+      "term": "pickpocket",
+      "question": "Hold your bag in front of you, because a __ may be in the crowd.",
+      "options": ["layover", "itinerary", "pickpocket", "refund"],
+      "answerIndex": 2,
+      "explanation": {
+        "en": "A pickpocket steals from people in crowds.",
+        "ko": "pickpocket은 붐비는 곳에서 물건을 훔치는 소매치기예요."
+      }
+    },
+    {
+      "term": "stranded",
+      "question": "The storm closed the roads, and we were __ in a small village.",
+      "options": ["refunded", "stranded", "overbooked", "delayed"],
+      "answerIndex": 1,
+      "explanation": {
+        "en": "Stranded means you can't leave because there is no transport.",
+        "ko": "stranded는 교통편이 없어 발이 묶인 상태를 말해요."
+      }
+    },
+    {
+      "term": "a blessing in disguise",
+      "question": "Losing my hotel room was __, because my friend let me stay with her family.",
+      "options": ["a blessing in disguise", "in the middle of nowhere", "a layover", "a refund"],
+      "answerIndex": 0,
+      "explanation": {
+        "en": "It seemed bad at first but turned out well.",
+        "ko": "처음엔 나빴지만 결과적으로 좋은 일이 된 전화위복이에요."
+      }
+    },
+    {
+      "term": "in the middle of nowhere",
+      "question": "The bus dropped us off __, with no shops or houses nearby.",
+      "options": [
+        "in the middle of nowhere",
+        "a blessing in disguise",
+        "on a layover",
+        "with a refund"
+      ],
+      "answerIndex": 0,
+      "explanation": {
+        "en": "In the middle of nowhere means far from towns and people.",
+        "ko": "in the middle of nowhere는 사람도 마을도 없는 외딴곳이라는 뜻이에요."
+      }
+    },
+    {
+      "term": "cut it close",
+      "question": "You left home ten minutes before your flight? You really __!",
+      "options": ["cut it close", "went with the flow", "got a refund", "had a layover"],
+      "answerIndex": 0,
+      "explanation": {
+        "en": "Cut it close means leaving almost no extra time.",
+        "ko": "cut it close는 시간을 아슬아슬하게 맞췄다는 뜻이에요."
+      }
+    },
+    {
+      "term": "learn the hard way",
+      "question": "I didn't buy travel insurance, and I had to __ when I got sick.",
+      "options": ["learn the hard way", "go with the flow", "cut it close", "check in"],
+      "answerIndex": 0,
+      "explanation": {
+        "en": "Learn the hard way means learning from a bad experience.",
+        "ko": "learn the hard way는 쓰라린 경험을 통해 배운다는 뜻이에요."
+      }
+    }
+  ]
+}

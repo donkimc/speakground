@@ -1,0 +1,2 @@
+# Historical synthetic credential in the email sign-in integration test.
+2d711d7ec7171fbfff3554cac35780f50c7cdc1a:apps/web/src/lib/auth.test.ts:generic-api-key:13
