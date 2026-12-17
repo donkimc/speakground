@@ -13,7 +13,7 @@ const buttonVariants = cva(
         primary:
           "inset-shadow-[0_1px_0_0_rgb(255_255_255_/_0.6)] border-b-4 border-primary-edge bg-primary text-primary-foreground",
         secondary:
-          "inset-shadow-[0_1px_0_0_rgb(255_255_255_/_0.6)] border-2 border-b-4 border-border border-t-white/75 bg-card text-accent-foreground",
+          "border-2 border-b-4 border-border bg-card text-accent-foreground shadow-[inset_0_1px_0_0_rgb(255_255_255)]",
         ghost: "hover:bg-muted",
       },
       size: {
