@@ -52,6 +52,7 @@ export {
   changeRsvp,
   countByAttendance,
   countGoing,
+  deleteEvent,
   type EventRow,
   type EventViewer,
   findEvent,

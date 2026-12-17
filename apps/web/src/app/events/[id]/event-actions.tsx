@@ -93,18 +93,47 @@ export function EventActions({
       )}
 
       {canManage ? (
-        <Button
-          type="button"
-          variant="ghost"
-          className={cancelled ? "w-full" : "w-full text-danger"}
-          disabled={pending}
-          onClick={() => {
-            if (!cancelled && !window.confirm("Cancel this event for everyone?")) return;
-            send(`/api/events/${eventId}`, "PATCH", { cancelled: !cancelled });
-          }}
-        >
-          {cancelled ? "Restore event" : "Cancel event"}
-        </Button>
+        <>
+          <Button
+            type="button"
+            variant="ghost"
+            className={cancelled ? "w-full" : "w-full text-danger"}
+            disabled={pending}
+            onClick={() => {
+              if (!cancelled && !window.confirm("Cancel this event for everyone?")) return;
+              send(`/api/events/${eventId}`, "PATCH", { cancelled: !cancelled });
+            }}
+          >
+            {cancelled ? "Restore event" : "Cancel event"}
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full text-danger"
+            disabled={pending}
+            onClick={() => {
+              if (!window.confirm("Delete this event permanently? This cannot be undone.")) return;
+              setError(null);
+              startTransition(async () => {
+                try {
+                  const response = await fetch(`/api/events/${eventId}`, { method: "DELETE" });
+                  const data = (await response.json().catch(() => ({}))) as { error?: string };
+                  if (!response.ok) {
+                    setError(data.error ?? "Could not delete the event.");
+                    return;
+                  }
+                  router.push("/events");
+                  router.refresh();
+                } catch {
+                  setError("Could not reach the server.");
+                }
+              });
+            }}
+          >
+            Delete event
+          </Button>
+          <KoreanHint>삭제한 모임은 되돌릴 수 없어요.</KoreanHint>
+        </>
       ) : null}
 
       {error ? (

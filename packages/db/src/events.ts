@@ -31,6 +31,15 @@ export async function insertEvents(db: Database, rows: (typeof events.$inferInse
   await db.insert(events).values(rows);
 }
 
+/** Removes the meetup and the rows that belong to it. Photos stay in the album. */
+export async function deleteEvent(db: Database, groupId: string, eventId: string) {
+  const rows = await db
+    .delete(events)
+    .where(and(eq(events.groupId, groupId), eq(events.id, eventId)))
+    .returning({ id: events.id });
+  return rows.length > 0;
+}
+
 export async function findEvent(db: Database, groupId: string, eventId: string) {
   const rows = await db
     .select()

@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { changeRsvp, insertEvents, listRsvps, removeFromEvent, updateEventCapacity } from "./events";
+import {
+  changeRsvp,
+  deleteEvent,
+  findEvent,
+  insertEvents,
+  listRsvps,
+  removeFromEvent,
+  updateEventCapacity,
+} from "./events";
 import { addUser, createTestDb } from "./test-db";
 
 const rules = {
@@ -28,6 +36,16 @@ async function setup(capacity: number | null) {
 
 const statuses = async (db: Awaited<ReturnType<typeof setup>>) =>
   Object.fromEntries((await listRsvps(db, "e1")).map((r) => [r.userId, r.status]));
+
+describe("deleteEvent", () => {
+  it("removes the meetup from its group", async () => {
+    const db = await setup(null);
+    expect(await deleteEvent(db, "other", "e1")).toBe(false);
+    expect(await findEvent(db, "main", "e1")).not.toBeNull();
+    expect(await deleteEvent(db, "main", "e1")).toBe(true);
+    expect(await findEvent(db, "main", "e1")).toBeNull();
+  });
+});
 
 describe("changeRsvp", () => {
   it("waitlists once full and promotes when someone cancels", async () => {

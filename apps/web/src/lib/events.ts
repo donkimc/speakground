@@ -16,6 +16,7 @@ import {
   addEventHost,
   changeRsvp,
   countGoing,
+  deleteEvent,
   type EventRow,
   findEvent,
   findNextEvent,
@@ -292,6 +293,11 @@ export async function setEventCancelled(member: Member, eventId: string, cancell
   return updateEvent(getDb(), member.groupId, eventId, {
     status: cancelled ? "cancelled" : "scheduled",
   });
+}
+
+/** Removes the meetup for good. RSVPs and the event chat go with it. */
+export async function deleteEventPermanently(member: Member, eventId: string) {
+  return deleteEvent(getDb(), member.groupId, eventId);
 }
 
 /** Errors are learner-facing copy. */
