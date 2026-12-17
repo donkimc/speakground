@@ -10,8 +10,6 @@
 > - At join, they choose whether email is okay for private messages, invitations, and group messages. All three may be off, and they can still join. They can change the choices later in settings. Mail goes out only when they are away from the site.
 > - An invite includes a nickname, already filled in when that person joins. They can change the nickname (Korean is allowed) and the profile picture (a photo of their own, or a fruit from the list).
 
-
-
 A private website for one English meetup. It works like a Karrot meetup page, but only for this group. The host is the only person who creates meetups and invites people. Members read the topic, use the chat, and study with AI.
 
 This plan wins over older notes where they disagree. The first version does not include a photo album, a board, QR check-in, cohosts, payments, or a phone app.

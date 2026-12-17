@@ -44,11 +44,7 @@ export async function setQrAuthorized(
 }
 
 export async function listBoards(db: Database, groupId: string) {
-  return db
-    .select()
-    .from(boards)
-    .where(eq(boards.groupId, groupId))
-    .orderBy(asc(boards.createdAt));
+  return db.select().from(boards).where(eq(boards.groupId, groupId)).orderBy(asc(boards.createdAt));
 }
 
 export async function insertBoard(

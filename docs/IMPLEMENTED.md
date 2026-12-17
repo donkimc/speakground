@@ -14,14 +14,14 @@ SpeakGround is the meetup app for one adult Karrot English group (~50 people, mo
 
 ## Auth and joining (shipped)
 
-| Step | Behavior |
-| ---- | -------- |
-| First visit | `/join` → enter email → Resend delivers a 6-digit OTP → verify → `/onboarding` |
-| Returning member | `/join?intent=login` → same email + fresh OTP → home (or onboarding if consent missing) |
-| Onboarding | Nickname + consent → create `group_members` row for the primary group |
-| Join mode | Host chooses immediate join (`invite` mode name, no code) or host approval (`approval` → `/pending`) |
-| Session | Better Auth httpOnly cookie; ~400-day expiry; renews while active (`updateAge` 1 day); logout revokes |
-| OTP rules | Length 6, expires in 300s, stored hashed, single-use; password-reset OTP paths disabled |
+| Step             | Behavior                                                                                              |
+| ---------------- | ----------------------------------------------------------------------------------------------------- |
+| First visit      | `/join` → enter email → Resend delivers a 6-digit OTP → verify → `/onboarding`                        |
+| Returning member | `/join?intent=login` → same email + fresh OTP → home (or onboarding if consent missing)               |
+| Onboarding       | Nickname + consent → create `group_members` row for the primary group                                 |
+| Join mode        | Host chooses immediate join (`invite` mode name, no code) or host approval (`approval` → `/pending`)  |
+| Session          | Better Auth httpOnly cookie; ~400-day expiry; renews while active (`updateAge` 1 day); logout revokes |
+| OTP rules        | Length 6, expires in 300s, stored hashed, single-use; password-reset OTP paths disabled               |
 
 **Stack:** `better-auth` + `emailOTP` plugin · `Resend` · env: `BETTER_AUTH_*`, `RESEND_API_KEY`, `EMAIL_FROM`
 
@@ -50,16 +50,16 @@ SpeakGround is the meetup app for one adult Karrot English group (~50 people, mo
 
 ## Meetup app (ADR 004) — shipped
 
-| Area | Status | Notes |
-| ---- | ------ | ----- |
-| Groups + roles | Done | `host` / `cohost` / `member`; `can()` in `packages/core`; `requireMember` / `memberOrRedirect` |
-| Host tools | Done | `/host` — members, applications, reports, group settings |
-| Events + RSVP | Done | Waitlist; weekly/biweekly/monthly series (up to 6) |
-| Chat | Done | Group room + per-event room; SSE over Postgres `LISTEN/NOTIFY` |
-| Board | Done | Notices (pinned), welcome, free talk, study; comments; reports; comments ordered by `createdAt`, then `id` |
-| QR attendance | Done | Rotating signed codes; attendance history |
-| Study pack per meetup | Done | Prompt `study-pack@1`; host publishes |
-| Photo album | Done | Private Railway bucket; EXIF stripped |
+| Area                  | Status | Notes                                                                                                      |
+| --------------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
+| Groups + roles        | Done   | `host` / `cohost` / `member`; `can()` in `packages/core`; `requireMember` / `memberOrRedirect`             |
+| Host tools            | Done   | `/host` — members, applications, reports, group settings                                                   |
+| Events + RSVP         | Done   | Waitlist; weekly/biweekly/monthly series (up to 6)                                                         |
+| Chat                  | Done   | Group room + per-event room; SSE over Postgres `LISTEN/NOTIFY`                                             |
+| Board                 | Done   | Notices (pinned), welcome, free talk, study; comments; reports; comments ordered by `createdAt`, then `id` |
+| QR attendance         | Done   | Rotating signed codes; attendance history                                                                  |
+| Study pack per meetup | Done   | Prompt `study-pack@1`; host publishes                                                                      |
+| Photo album           | Done   | Private Railway bucket; EXIF stripped                                                                      |
 
 **Ops still open before inviting the real group**
 
@@ -72,17 +72,17 @@ SpeakGround is the meetup app for one adult Karrot English group (~50 people, mo
 
 ## Study / learning — partial
 
-| Area | Status |
-| ---- | ------ |
-| Email-code signup, nickname, consent | Done |
-| Placement test | Done (listening via device voice; writing level is a first estimate) |
-| Curriculum backbone | Done (original grammar/topics; NGSL not vendored) |
-| Nightly generate → QA → TTS → publish | Not done (worker scaffold exists) |
-| Daily set + writing feedback + Korean toggle | Partial / in progress in app routes |
-| Notebook + spaced review | Partial |
-| Progress | Partial |
-| Feedback button | Partial |
-| Meetup-topic daily packs + shadowing + group streak | Later (Phase 2) |
+| Area                                                | Status                                                               |
+| --------------------------------------------------- | -------------------------------------------------------------------- |
+| Email-code signup, nickname, consent                | Done                                                                 |
+| Placement test                                      | Done (listening via device voice; writing level is a first estimate) |
+| Curriculum backbone                                 | Done (original grammar/topics; NGSL not vendored)                    |
+| Nightly generate → QA → TTS → publish               | Not done (worker scaffold exists)                                    |
+| Daily set + writing feedback + Korean toggle        | Partial / in progress in app routes                                  |
+| Notebook + spaced review                            | Partial                                                              |
+| Progress                                            | Partial                                                              |
+| Feedback button                                     | Partial                                                              |
+| Meetup-topic daily packs + shadowing + group streak | Later (Phase 2)                                                      |
 
 Exact UI depth varies by route under `apps/web/src/app/{placement,practice,notebook,progress}`. Treat meetup features as the stronger, more complete surface today.
 

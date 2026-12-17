@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, inArray, lt, ne, or, type SQL,sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lt, ne, or, type SQL, sql } from "drizzle-orm";
 
 import type { Database } from "./client";
 import { eventRsvps, events, user } from "./schema";
@@ -178,7 +178,11 @@ export async function countByAttendance(db: Database, eventIds: readonly string[
 }
 
 /** The person's RSVP status and attendance for each listed event. */
-export async function listUserRsvpDetails(db: Database, userId: string, eventIds: readonly string[]) {
+export async function listUserRsvpDetails(
+  db: Database,
+  userId: string,
+  eventIds: readonly string[],
+) {
   if (eventIds.length === 0) return new Map<string, { status: string; attendance: string }>();
   const rows = await db
     .select({
@@ -188,7 +192,9 @@ export async function listUserRsvpDetails(db: Database, userId: string, eventIds
     })
     .from(eventRsvps)
     .where(and(eq(eventRsvps.userId, userId), inArray(eventRsvps.eventId, [...eventIds])));
-  return new Map(rows.map((row) => [row.eventId, { status: row.status, attendance: row.attendance }]));
+  return new Map(
+    rows.map((row) => [row.eventId, { status: row.status, attendance: row.attendance }]),
+  );
 }
 
 /** Going counts per event for list views. */
@@ -379,7 +385,8 @@ export async function removeFromEvent(
         target: [eventRsvps.eventId, eventRsvps.userId],
         set: { status: "cancelled", removedByHost: true },
       });
-    if (was === "going") await promoteWaitlist(tx, input.eventId, kind, seatCap(event, kind), rules);
+    if (was === "going")
+      await promoteWaitlist(tx, input.eventId, kind, seatCap(event, kind), rules);
     return true;
   });
 }

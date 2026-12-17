@@ -26,7 +26,9 @@ export function MakeHost({
         variant="ghost"
         disabled={pending}
         onClick={() => {
-          if (!window.confirm(`Make ${name} a host of this meetup? They will not become an admin.`)) {
+          if (
+            !window.confirm(`Make ${name} a host of this meetup? They will not become an admin.`)
+          ) {
             return;
           }
           setPending(true);

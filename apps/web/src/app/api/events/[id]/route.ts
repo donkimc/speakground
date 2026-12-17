@@ -1,7 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { deleteEventPermanently, editEvent, eventInputSchema, setEventCancelled } from "@/lib/events";
+import {
+  deleteEventPermanently,
+  editEvent,
+  eventInputSchema,
+  setEventCancelled,
+} from "@/lib/events";
 import { requireMember } from "@/lib/member";
 
 const bodySchema = z.union([z.object({ cancelled: z.boolean() }), eventInputSchema]);

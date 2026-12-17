@@ -35,6 +35,11 @@
     "typescript-eslint": "^8.75.0",
     "vitest": "^5.1.2"
   },
+  "pnpm": {
+    "overrides": {
+      "vite": "8.4.4"
+    }
+  },
   "lint-staged": {
     "*.{ts,tsx,js,mjs}": [
       "eslint --fix",

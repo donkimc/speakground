@@ -41,7 +41,9 @@
         --warm-ink: #6b3d08;
         --korean: #6a6258;
       }
-      * { box-sizing: border-box; }
+      * {
+        box-sizing: border-box;
+      }
       body {
         margin: 0;
         background: #d7eef9;
@@ -53,8 +55,16 @@
         margin: 0 auto;
         padding: 28px 24px 8px;
       }
-      header.page h1 { margin: 0 0 6px; font-size: 24px; }
-      header.page p { margin: 0; max-width: 680px; color: #3d4a5c; line-height: 1.45; }
+      header.page h1 {
+        margin: 0 0 6px;
+        font-size: 24px;
+      }
+      header.page p {
+        margin: 0;
+        max-width: 680px;
+        color: #3d4a5c;
+        line-height: 1.45;
+      }
       .gallery {
         max-width: 1280px;
         margin: 0 auto;
@@ -63,7 +73,11 @@
         grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
         gap: 28px 22px;
       }
-      .shot h2 { margin: 0 0 10px; font-size: 14px; font-weight: 700; }
+      .shot h2 {
+        margin: 0 0 10px;
+        font-size: 14px;
+        font-weight: 700;
+      }
       .phone {
         width: 280px;
         background: var(--paper);
@@ -82,19 +96,77 @@
         font-size: 11px;
         font-weight: 700;
       }
-      .screen { padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
-      .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-      .top h3, .brand h3 { margin: 0; font-size: 20px; }
-      .brand { display: flex; align-items: center; gap: 8px; }
-      .logo-lockup { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-      .logo-lockup strong { font-size: 22px; }
-      .mark { width: 36px; height: 36px; display: block; }
-      .mark.lg { width: 64px; height: 64px; }
-      .eyebrow { margin: 0; font-size: 12px; font-weight: 700; color: var(--blue-ink); letter-spacing: 0.04em; text-transform: uppercase; }
-      .muted { color: var(--muted); font-size: 13px; line-height: 1.4; }
-      .korean { display: block; margin-top: 2px; color: var(--korean); font-size: 12px; }
-      .with-icon { display: flex; align-items: center; gap: 6px; }
-      .icon { width: 16px; height: 16px; flex: none; }
+      .screen {
+        padding: 8px 16px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .top h3,
+      .brand h3 {
+        margin: 0;
+        font-size: 20px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .logo-lockup {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+      }
+      .logo-lockup strong {
+        font-size: 22px;
+      }
+      .mark {
+        width: 36px;
+        height: 36px;
+        display: block;
+      }
+      .mark.lg {
+        width: 64px;
+        height: 64px;
+      }
+      .eyebrow {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--blue-ink);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      .korean {
+        display: block;
+        margin-top: 2px;
+        color: var(--korean);
+        font-size: 12px;
+      }
+      .with-icon {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .icon {
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
       .card {
         background: var(--card);
         border: 2px solid var(--line);
@@ -102,7 +174,11 @@
         border-radius: 16px;
         padding: 14px;
       }
-      .btn, .choice { font: inherit; cursor: default; }
+      .btn,
+      .choice {
+        font: inherit;
+        cursor: default;
+      }
       .btn {
         display: block;
         width: 100%;
@@ -121,9 +197,21 @@
         border: 2px solid #c5d6f5;
         border-bottom: 4px solid #a9c2ee;
       }
-      .row { display: flex; gap: 8px; }
-      .row .btn { flex: 1; font-size: 15px; padding: 12px 8px; white-space: nowrap; }
-      .path { display: flex; flex-direction: column; align-items: center; }
+      .row {
+        display: flex;
+        gap: 8px;
+      }
+      .row .btn {
+        flex: 1;
+        font-size: 15px;
+        padding: 12px 8px;
+        white-space: nowrap;
+      }
+      .path {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
       .node {
         width: 54px;
         height: 54px;
@@ -136,12 +224,35 @@
         color: var(--on-blue);
         border-bottom: 4px solid var(--blue-deep);
       }
-      .node.done { background: #d4ecf8; border-bottom-color: #b7d7ea; }
-      .node.next { outline: 3px solid #c5e6f6; }
-      .stem { width: 6px; height: 18px; background: #d5deec; }
-      .label { font-size: 13px; font-weight: 700; text-align: center; }
-      .bar { height: 14px; background: #dce5f2; border-radius: 99px; overflow: hidden; }
-      .bar span { display: block; height: 100%; width: 37%; background: #7ec0e8; }
+      .node.done {
+        background: #d4ecf8;
+        border-bottom-color: #b7d7ea;
+      }
+      .node.next {
+        outline: 3px solid #c5e6f6;
+      }
+      .stem {
+        width: 6px;
+        height: 18px;
+        background: #d5deec;
+      }
+      .label {
+        font-size: 13px;
+        font-weight: 700;
+        text-align: center;
+      }
+      .bar {
+        height: 14px;
+        background: #dce5f2;
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .bar span {
+        display: block;
+        height: 100%;
+        width: 37%;
+        background: #7ec0e8;
+      }
       .choice {
         width: 100%;
         text-align: left;
@@ -152,7 +263,10 @@
         padding: 12px 14px;
         font-weight: 700;
       }
-      .choice.on { border-color: #5aa6e0; background: var(--blue-soft); }
+      .choice.on {
+        border-color: #5aa6e0;
+        background: var(--blue-soft);
+      }
       .ok {
         background: var(--blue-soft);
         border-radius: 16px;
@@ -160,12 +274,29 @@
         color: var(--blue-deep);
         font-weight: 700;
       }
-      .section h4 { margin: 0 0 4px; font-size: 13px; }
-      .section p { margin: 0; font-size: 14px; line-height: 1.45; }
-      .word { margin-top: 8px; }
-      .word strong { font-size: 14px; }
-      .msg { display: flex; align-items: flex-end; gap: 8px; }
-      .msg.mine { flex-direction: row-reverse; }
+      .section h4 {
+        margin: 0 0 4px;
+        font-size: 13px;
+      }
+      .section p {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .word {
+        margin-top: 8px;
+      }
+      .word strong {
+        font-size: 14px;
+      }
+      .msg {
+        display: flex;
+        align-items: flex-end;
+        gap: 8px;
+      }
+      .msg.mine {
+        flex-direction: row-reverse;
+      }
       .bubble {
         max-width: 78%;
         padding: 8px 12px;
@@ -173,13 +304,41 @@
         font-size: 14px;
         line-height: 1.35;
       }
-      .bubble.them { background: white; border: 2px solid var(--line); }
-      .bubble.me { background: var(--blue); color: var(--on-blue); }
-      .photos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 0; padding: 0 22px 22px; }
-      .photos figure { margin: 0; }
-      .photos svg { width: 100%; height: auto; display: block; border-radius: 12px; }
-      .photos figcaption { margin-top: 4px; font-size: 12px; color: var(--muted); }
-      .mini-photo { width: 100%; height: 72px; border-radius: 12px; display: block; }
+      .bubble.them {
+        background: white;
+        border: 2px solid var(--line);
+      }
+      .bubble.me {
+        background: var(--blue);
+        color: var(--on-blue);
+      }
+      .photos {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin: 0;
+        padding: 0 22px 22px;
+      }
+      .photos figure {
+        margin: 0;
+      }
+      .photos svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 12px;
+      }
+      .photos figcaption {
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .mini-photo {
+        width: 100%;
+        height: 72px;
+        border-radius: 12px;
+        display: block;
+      }
       .upload {
         border: 2px dashed #9ecae6;
         border-radius: 12px;
@@ -195,37 +354,69 @@
       .photos figure {
         animation: settle 0.7s ease both;
       }
-      .photos figure:nth-child(2) { animation-delay: 0.12s; }
-      .photos figure:nth-child(3) { animation-delay: 0.24s; }
-      .node.next { animation: pulse 1.8s ease-in-out 2; }
+      .photos figure:nth-child(2) {
+        animation-delay: 0.12s;
+      }
+      .photos figure:nth-child(3) {
+        animation-delay: 0.24s;
+      }
+      .node.next {
+        animation: pulse 1.8s ease-in-out 2;
+      }
       .bar span {
         transform-origin: left center;
         animation: grow 0.9s ease both;
       }
-      .btn, .choice {
+      .btn,
+      .choice {
         cursor: pointer;
         transition: transform 0.12s ease;
       }
-      .btn:active, .choice:active { transform: translateY(3px); }
+      .btn:active,
+      .choice:active {
+        transform: translateY(3px);
+      }
       @keyframes settle {
-        from { opacity: 0; transform: translateY(8px); }
-        to { opacity: 1; transform: none; }
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
       }
       @keyframes grow {
-        from { transform: scaleX(0); }
-        to { transform: scaleX(1); }
+        from {
+          transform: scaleX(0);
+        }
+        to {
+          transform: scaleX(1);
+        }
       }
       @keyframes pulse {
-        0%, 100% { transform: scale(1); }
-        50% { transform: scale(1.06); }
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.06);
+        }
       }
       @media (prefers-reduced-motion: reduce) {
-        *, *::before, *::after {
+        *,
+        *::before,
+        *::after {
           animation: none !important;
           transition: none !important;
         }
       }
-      .who { font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 2px; }
+      .who {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--muted);
+        margin-bottom: 2px;
+      }
       .field {
         width: 100%;
         border: 2px solid #c9d6ea;
@@ -234,8 +425,14 @@
         font: inherit;
         background: white;
       }
-      textarea.field { min-height: 72px; resize: none; }
-      label.lbl { font-size: 12px; font-weight: 700; }
+      textarea.field {
+        min-height: 72px;
+        resize: none;
+      }
+      label.lbl {
+        font-size: 12px;
+        font-weight: 700;
+      }
       .review {
         background: var(--warm);
         border-radius: 14px;
@@ -244,10 +441,26 @@
         font-size: 13px;
         line-height: 1.4;
       }
-      .avatar { width: 36px; height: 36px; border-radius: 50%; display: block; flex: none; }
-      .avatar.sm { width: 28px; height: 28px; }
-      .wordmark { font-weight: 600; letter-spacing: -0.03em; font-size: 18px; }
-      .wordmark em { font-style: normal; font-weight: 500; }
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: block;
+        flex: none;
+      }
+      .avatar.sm {
+        width: 28px;
+        height: 28px;
+      }
+      .wordmark {
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        font-size: 18px;
+      }
+      .wordmark em {
+        font-style: normal;
+        font-weight: 500;
+      }
       .intro {
         max-width: 880px;
         margin: 8px auto 0;
@@ -264,10 +477,25 @@
         padding: 14px 22px;
         border-bottom: 1px solid var(--line);
       }
-      .intro-bar .btn { width: auto; padding: 10px 16px; font-size: 14px; }
-      .intro-hero { padding: 36px 22px 8px; max-width: 640px; }
-      .intro-hero h2 { margin: 8px 0 12px; font-size: 32px; line-height: 1.2; letter-spacing: -0.03em; }
-      .intro-hero .btn { max-width: 280px; margin-top: 18px; }
+      .intro-bar .btn {
+        width: auto;
+        padding: 10px 16px;
+        font-size: 14px;
+      }
+      .intro-hero {
+        padding: 36px 22px 8px;
+        max-width: 640px;
+      }
+      .intro-hero h2 {
+        margin: 8px 0 12px;
+        font-size: 32px;
+        line-height: 1.2;
+        letter-spacing: -0.03em;
+      }
+      .intro-hero .btn {
+        max-width: 280px;
+        margin-top: 18px;
+      }
       .steps {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
@@ -283,17 +511,44 @@
         font-size: 14px;
         line-height: 1.45;
       }
-      .steps strong { display: block; margin-bottom: 4px; }
-      .showcase-title { margin: 0; padding: 0 22px 10px; font-size: 16px; }
-      @media (max-width: 720px) {
-        .steps { grid-template-columns: 1fr; }
-        .intro-hero h2 { font-size: 26px; }
+      .steps strong {
+        display: block;
+        margin-bottom: 4px;
       }
-      .who-line { display: flex; align-items: center; gap: 8px; }
-      .grow { flex: 1; }
-      .spacer { flex: 1; }
-      .lock { background: white; border-radius: 16px; padding: 16px; text-align: center; }
-      .lock strong { display: block; margin-bottom: 4px; }
+      .showcase-title {
+        margin: 0;
+        padding: 0 22px 10px;
+        font-size: 16px;
+      }
+      @media (max-width: 720px) {
+        .steps {
+          grid-template-columns: 1fr;
+        }
+        .intro-hero h2 {
+          font-size: 26px;
+        }
+      }
+      .who-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .grow {
+        flex: 1;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .lock {
+        background: white;
+        border-radius: 16px;
+        padding: 16px;
+        text-align: center;
+      }
+      .lock strong {
+        display: block;
+        margin-bottom: 4px;
+      }
     </style>
   </head>
   <body>
@@ -314,17 +569,51 @@
         <path d="M14 37.5h20" stroke="#17608f" stroke-width="1.6" stroke-linecap="round" />
       </symbol>
       <symbol id="i-cal" viewBox="0 0 16 16">
-        <rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="#17608f" stroke-width="1.6" />
-        <path d="M2 6.5h12M5 2v2.5M11 2v2.5" stroke="#17608f" stroke-width="1.6" stroke-linecap="round" />
+        <rect
+          x="2"
+          y="3"
+          width="12"
+          height="11"
+          rx="2"
+          fill="none"
+          stroke="#17608f"
+          stroke-width="1.6"
+        />
+        <path
+          d="M2 6.5h12M5 2v2.5M11 2v2.5"
+          stroke="#17608f"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        />
       </symbol>
       <symbol id="i-book" viewBox="0 0 16 16">
-        <path d="M3 3.5h4.2a2 2 0 0 1 2 2V13a1.6 1.6 0 0 0-1.6-1.4H3V3.5zM13 3.5H8.8a2 2 0 0 0-2 2V13A1.6 1.6 0 0 1 8.4 11.6H13V3.5z" fill="none" stroke="#17608f" stroke-width="1.4" />
+        <path
+          d="M3 3.5h4.2a2 2 0 0 1 2 2V13a1.6 1.6 0 0 0-1.6-1.4H3V3.5zM13 3.5H8.8a2 2 0 0 0-2 2V13A1.6 1.6 0 0 1 8.4 11.6H13V3.5z"
+          fill="none"
+          stroke="#17608f"
+          stroke-width="1.4"
+        />
       </symbol>
       <symbol id="i-chat" viewBox="0 0 16 16">
-        <path d="M3 3.5h10v7H8.2L6 12.5V10.5H3v-7z" fill="none" stroke="#17608f" stroke-width="1.5" stroke-linejoin="round" />
+        <path
+          d="M3 3.5h10v7H8.2L6 12.5V10.5H3v-7z"
+          fill="none"
+          stroke="#17608f"
+          stroke-width="1.5"
+          stroke-linejoin="round"
+        />
       </symbol>
       <symbol id="i-mail" viewBox="0 0 16 16">
-        <rect x="2" y="3.5" width="12" height="9" rx="1.5" fill="none" stroke="#17608f" stroke-width="1.5" />
+        <rect
+          x="2"
+          y="3.5"
+          width="12"
+          height="9"
+          rx="1.5"
+          fill="none"
+          stroke="#17608f"
+          stroke-width="1.5"
+        />
         <path d="M3 5l5 4 5-4" fill="none" stroke="#17608f" stroke-width="1.5" />
       </symbol>
       <symbol id="av-mina" viewBox="0 0 64 64">
@@ -344,7 +633,13 @@
         <circle cx="32" cy="32" r="32" fill="#e7f0ff" />
         <circle cx="32" cy="35" r="14" fill="#5aa6e0" />
         <circle cx="27" cy="31" r="2.2" fill="#9ebaf2" />
-        <path d="M30 22c2 3 6 3 8 0" fill="none" stroke="#2f7d46" stroke-width="1.5" stroke-linecap="round" />
+        <path
+          d="M30 22c2 3 6 3 8 0"
+          fill="none"
+          stroke="#2f7d46"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
         <ellipse cx="38" cy="18" rx="6" ry="2.6" fill="#3e8f55" transform="rotate(22 38 18)" />
       </symbol>
     </svg>
@@ -352,8 +647,8 @@
     <header class="page">
       <h1>SpeakGround preview</h1>
       <p>
-        Public intro first, then the phone screens. Tailwind is the design system. Profile pictures are fruit icons.
-        These are previews, not the live site.
+        Public intro first, then the phone screens. Tailwind is the design system. Profile pictures
+        are fruit icons. These are previews, not the live site.
       </p>
     </header>
     <section class="intro" aria-label="Public intro">
@@ -368,10 +663,13 @@
         <p class="eyebrow">One English meetup</p>
         <h2>A private home for the group.</h2>
         <p class="muted">
-          SpeakGround keeps the schedule, the topic, and the practice in one place. The host writes the
-          background, a story, idioms, vocabulary, and questions. Invited members read the handout, talk, and study.
+          SpeakGround keeps the schedule, the topic, and the practice in one place. The host writes
+          the background, a story, idioms, vocabulary, and questions. Invited members read the
+          handout, talk, and study.
         </p>
-        <span class="korean">영어 모임만을 위한 비공개 사이트입니다. 초대받은 사람만 주제를 볼 수 있습니다.</span>
+        <span class="korean"
+          >영어 모임만을 위한 비공개 사이트입니다. 초대받은 사람만 주제를 볼 수 있습니다.</span
+        >
         <a class="btn" href="#join">Enter with your email</a>
       </div>
       <ol class="steps">
@@ -385,7 +683,8 @@
         </li>
         <li>
           <strong>3. You meet and study</strong>
-          Open the handout, the group chat, or a private chat. Then take the quiz and write a short essay.
+          Open the handout, the group chat, or a private chat. Then take the quiz and write a short
+          essay.
         </li>
       </ol>
       <h3 class="showcase-title">How we meet</h3>
@@ -406,7 +705,12 @@
           <svg viewBox="0 0 160 110" role="img" aria-label="Notes on the table">
             <rect width="160" height="110" fill="#d7eef9" />
             <rect x="36" y="22" width="88" height="66" rx="6" fill="#fff" />
-            <path d="M48 40h64M48 52h48M48 64h56" stroke="#8ec4e4" stroke-width="4" stroke-linecap="round" />
+            <path
+              d="M48 40h64M48 52h48M48 64h56"
+              stroke="#8ec4e4"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
           </svg>
           <figcaption>The handout on the table</figcaption>
         </figure>
@@ -456,7 +760,12 @@
             </div>
             <div class="card">
               <p class="eyebrow">Next meetup</p>
-              <svg class="mini-photo" viewBox="0 0 240 72" role="img" aria-label="Picture for this meetup">
+              <svg
+                class="mini-photo"
+                viewBox="0 0 240 72"
+                role="img"
+                aria-label="Picture for this meetup"
+              >
                 <rect width="240" height="72" fill="#d5e8f2" />
                 <rect x="16" y="10" width="70" height="36" rx="4" fill="#f7fbfe" />
                 <rect y="48" width="240" height="24" fill="#e7c7a4" />
@@ -464,7 +773,10 @@
                 <rect x="116" y="52" width="8" height="10" fill="#c9896a" />
               </svg>
               <h3 style="margin: 4px 0">A busy cafe</h3>
-              <p class="with-icon muted"><svg class="icon" aria-hidden="true"><use href="#i-cal" /></svg>Sat 10:00 · Cafe Grove</p>
+              <p class="with-icon muted">
+                <svg class="icon" aria-hidden="true"><use href="#i-cal" /></svg>Sat 10:00 · Cafe
+                Grove
+              </p>
               <div class="row" style="margin-top: 12px">
                 <button class="btn" type="button">I'm coming</button>
                 <button class="btn secondary" type="button">Topic</button>
@@ -492,9 +804,13 @@
               <h3>You need an invite</h3>
             </div>
             <div class="lock">
-              <svg class="avatar" role="img" aria-label="Mina, peach" style="margin: 0 auto 8px"><use href="#av-mina" /></svg>
+              <svg class="avatar" role="img" aria-label="Mina, peach" style="margin: 0 auto 8px">
+                <use href="#av-mina" />
+              </svg>
               <strong>This email is not on the list.</strong>
-              <p class="muted">Ask the host to invite you. Topics and chats stay hidden until then.</p>
+              <p class="muted">
+                Ask the host to invite you. Topics and chats stay hidden until then.
+              </p>
               <span class="korean">호스트가 초대한 이메일만 모임 내용을 볼 수 있습니다.</span>
             </div>
           </div>
@@ -513,13 +829,22 @@
               <p>Saturday cafes fill up fast. You may wait, share a table, or order to go.</p>
             </div>
             <div class="section">
-              <h4 class="with-icon"><svg class="icon" aria-hidden="true"><use href="#i-book" /></svg>Vocabulary</h4>
-              <div class="word"><strong>It's on me.</strong><span class="korean">내가 낼게.</span></div>
-              <div class="word"><strong>For here or to go?</strong><span class="korean">매장에서 드실래요, 가져가실래요?</span></div>
+              <h4 class="with-icon">
+                <svg class="icon" aria-hidden="true"><use href="#i-book" /></svg>Vocabulary
+              </h4>
+              <div class="word">
+                <strong>It's on me.</strong><span class="korean">내가 낼게.</span>
+              </div>
+              <div class="word">
+                <strong>For here or to go?</strong
+                ><span class="korean">매장에서 드실래요, 가져가실래요?</span>
+              </div>
             </div>
             <div class="section">
               <h4>Story</h4>
-              <p class="muted">Jun saved a seat. Mina ordered two Americanos and said, "It's on me."</p>
+              <p class="muted">
+                Jun saved a seat. Mina ordered two Americanos and said, "It's on me."
+              </p>
             </div>
             <button class="btn" type="button">Start the quiz</button>
           </div>
@@ -567,12 +892,15 @@
           <div class="status"><span>9:41</span><span>Essay</span></div>
           <div class="screen">
             <div class="who-line">
-              <svg class="avatar sm" role="img" aria-label="Mina, peach"><use href="#av-mina" /></svg>
+              <svg class="avatar sm" role="img" aria-label="Mina, peach">
+                <use href="#av-mina" />
+              </svg>
               <p class="eyebrow" style="margin: 0">Write 4–6 sentences</p>
             </div>
             <h3>A cafe that was too busy</h3>
             <label class="lbl" for="essay">Your writing</label>
-            <textarea class="field" id="essay">Last Saturday the cafe was full. There were very much people, so we waited outside.</textarea>
+            <textarea class="field" id="essay">
+Last Saturday the cafe was full. There were very much people, so we waited outside.</textarea>
             <div class="review">
               <strong>Review</strong>
               <p>Clear story. Change "very much people" to "a lot of people".</p>
@@ -596,15 +924,25 @@
               </div>
             </div>
             <div class="msg">
-              <svg class="avatar sm" role="img" aria-label="Host, blueberry"><use href="#av-host" /></svg>
-              <div class="bubble them"><div class="who">Host</div>Please read the handout before Saturday.</div>
+              <svg class="avatar sm" role="img" aria-label="Host, blueberry">
+                <use href="#av-host" />
+              </svg>
+              <div class="bubble them">
+                <div class="who">Host</div>
+                Please read the handout before Saturday.
+              </div>
             </div>
             <div class="msg">
               <svg class="avatar sm" role="img" aria-label="Jun, lemon"><use href="#av-jun" /></svg>
-              <div class="bubble them"><div class="who">Jun</div>I can come at 10.</div>
+              <div class="bubble them">
+                <div class="who">Jun</div>
+                I can come at 10.
+              </div>
             </div>
             <div class="msg mine">
-              <svg class="avatar sm" role="img" aria-label="Mina, peach"><use href="#av-mina" /></svg>
+              <svg class="avatar sm" role="img" aria-label="Mina, peach">
+                <use href="#av-mina" />
+              </svg>
               <div class="bubble me">I'll be there too.</div>
             </div>
             <div class="spacer"></div>
@@ -630,7 +968,9 @@
               <div class="bubble them">Want to practice the idiom before we go?</div>
             </div>
             <div class="msg mine">
-              <svg class="avatar sm" role="img" aria-label="Mina, peach"><use href="#av-mina" /></svg>
+              <svg class="avatar sm" role="img" aria-label="Mina, peach">
+                <use href="#av-mina" />
+              </svg>
               <div class="bubble me">Yes. "It's on me" still feels new.</div>
             </div>
             <div class="spacer"></div>
@@ -645,7 +985,9 @@
           <div class="status"><span>9:41</span><span>Host</span></div>
           <div class="screen">
             <div class="who-line">
-              <svg class="avatar" role="img" aria-label="Host, blueberry"><use href="#av-host" /></svg>
+              <svg class="avatar" role="img" aria-label="Host, blueberry">
+                <use href="#av-host" />
+              </svg>
               <div>
                 <p class="eyebrow">Only you can create this</p>
                 <h3>New meetup</h3>
@@ -659,9 +1001,15 @@
             <div class="upload" id="picture">Cafe table photo added</div>
             <label class="lbl" for="gallery">Photos for the main page</label>
             <div class="upload" id="gallery">3 photos · show how we met</div>
-            <label class="lbl with-icon" for="invite"><svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg>Invite by email</label>
+            <label class="lbl with-icon" for="invite"
+              ><svg class="icon" aria-hidden="true"><use href="#i-mail" /></svg>Invite by
+              email</label
+            >
             <input class="field" id="invite" value="mina@email.com" />
-            <p class="muted">Handout: background, story, idioms, vocabulary, questions. Publish opens the group chat.</p>
+            <p class="muted">
+              Handout: background, story, idioms, vocabulary, questions. Publish opens the group
+              chat.
+            </p>
             <button class="btn" type="button">Create meetup</button>
           </div>
         </div>

@@ -57,9 +57,7 @@ export function StudyPackView({ view, showKorean }: { view: StudyView; showKorea
         <p className="text-muted-foreground">{view.title}</p>
         {view.canManage ? (
           <>
-            <p className="text-muted-foreground">
-              You can check the pack before members see it.
-            </p>
+            <p className="text-muted-foreground">You can check the pack before members see it.</p>
             {showKorean ? (
               <KoreanHint>자료를 만든 뒤, 멤버에게 보이기 전에 확인할 수 있어요.</KoreanHint>
             ) : null}
@@ -135,8 +133,8 @@ export function StudyPackView({ view, showKorean }: { view: StudyView; showKorea
             AI voice conversation
           </h2>
           <p className="text-sm text-muted-foreground">
-            Copy this into ChatGPT, Claude, or another voice chat. It runs a spoken conversation
-            on this topic: expression, pronunciation, and the ideas in the instructions.
+            Copy this into ChatGPT, Claude, or another voice chat. It runs a spoken conversation on
+            this topic: expression, pronunciation, and the ideas in the instructions.
           </p>
           {showKorean ? (
             <KoreanHint>

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { acceptedQrWindows, canCheckInWithQr, checkInOpen, qrRefreshIn, qrWindow } from "./attendance";
+import {
+  acceptedQrWindows,
+  canCheckInWithQr,
+  checkInOpen,
+  qrRefreshIn,
+  qrWindow,
+} from "./attendance";
 
 describe("QR windows", () => {
   it("changes every minute and accepts the previous minute", () => {

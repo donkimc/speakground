@@ -1,6 +1,6 @@
 # Cursor Desktop prompt — rebuild SpeakGround from scratch
 
-Copy everything inside the fenced block below into a new Cursor Desktop chat (Agent mode) in an empty or fresh repo folder. Point the agent at this repo’s docs if you are rebuilding *inside* the existing monorepo; if the folder is empty, paste the contents of `CLAUDE.md`, `docs/PLAN.md` §1–3 + §7–8, `docs/adr/004-meetup-community.md`, and `docs/IMPLEMENTED.md` as attachments or follow-up messages.
+Copy everything inside the fenced block below into a new Cursor Desktop chat (Agent mode) in an empty or fresh repo folder. Point the agent at this repo’s docs if you are rebuilding _inside_ the existing monorepo; if the folder is empty, paste the contents of `CLAUDE.md`, `docs/PLAN.md` §1–3 + §7–8, `docs/adr/004-meetup-community.md`, and `docs/IMPLEMENTED.md` as attachments or follow-up messages.
 
 ---
 

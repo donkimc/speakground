@@ -32,7 +32,12 @@ export function CookieBanner({ copy }: { copy: AppCopy }) {
           <p className="mt-1 text-sm text-muted-foreground">{copy.cookieBody}</p>
         </div>
         <div className="flex gap-2">
-          <Button type="button" variant="secondary" className="flex-1" onClick={() => writeCookieChoice("refused")}>
+          <Button
+            type="button"
+            variant="secondary"
+            className="flex-1"
+            onClick={() => writeCookieChoice("refused")}
+          >
             {copy.cookieRefuse}
           </Button>
           <Button type="button" className="flex-1" onClick={() => writeCookieChoice("accepted")}>

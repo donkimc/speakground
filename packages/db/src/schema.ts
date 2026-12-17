@@ -292,7 +292,9 @@ export const eventAiMessages = pgTable(
     body: text("body").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("event_ai_messages_thread_idx").on(table.eventId, table.userId, table.createdAt)],
+  (table) => [
+    index("event_ai_messages_thread_idx").on(table.eventId, table.userId, table.createdAt),
+  ],
 );
 
 /** Who was at a meetup. `method` is "qr" (scanned) or "manual" (host marked). */

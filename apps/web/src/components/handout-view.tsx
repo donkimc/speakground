@@ -1,4 +1,4 @@
-import { type HandoutInline,parseHandout } from "@fluentloop/core";
+import { type HandoutInline, parseHandout } from "@fluentloop/core";
 
 function Inlines({ items }: { items: HandoutInline[] }) {
   return (
@@ -68,7 +68,10 @@ export function HandoutView({ markdown }: { markdown: string }) {
         }
         if (block.type === "quote") {
           return (
-            <blockquote key={index} className="border-l-4 border-primary pl-4 text-muted-foreground">
+            <blockquote
+              key={index}
+              className="border-l-4 border-primary pl-4 text-muted-foreground"
+            >
               <Inlines items={block.inlines} />
             </blockquote>
           );

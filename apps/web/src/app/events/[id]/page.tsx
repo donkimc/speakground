@@ -238,7 +238,9 @@ function PersonChip({
       <span className="text-sm font-medium">{label}</span>
       {host ? <Badge>Host</Badge> : null}
       {canAssign ? <MakeHost eventId={eventId} userId={person.userId} name={person.name} /> : null}
-      {canRemove ? <RemovePerson eventId={eventId} userId={person.userId} name={person.name} /> : null}
+      {canRemove ? (
+        <RemovePerson eventId={eventId} userId={person.userId} name={person.name} />
+      ) : null}
     </li>
   );
 }

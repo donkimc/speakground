@@ -22,8 +22,8 @@ export default async function EventTalkPage({ params }: { params: Promise<{ id: 
       <div className="mb-6 space-y-1">
         <h1 className="text-2xl font-bold tracking-tight">{talk.title}</h1>
         <p className="text-muted-foreground">
-          Talk about {talk.topic}. The AI keeps asking questions. If a sentence is awkward, it
-          shows a better way to say it.
+          Talk about {talk.topic}. The AI keeps asking questions. If a sentence is awkward, it shows
+          a better way to say it.
         </p>
         <KoreanHint>AI가 주제로 질문을 이어 가고, 어색한 표현은 더 나은 말로 알려 줘요.</KoreanHint>
       </div>

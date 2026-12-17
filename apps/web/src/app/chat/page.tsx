@@ -30,7 +30,9 @@ export default async function ChatListPage() {
         <p className="text-muted-foreground">
           The group chat, meetup chats, private chats, and AI practice after a study pack.
         </p>
-        <KoreanHint>전체 채팅, 모임 채팅, 수락한 개인 채팅, 그리고 스터디 팩 이후의 AI 연습이에요.</KoreanHint>
+        <KoreanHint>
+          전체 채팅, 모임 채팅, 수락한 개인 채팅, 그리고 스터디 팩 이후의 AI 연습이에요.
+        </KoreanHint>
       </div>
       <FindMember members={directory.members} requests={directory.requests} host={directory.host} />
       {talks.length > 0 ? (

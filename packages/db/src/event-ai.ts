@@ -1,7 +1,7 @@
 import { and, count, desc, eq, gte } from "drizzle-orm";
 
 import type { Database } from "./client";
-import { eventAiMessages, eventRsvps, events,eventStudyPacks } from "./schema";
+import { eventAiMessages, eventRsvps, events, eventStudyPacks } from "./schema";
 
 export type AiMessageRow = typeof eventAiMessages.$inferSelect;
 
@@ -12,12 +12,7 @@ export type AiTalkEvent = {
   startsAt: Date;
 };
 
-export async function listAiMessages(
-  db: Database,
-  eventId: string,
-  userId: string,
-  limit = 40,
-) {
+export async function listAiMessages(db: Database, eventId: string, userId: string, limit = 40) {
   const rows = await db
     .select()
     .from(eventAiMessages)

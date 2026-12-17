@@ -104,9 +104,9 @@ describe("changeRsvp", () => {
   it("keeps a removed person from taking a seat again", async () => {
     const db = await setup(2);
     await changeRsvp(db, { groupId: "main", eventId: "e1", userId: "a", going: true }, rules);
-    expect(
-      await removeFromEvent(db, { groupId: "main", eventId: "e1", userId: "a" }, rules),
-    ).toBe(true);
+    expect(await removeFromEvent(db, { groupId: "main", eventId: "e1", userId: "a" }, rules)).toBe(
+      true,
+    );
     expect(
       await changeRsvp(db, { groupId: "main", eventId: "e1", userId: "a", going: true }, rules),
     ).toBe("removed");

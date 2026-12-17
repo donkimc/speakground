@@ -32,7 +32,10 @@ export function talkNotes(input: {
     lines.push("Expressions:");
     for (const term of terms) lines.push(`- ${term.term.trim()}: ${term.example.trim()}`);
   }
-  const questions = input.questions.map((question) => question.trim()).filter(Boolean).slice(0, 4);
+  const questions = input.questions
+    .map((question) => question.trim())
+    .filter(Boolean)
+    .slice(0, 4);
   if (questions.length > 0) {
     lines.push("Questions to ask:");
     for (const question of questions) lines.push(`- ${question}`);

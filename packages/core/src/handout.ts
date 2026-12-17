@@ -24,7 +24,8 @@ export type HandoutBlock =
 function hasBinaryControl(text: string): boolean {
   for (const char of text) {
     const code = char.charCodeAt(0);
-    if (code <= 0x08 || code === 0x0b || code === 0x0c || (code >= 0x0e && code <= 0x1f)) return true;
+    if (code <= 0x08 || code === 0x0b || code === 0x0c || (code >= 0x0e && code <= 0x1f))
+      return true;
   }
   return false;
 }
@@ -81,7 +82,9 @@ export function parseInlines(source: string): HandoutInline[] {
   return merged;
 }
 
-function listItem(line: string): { ordered: boolean; checked: boolean | null; text: string } | null {
+function listItem(
+  line: string,
+): { ordered: boolean; checked: boolean | null; text: string } | null {
   const task = /^[-*] \[([ xX])\]\s+(.*)$/.exec(line);
   if (task) return { ordered: false, checked: task[1] !== " ", text: task[2] ?? "" };
   const bullet = /^[-*]\s+(.*)$/.exec(line);

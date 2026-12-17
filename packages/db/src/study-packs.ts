@@ -78,7 +78,10 @@ export async function setPackPublished(
   return rows.length > 0;
 }
 
-export async function listCompletedQuizEventIds(db: Database, userId: string): Promise<Set<string>> {
+export async function listCompletedQuizEventIds(
+  db: Database,
+  userId: string,
+): Promise<Set<string>> {
   const rows = await db
     .select({ eventId: studyQuizResponses.eventId })
     .from(studyQuizResponses)

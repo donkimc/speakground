@@ -38,10 +38,7 @@ export default async function JoinPage({
           <Logo />
         </Link>
       </div>
-      <JoinForm
-        returning={params.intent === "login"}
-        copy={copy}
-      />
+      <JoinForm returning={params.intent === "login"} copy={copy} />
     </main>
   );
 }

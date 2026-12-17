@@ -91,14 +91,14 @@ export function StudyPackMaker({
       {mode === "instructions" ? (
         <>
           <p className="text-sm text-muted-foreground">
-            Copy this prompt into ChatGPT or Claude. It asks that AI to write instructions from
-            this meetup. Paste the answer below. Those instructions make the study pack and the
-            voice conversation together.
+            Copy this prompt into ChatGPT or Claude. It asks that AI to write instructions from this
+            meetup. Paste the answer below. Those instructions make the study pack and the voice
+            conversation together.
           </p>
           {showKorean ? (
             <KoreanHint>
-              이 프롬프트를 ChatGPT나 Claude에 붙여 넣으세요. 모임의 내용을 보고 지시문을 써
-              줍니다. 그 답을 아래에 붙여 넣은 뒤 자료를 만드세요.
+              이 프롬프트를 ChatGPT나 Claude에 붙여 넣으세요. 모임의 내용을 보고 지시문을 써 줍니다.
+              그 답을 아래에 붙여 넣은 뒤 자료를 만드세요.
             </KoreanHint>
           ) : null}
           <div className="space-y-2">
@@ -131,7 +131,11 @@ export function StudyPackMaker({
           {error}
         </p>
       ) : null}
-      <Button type="submit" className="w-full" disabled={pending || (mode === "auto" && !topic.trim())}>
+      <Button
+        type="submit"
+        className="w-full"
+        disabled={pending || (mode === "auto" && !topic.trim())}
+      >
         {pending ? "Making the study pack… (about 30 seconds)" : "Make study pack"}
       </Button>
     </form>
