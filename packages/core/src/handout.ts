@@ -20,10 +20,19 @@ export type HandoutBlock =
   | { type: "code"; text: string }
   | { type: "rule" };
 
+/** Controls other than tab, newline, and carriage return. Those mean the file is not text. */
+function hasBinaryControl(text: string): boolean {
+  for (const char of text) {
+    const code = char.charCodeAt(0);
+    if (code <= 0x08 || code === 0x0b || code === 0x0c || (code >= 0x0e && code <= 0x1f)) return true;
+  }
+  return false;
+}
+
 /** Why a handout cannot be saved. Null means it can. */
 export function handoutProblem(text: string): "long" | "binary" | null {
   if (text.length > HANDOUT_MAX) return "long";
-  if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/.test(text)) return "binary";
+  if (hasBinaryControl(text)) return "binary";
   return null;
 }
 
