@@ -1,3 +1,4 @@
+import { seatsOpen } from "@fluentloop/core";
 import { Badge, Button, KoreanHint } from "@fluentloop/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,6 +10,7 @@ import { FruitIcon } from "@/components/fruit-icon";
 import { PlaceMap } from "@/components/place-map";
 import { loadAiTalk } from "@/lib/ai-talk";
 import { eventRoomId } from "@/lib/chat";
+import { loadEventFiles } from "@/lib/event-files";
 import { type EventPerson, loadEventDetail } from "@/lib/events";
 import { memberOrRedirect } from "@/lib/member";
 import { resolvePlacePoint } from "@/lib/places";
@@ -25,20 +27,25 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const event = await loadEventDetail(member, id);
   if (!event) notFound();
-  const [chatRoomId, study, place, talk] = await Promise.all([
+  const [chatRoomId, study, place, talk, files] = await Promise.all([
     eventRoomId(member, event.id),
     studyLink(member, event.id),
     resolvePlacePoint(event.location, event.latitude, event.longitude),
     loadAiTalk(member, event.id),
+    loadEventFiles(member, event.id),
   ]);
 
   const seats =
     event.capacity === null
       ? `${event.going} going`
       : `${event.going} of ${event.capacity} seats taken`;
+  const participants = event.goingPeople
+    .filter((person) => person.attendance !== "audit")
+    .sort((a, b) => hostRank(event, a.userId) - hostRank(event, b.userId));
+  const auditors = event.goingPeople.filter((person) => person.attendance === "audit");
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col pt-12 pb-28">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28">
       <ActivityBar fallbackHref="/events" endHref="/events" endLabel="End" />
       <div className="space-y-2">
         <p className="text-sm font-medium text-primary">{event.timeLabel}</p>
@@ -49,7 +56,19 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             Topic: <span className="font-medium">{event.topic}</span>
           </p>
         ) : null}
-        {event.location ? (
+        {event.format === "online" && event.meetingUrl ? (
+          <p>
+            <a
+              href={event.meetingUrl}
+              className="font-medium text-primary"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Online meeting
+            </a>
+          </p>
+        ) : null}
+        {event.format === "in_person" && event.location ? (
           <div className="space-y-2">
             <p className="text-muted-foreground">{event.location}</p>
             {place.point ? (
@@ -73,12 +92,28 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             </Link>
           </p>
         ) : null}
+        {files.length > 0 ? (
+          <ul className="space-y-1 pt-2">
+            {files.map((file) => (
+              <li key={file.id}>
+                <a
+                  href={`/api/events/${event.id}/files/${file.id}`}
+                  className="font-medium text-primary"
+                >
+                  {file.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
 
       <div className="mt-6">
         <EventActions
           eventId={event.id}
           myStatus={event.myStatus}
+          myAttendance={event.myAttendance}
+          auditOpen={seatsOpen(event.auditCapacity)}
           rsvpOpen={event.rsvpOpen}
           cancelled={event.cancelled}
           canManage={event.canManage}
@@ -145,29 +180,51 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           Going <span className="text-sm font-normal text-muted-foreground">· {seats}</span>
         </h2>
         <KoreanHint>참석 예정</KoreanHint>
-        {event.goingPeople.length === 0 ? (
+        {participants.length === 0 ? (
           <p className="text-sm text-muted-foreground">No one yet. Be the first.</p>
         ) : (
           <ul className="flex flex-wrap gap-2">
-            {[...event.goingPeople]
-              .sort((a, b) => hostRank(event, a.userId) - hostRank(event, b.userId))
-              .map((person) => (
-                <PersonChip
-                  key={person.userId}
-                  person={person}
-                  eventId={event.id}
-                  host={event.hostIds.includes(person.userId)}
-                  canAssign={event.isEventHost && !event.hostIds.includes(person.userId)}
-                  canRemove={
-                    event.canManage &&
-                    person.userId !== member.userId &&
-                    person.userId !== event.hostId
-                  }
-                />
-              ))}
+            {participants.map((person) => (
+              <PersonChip
+                key={person.userId}
+                person={person}
+                eventId={event.id}
+                host={event.hostIds.includes(person.userId)}
+                canAssign={event.isEventHost && !event.hostIds.includes(person.userId)}
+                canRemove={
+                  event.canManage &&
+                  person.userId !== member.userId &&
+                  person.userId !== event.hostId
+                }
+              />
+            ))}
           </ul>
         )}
       </section>
+
+      {auditors.length > 0 ? (
+        <section className="mt-6 space-y-3" aria-labelledby="audit-heading">
+          <h2 id="audit-heading" className="text-lg font-semibold">
+            Auditing{" "}
+            <span className="text-sm font-normal text-muted-foreground">· {auditors.length}</span>
+          </h2>
+          <KoreanHint>참석 자리 없이 공부하는 사람</KoreanHint>
+          <ul className="flex flex-wrap gap-2">
+            {auditors.map((person) => (
+              <PersonChip
+                key={person.userId}
+                person={person}
+                eventId={event.id}
+                canRemove={
+                  event.canManage &&
+                  person.userId !== member.userId &&
+                  person.userId !== event.hostId
+                }
+              />
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {event.waitlist.length > 0 ? (
         <section className="mt-6 space-y-3" aria-labelledby="waitlist-heading">

@@ -162,6 +162,13 @@
       "when": 1760670000000,
       "tag": "0021_event_ai_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1760680000000,
+      "tag": "0022_event_files",
+      "breakpoints": true
     }
   ]
 }

@@ -297,6 +297,27 @@ export const eventAiMessages = pgTable(
   ],
 );
 
+/** A PDF, slide deck, or other file attached to one meetup. */
+export const eventFiles = pgTable(
+  "event_files",
+  {
+    id: text("id").primaryKey(),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    uploaderId: text("uploader_id").references(() => user.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    contentType: text("content_type").notNull(),
+    byteSize: integer("byte_size").notNull(),
+    bucketKey: text("bucket_key").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("event_files_event_idx").on(table.eventId, table.createdAt)],
+);
+
 /** Who was at a meetup. `method` is "qr" (scanned) or "manual" (host marked). */
 export const attendance = pgTable(
   "attendance",
@@ -777,6 +798,7 @@ export const schema = {
   eventInvites,
   eventTalkSessions,
   eventAiMessages,
+  eventFiles,
   attendance,
   eventStudyPacks,
   eventConversationReviews,

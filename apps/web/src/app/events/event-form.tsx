@@ -1,6 +1,14 @@
 "use client";
 
-import { handoutProblem, MAX_SERIES_EVENTS, normalizeHandout, type Repeat } from "@fluentloop/core";
+import {
+  EVENT_FILE_MAX_COUNT,
+  EVENT_PICTURE_MAX_COUNT,
+  handoutProblem,
+  MAX_SERIES_EVENTS,
+  type MeetupFormat,
+  normalizeHandout,
+  type Repeat,
+} from "@fluentloop/core";
 import { Button, Input, KoreanHint, Label, Textarea } from "@fluentloop/ui";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, useTransition } from "react";
@@ -8,6 +16,7 @@ import { useCallback, useRef, useState, useTransition } from "react";
 import type { EventInput } from "@/lib/events";
 
 import { LocationField } from "./location-field";
+import { uploadMeetupFiles, uploadMeetupPictures } from "./upload-attachments";
 
 const REPEAT_LABEL: Record<Repeat, string> = {
   once: "Does not repeat",
@@ -21,12 +30,15 @@ const EMPTY: EventInput = {
   topic: "",
   description: "",
   handoutMd: "",
+  format: "in_person",
+  meetingUrl: "",
   location: "",
   latitude: null,
   longitude: null,
   startsAt: "",
   durationMinutes: 120,
   capacity: null,
+  auditCapacity: 0,
 };
 
 const selectClass =
@@ -42,6 +54,10 @@ export function EventForm({ eventId, initial }: { eventId?: string; initial?: Ev
     initial?.handoutMd ? "Outline saved" : null,
   );
   const outlineInput = useRef<HTMLInputElement>(null);
+  const pictureInput = useRef<HTMLInputElement>(null);
+  const [pictures, setPictures] = useState<File[]>([]);
+  const [files, setFiles] = useState<File[]>([]);
+  const [savedId, setSavedId] = useState(eventId);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const onPlace = useCallback((place: Pick<EventInput, "location" | "latitude" | "longitude">) => {
@@ -57,17 +73,40 @@ export function EventForm({ eventId, initial }: { eventId?: string; initial?: Ev
     setError(null);
     startTransition(async () => {
       try {
-        const response = await fetch(eventId ? `/api/events/${eventId}` : "/api/events", {
-          method: eventId ? "PATCH" : "POST",
+        const id = savedId;
+        const response = await fetch(id ? `/api/events/${id}` : "/api/events", {
+          method: id ? "PATCH" : "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(eventId ? form : { ...form, repeat, count }),
+          body: JSON.stringify(id ? form : { ...form, repeat, count }),
         });
         const data = (await response.json().catch(() => ({}))) as { id?: string; error?: string };
         if (!response.ok) {
           setError(data.error ?? "Could not save the event.");
           return;
         }
-        router.push(`/events/${eventId ?? data.id}`);
+        const meetupId = id ?? data.id;
+        if (!meetupId) {
+          setError("Could not save the event.");
+          return;
+        }
+        setSavedId(meetupId);
+        if (pictures.length > 0) {
+          const pictureError = await uploadMeetupPictures(meetupId, pictures);
+          if (pictureError) {
+            setError(pictureError);
+            return;
+          }
+          setPictures([]);
+        }
+        if (files.length > 0) {
+          const fileError = await uploadMeetupFiles(meetupId, files);
+          if (fileError) {
+            setError(fileError);
+            return;
+          }
+          setFiles([]);
+        }
+        router.push(`/events/${meetupId}`);
         router.refresh();
       } catch {
         setError("Could not reach the server.");
@@ -140,12 +179,74 @@ export function EventForm({ eventId, initial }: { eventId?: string; initial?: Ev
           />
         </div>
       </div>
-      <LocationField
-        location={form.location}
-        latitude={form.latitude}
-        longitude={form.longitude}
-        onChange={onPlace}
-      />
+      <div className="space-y-2">
+        <Label htmlFor="format">How we meet</Label>
+        <select
+          id="format"
+          className={selectClass}
+          value={form.format}
+          onChange={(e) => update("format", e.target.value as MeetupFormat)}
+        >
+          <option value="in_person">In person</option>
+          <option value="online">Online</option>
+        </select>
+      </div>
+      {form.format === "online" ? (
+        <div className="space-y-2">
+          <Label htmlFor="meetingUrl">Meeting link</Label>
+          <Input
+            id="meetingUrl"
+            type="url"
+            inputMode="url"
+            required
+            maxLength={500}
+            placeholder="https://"
+            value={form.meetingUrl}
+            onChange={(e) => update("meetingUrl", e.target.value)}
+          />
+          <KoreanHint>온라인 모임 링크예요.</KoreanHint>
+        </div>
+      ) : (
+        <LocationField
+          location={form.location}
+          latitude={form.latitude}
+          longitude={form.longitude}
+          onChange={onPlace}
+        />
+      )}
+      <div className="space-y-2">
+        <label className="flex min-h-11 items-center gap-3 text-sm font-medium" htmlFor="audit">
+          <input
+            id="audit"
+            type="checkbox"
+            className="size-5 accent-primary"
+            checked={form.auditCapacity !== 0}
+            onChange={(e) => update("auditCapacity", e.target.checked ? null : 0)}
+          />
+          Allow audit
+        </label>
+        <p className="text-sm text-muted-foreground">
+          They study the topic and do not take a live seat.
+        </p>
+        <KoreanHint>참석 자리 없이 주제만 공부하는 사람이에요.</KoreanHint>
+        {form.auditCapacity !== 0 ? (
+          <div className="space-y-2">
+            <Label htmlFor="auditSeats">Audit seats</Label>
+            <Input
+              id="auditSeats"
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={300}
+              placeholder="No limit"
+              value={form.auditCapacity ?? ""}
+              onChange={(e) =>
+                update("auditCapacity", e.target.value === "" ? null : Number(e.target.value))
+              }
+            />
+          </div>
+        ) : null}
+      </div>
       <div className="space-y-2">
         <Label htmlFor="description">Summary</Label>
         <Textarea
@@ -214,6 +315,60 @@ export function EventForm({ eventId, initial }: { eventId?: string; initial?: Ev
           >
             Remove outline
           </Button>
+        ) : null}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="pictures">Pictures</Label>
+        <p className="text-sm text-muted-foreground">
+          Shown on the meetup. Up to {EVENT_PICTURE_MAX_COUNT}.
+        </p>
+        <KoreanHint>모임 카드에 보이는 사진이에요.</KoreanHint>
+        <input
+          ref={pictureInput}
+          id="pictures"
+          type="file"
+          accept="image/*"
+          multiple
+          className="sr-only"
+          onChange={(e) => {
+            const chosen = Array.from(e.target.files ?? []).slice(0, EVENT_PICTURE_MAX_COUNT);
+            setPictures(chosen);
+          }}
+        />
+        <Button type="button" variant="secondary" onClick={() => pictureInput.current?.click()}>
+          {pictures.length > 0 ? "Replace pictures" : "Upload pictures"}
+        </Button>
+        {pictures.length > 0 ? (
+          <ul className="text-sm">
+            {pictures.map((file) => (
+              <li key={`${file.name}-${file.size}`}>{file.name}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="files">Related files</Label>
+        <p className="text-sm text-muted-foreground">
+          PDF, text, Word, PowerPoint, or zip. Up to {EVENT_FILE_MAX_COUNT}, 8 MB each.
+        </p>
+        <KoreanHint>참석자가 내려받을 자료예요.</KoreanHint>
+        <input
+          id="files"
+          type="file"
+          accept=".pdf,.txt,.doc,.docx,.ppt,.pptx,.zip,application/pdf,text/plain"
+          multiple
+          className="block w-full text-sm"
+          onChange={(e) => {
+            const chosen = Array.from(e.target.files ?? []).slice(0, EVENT_FILE_MAX_COUNT);
+            setFiles(chosen);
+          }}
+        />
+        {files.length > 0 ? (
+          <ul className="text-sm">
+            {files.map((file) => (
+              <li key={`${file.name}-${file.size}`}>{file.name}</li>
+            ))}
+          </ul>
         ) : null}
       </div>
 

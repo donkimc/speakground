@@ -7,6 +7,8 @@ import { useState, useTransition } from "react";
 export function EventActions({
   eventId,
   myStatus,
+  myAttendance,
+  auditOpen,
   rsvpOpen,
   cancelled,
   canManage,
@@ -14,6 +16,9 @@ export function EventActions({
 }: {
   eventId: string;
   myStatus: string | null;
+  myAttendance: "participation" | "audit" | null;
+  /** The host opened audit seats for this meetup. */
+  auditOpen: boolean;
   rsvpOpen: boolean;
   cancelled: boolean;
   canManage: boolean;
@@ -54,16 +59,20 @@ export function EventActions({
           <p className="font-medium" role="status">
             {hosting && myStatus === "going"
               ? "You're hosting."
-              : myStatus === "going"
-                ? "You're going."
-                : "You're on the waitlist."}
+              : myAttendance === "audit" && myStatus === "going"
+                ? "You're auditing."
+                : myStatus === "going"
+                  ? "You're going."
+                  : "You're on the waitlist."}
           </p>
           <KoreanHint>
             {hosting && myStatus === "going"
               ? "만든 모임의 호스트는 참석을 취소할 수 없어요."
-              : myStatus === "going"
-                ? "참석으로 등록됐어요."
-                : "대기 명단에 있어요. 자리가 나면 자동으로 참석돼요."}
+              : myAttendance === "audit" && myStatus === "going"
+                ? "참석 자리 없이 주제만 공부해요."
+                : myStatus === "going"
+                  ? "참석으로 등록됐어요."
+                  : "대기 명단에 있어요. 자리가 나면 자동으로 참석돼요."}
           </KoreanHint>
           {hosting && myStatus === "going" ? null : (
             <Button
@@ -78,14 +87,34 @@ export function EventActions({
           )}
         </div>
       ) : rsvpOpen ? (
-        <Button
-          type="button"
-          className="w-full"
-          disabled={pending}
-          onClick={() => send(`/api/events/${eventId}/rsvp`, "POST", { going: true })}
-        >
-          I&apos;m going
-        </Button>
+        <>
+          <Button
+            type="button"
+            className="w-full"
+            disabled={pending}
+            onClick={() =>
+              send(`/api/events/${eventId}/rsvp`, "POST", {
+                going: true,
+                attendance: "participation",
+              })
+            }
+          >
+            I&apos;m going
+          </Button>
+          {auditOpen ? (
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              disabled={pending}
+              onClick={() =>
+                send(`/api/events/${eventId}/rsvp`, "POST", { going: true, attendance: "audit" })
+              }
+            >
+              I&apos;ll audit
+            </Button>
+          ) : null}
+        </>
       ) : (
         <p className="text-sm text-muted-foreground">
           {cancelled ? "This event was cancelled." : "RSVPs are closed."}

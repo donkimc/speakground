@@ -17,7 +17,7 @@ export default async function EventQrPage({ params }: { params: Promise<{ id: st
   if (!attendance) notFound();
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col py-12">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 py-12">
       <ActivityBar
         fallbackHref={`/events/${id}`}
         endHref={`/events/${id}`}

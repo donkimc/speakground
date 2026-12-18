@@ -54,6 +54,7 @@ export {
   listAiMessages,
   listAiTalkEvents,
 } from "./event-ai";
+export { type EventFileRow, findEventFile, insertEventFile, listEventFiles } from "./event-files";
 export { addEventHost, listEventHostIds, removeEventHost } from "./event-hosts";
 export { insertEventInvite, isEventInvitee, listEventInvites } from "./event-invites";
 export {

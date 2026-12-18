@@ -1,15 +1,20 @@
 import {
+  type Attendance,
   can,
   canAssignEventHost,
   formatEventTime,
   handoutProblem,
   isProfileFruit,
+  MEETUP_FORMATS,
+  type MeetupFormat,
   normalizeHandout,
+  normalizeMeetingUrl,
   parseKoreaDateTime,
   type ProfileFruit,
   REPEATS,
   rsvpOpen,
   rsvpStatusFor,
+  seatsOpen,
   seatsToFill,
   seriesStarts,
   toKoreaDateTimeInput,
@@ -56,18 +61,30 @@ const handoutField = z
     }
   });
 
-export const eventInputSchema = z.object({
-  title: z.string().trim().min(2, "Give the event a title.").max(80, "Keep the title short."),
-  topic: z.string().trim().max(120, "Keep the topic under 120 characters."),
-  description: z.string().trim().max(2000, "Keep the summary under 2000 characters."),
-  handoutMd: handoutField,
-  location: z.string().trim().max(120, "Keep the place under 120 characters."),
-  latitude: z.number().min(-90).max(90).nullable(),
-  longitude: z.number().min(-180).max(180).nullable(),
-  startsAt: z.string().refine((value) => parseKoreaDateTime(value) !== null, "Pick a start time."),
-  durationMinutes: z.number().int().min(30).max(600),
-  capacity: z.number().int().min(2).max(300).nullable(),
-});
+export const eventInputSchema = z
+  .object({
+    title: z.string().trim().min(2, "Give the event a title.").max(80, "Keep the title short."),
+    topic: z.string().trim().max(120, "Keep the topic under 120 characters."),
+    description: z.string().trim().max(2000, "Keep the summary under 2000 characters."),
+    handoutMd: handoutField,
+    format: z.enum(MEETUP_FORMATS),
+    meetingUrl: z.string().trim().max(500, "Keep the meeting link shorter."),
+    location: z.string().trim().max(120, "Keep the place under 120 characters."),
+    latitude: z.number().min(-90).max(90).nullable(),
+    longitude: z.number().min(-180).max(180).nullable(),
+    startsAt: z
+      .string()
+      .refine((value) => parseKoreaDateTime(value) !== null, "Pick a start time."),
+    durationMinutes: z.number().int().min(30).max(600),
+    capacity: z.number().int().min(2).max(300).nullable(),
+    /** Null means no limit. 0 means audit is closed. */
+    auditCapacity: z.number().int().min(0).max(300).nullable(),
+  })
+  .superRefine((input, ctx) => {
+    if (input.format === "online" && !normalizeMeetingUrl(input.meetingUrl)) {
+      ctx.addIssue({ code: "custom", path: ["meetingUrl"], message: "Add an https meeting link." });
+    }
+  });
 
 export const createEventSchema = eventInputSchema.extend({
   repeat: z.enum(REPEATS),
@@ -95,6 +112,7 @@ export type EventPerson = {
   name: string;
   /** Custom upload, or one of the prepared pictures. */
   picture: "custom" | ProfileFruit;
+  attendance: Attendance;
 };
 
 export type EventDetail = EventSummary & {
@@ -110,6 +128,12 @@ export type EventDetail = EventSummary & {
   hostIds: string[];
   /** The signed-in member is a host of this meetup. */
   isEventHost: boolean;
+  format: MeetupFormat;
+  meetingUrl: string;
+  /** Null means no limit. 0 means audit is closed. */
+  auditCapacity: number | null;
+  /** How the signed-in member is joining, when they have an RSVP. */
+  myAttendance: Attendance | null;
   goingPeople: EventPerson[];
   waitlist: EventPerson[];
   form: EventInput;
@@ -124,6 +148,24 @@ function placeCoordinates(input: EventInput): {
     return { latitude: null, longitude: null };
   }
   return { latitude: input.latitude, longitude: input.longitude };
+}
+
+/** Online meetups keep the call link. In-person meetups keep the place. */
+function savedPlace(input: EventInput): {
+  meetingUrl: string;
+  location: string;
+  latitude: number | null;
+  longitude: number | null;
+} {
+  if (input.format === "online") {
+    return {
+      meetingUrl: normalizeMeetingUrl(input.meetingUrl) ?? "",
+      location: "",
+      latitude: null,
+      longitude: null,
+    };
+  }
+  return { meetingUrl: "", location: input.location, ...placeCoordinates(input) };
 }
 
 function summarize(
@@ -187,12 +229,14 @@ function personOf(row: {
   name: string;
   image: string | null;
   profileFruit: string | null;
+  attendance: string;
 }): EventPerson {
   const fruit = row.profileFruit && isProfileFruit(row.profileFruit) ? row.profileFruit : "peach";
   return {
     userId: row.userId,
     name: nameOf(row),
     picture: row.image ? "custom" : fruit,
+    attendance: row.attendance === "audit" ? "audit" : "participation",
   };
 }
 
@@ -211,9 +255,11 @@ export async function loadEventDetail(
   if (row.createdBy) hosts.add(row.createdBy);
   const goingPeople = rsvps.filter((r) => r.status === "going");
   const waitlist = rsvps.filter((r) => r.status === "waitlist");
-  const mine = rsvps.find((r) => r.userId === member.userId)?.status ?? null;
+  const mineRow = rsvps.find((r) => r.userId === member.userId);
+  const mine = mineRow?.status ?? null;
+  const participationCount = goingPeople.filter((person) => person.attendance !== "audit").length;
   return {
-    ...summarize(row, goingPeople.length, mine, photos.get(row.id) ?? null),
+    ...summarize(row, participationCount, mine, photos.get(row.id) ?? null),
     description: row.description,
     latitude: row.latitude,
     longitude: row.longitude,
@@ -222,6 +268,15 @@ export async function loadEventDetail(
     hostId: row.createdBy,
     hostIds: [...hosts],
     isEventHost: hosts.has(member.userId),
+    format: row.format === "online" ? "online" : "in_person",
+    meetingUrl: row.meetingUrl,
+    auditCapacity: row.auditCapacity,
+    myAttendance:
+      mine && mine !== "cancelled"
+        ? mineRow?.attendance === "audit"
+          ? "audit"
+          : "participation"
+        : null,
     goingPeople: goingPeople.map(personOf),
     waitlist: waitlist.map(personOf),
     form: {
@@ -229,12 +284,15 @@ export async function loadEventDetail(
       topic: row.topic,
       description: row.description,
       handoutMd: row.handoutMd,
+      format: row.format === "online" ? "online" : "in_person",
+      meetingUrl: row.meetingUrl,
       location: row.location,
       latitude: row.latitude,
       longitude: row.longitude,
       startsAt: toKoreaDateTimeInput(row.startsAt),
       durationMinutes: Math.round((row.endsAt.getTime() - row.startsAt.getTime()) / 60000),
       capacity: row.capacity,
+      auditCapacity: row.auditCapacity ?? 0,
     },
   };
 }
@@ -248,6 +306,7 @@ export async function createEvents(
   if (!start) throw new Error("Pick a start time.");
   const starts = seriesStarts(start, input.repeat, input.count);
   const seriesId = starts.length > 1 ? crypto.randomUUID() : null;
+  const place = savedPlace(input);
   const rows = starts.map((startsAt) => ({
     id: crypto.randomUUID(),
     groupId: member.groupId,
@@ -256,11 +315,15 @@ export async function createEvents(
     topic: input.topic,
     description: input.description,
     handoutMd: input.handoutMd,
-    location: input.location,
-    ...placeCoordinates(input),
+    format: input.format,
+    meetingUrl: place.meetingUrl,
+    location: place.location,
+    latitude: place.latitude,
+    longitude: place.longitude,
     startsAt,
     endsAt: new Date(startsAt.getTime() + input.durationMinutes * 60000),
     capacity: input.capacity,
+    auditCapacity: input.auditCapacity,
     createdBy: member.userId,
   }));
   const first = rows[0];
@@ -290,20 +353,29 @@ export async function createEvents(
 export async function editEvent(member: Member, eventId: string, input: EventInput) {
   const startsAt = parseKoreaDateTime(input.startsAt);
   if (!startsAt) throw new Error("Pick a start time.");
+  const place = savedPlace(input);
   const updated = await updateEvent(getDb(), member.groupId, eventId, {
     title: input.title,
     topic: input.topic,
     description: input.description,
     handoutMd: input.handoutMd,
-    location: input.location,
-    ...placeCoordinates(input),
+    format: input.format,
+    meetingUrl: place.meetingUrl,
+    location: place.location,
+    latitude: place.latitude,
+    longitude: place.longitude,
     startsAt,
     endsAt: new Date(startsAt.getTime() + input.durationMinutes * 60000),
   });
   if (!updated) return false;
   await updateEventCapacity(
     getDb(),
-    { groupId: member.groupId, eventId, capacity: input.capacity },
+    {
+      groupId: member.groupId,
+      eventId,
+      capacity: input.capacity,
+      auditCapacity: input.auditCapacity,
+    },
     RULES,
   );
   return true;
@@ -325,11 +397,15 @@ export async function rsvp(
   member: Member,
   eventId: string,
   going: boolean,
+  attendance: Attendance = "participation",
 ): Promise<{ ok: true; status: string } | { ok: false; status: number; error: string }> {
   const event = await findEvent(getDb(), member.groupId, eventId);
   if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
   if (!going && event.createdBy === member.userId) {
     return { ok: false, status: 403, error: "The host stays on the meetup they created." };
+  }
+  if (going && attendance === "audit" && !seatsOpen(event.auditCapacity)) {
+    return { ok: false, status: 403, error: "Audit seats are closed for this meetup." };
   }
   if (!going && event.createdBy !== member.userId) {
     await removeEventHost(getDb(), eventId, member.userId);
@@ -339,7 +415,7 @@ export async function rsvp(
   }
   const status = await changeRsvp(
     getDb(),
-    { groupId: member.groupId, eventId, userId: member.userId, going },
+    { groupId: member.groupId, eventId, userId: member.userId, going, attendance },
     RULES,
   );
   if (!status) return { ok: false, status: 404, error: "This event no longer exists." };

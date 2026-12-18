@@ -1,10 +1,14 @@
+import { ATTENDANCES } from "@fluentloop/core";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { rsvp } from "@/lib/events";
 import { requireMember } from "@/lib/member";
 
-const bodySchema = z.object({ going: z.boolean() });
+const bodySchema = z.object({
+  going: z.boolean(),
+  attendance: z.enum(ATTENDANCES).optional(),
+});
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -17,7 +21,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: "Choose going or not going." }, { status: 400 });
     }
 
-    const result = await rsvp(member, id, parsed.data.going);
+    const result = await rsvp(member, id, parsed.data.going, parsed.data.attendance);
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
     return NextResponse.json({ status: result.status });
   } catch (error) {

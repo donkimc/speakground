@@ -15,7 +15,7 @@ export default async function EventsPage() {
   const { upcoming, past } = await loadEventLists(member);
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col pt-12 pb-28">
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28">
       <ActivityBar fallbackHref="/" endHref="/" endLabel="End" />
       <div className="mb-6 flex items-start justify-between gap-3">
         <div className="space-y-1">
