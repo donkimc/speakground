@@ -34,7 +34,10 @@ export function createStorage(env: WebEnv) {
         await client.fetch(urlFor(key), {
           method: "PUT",
           body,
-          headers: { "Content-Type": contentType },
+          headers: {
+            "Content-Type": contentType,
+            "Content-Length": String(body.byteLength),
+          },
         }),
         "upload",
       );

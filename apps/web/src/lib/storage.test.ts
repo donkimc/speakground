@@ -27,6 +27,7 @@ describe("storage", () => {
     const [request] = fetchMock.mock.calls[0] as unknown as [Request];
     expect(request.url).toBe("https://storage.example.com/photos/photos/main/a%20b.jpg");
     expect(request.method).toBe("PUT");
+    expect(request.headers.get("content-length")).toBe("1");
     expect(request.headers.get("authorization")).toContain("AWS4-HMAC-SHA256");
   });
 
