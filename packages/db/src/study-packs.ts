@@ -114,15 +114,18 @@ export async function findQuizResponse(db: Database, eventId: string, userId: st
   return rows[0] ?? null;
 }
 
-/** One attempt per person. Returns false if they already answered. */
+/** Save the latest practice result. A later session replaces the earlier score. */
 export async function saveQuizResponse(
   db: Database,
-  input: { eventId: string; userId: string; answers: number[]; score: number },
+  input: { eventId: string; userId: string; answers: unknown; score: number },
 ): Promise<boolean> {
   const rows = await db
     .insert(studyQuizResponses)
-    .values(input)
-    .onConflictDoNothing()
+    .values({ ...input, completedAt: new Date() })
+    .onConflictDoUpdate({
+      target: [studyQuizResponses.eventId, studyQuizResponses.userId],
+      set: { answers: input.answers, score: input.score, completedAt: new Date() },
+    })
     .returning({ userId: studyQuizResponses.userId });
   return rows.length > 0;
 }

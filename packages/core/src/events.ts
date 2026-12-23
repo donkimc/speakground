@@ -59,6 +59,14 @@ export function seatsOpen(capacity: number | null): boolean {
   return capacity !== 0;
 }
 
+/**
+ * Participation seats taken. Audit RSVPs study without a live seat, so they
+ * do not count against event capacity.
+ */
+export function participationSeatCount(people: readonly { attendance: string }[]): number {
+  return people.filter((person) => person.attendance !== "audit").length;
+}
+
 const MEETING_URL_MAX = 500;
 
 /** An http(s) meeting link, or null when the text is not one. */

@@ -143,7 +143,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         </Button>
       ) : null}
 
-      {event.isEventHost || event.canManage ? (
+      {event.myStatus === "going" ? (
         <div className="mt-6">
           <PhotoUploader events={[]} defaultEventId={event.id} locked />
         </div>

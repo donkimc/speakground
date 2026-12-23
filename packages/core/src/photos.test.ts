@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { fitWithin, stripJpegMetadata } from "./photos";
+import { canUploadEventPhoto, fitWithin, stripJpegMetadata } from "./photos";
 
 function segment(marker: number, payload: number[]): number[] {
   const length = payload.length + 2;
@@ -24,6 +24,13 @@ describe("stripJpegMetadata", () => {
     expect(stripJpegMetadata(new Uint8Array([0x89, 0x50, 0x4e, 0x47]))).toBeNull();
     expect(stripJpegMetadata(new Uint8Array([...SOI, 0xff, 0xe1, 0x00, 0x40, 1]))).toBeNull();
     expect(stripJpegMetadata(new Uint8Array([...SOI, ...JFIF]))).toBeNull();
+  });
+});
+
+describe("canUploadEventPhoto", () => {
+  it("opens only for someone going to that meetup", () => {
+    expect(canUploadEventPhoto({ going: true })).toBe(true);
+    expect(canUploadEventPhoto({ going: false })).toBe(false);
   });
 });
 

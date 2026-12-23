@@ -1,12 +1,9 @@
-import { can, formatEventTime } from "@fluentloop/core";
-import { listPastEvents, listUpcomingEvents } from "@fluentloop/db";
 import { KoreanHint } from "@fluentloop/ui";
 import Link from "next/link";
 
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
-import { getDb } from "@/lib/db";
-import { eventViewer, loadEventDetail } from "@/lib/events";
+import { loadEventDetail, loadEventLists } from "@/lib/events";
 import { memberOrRedirect } from "@/lib/member";
 import { albumAvailable, loadPhotos } from "@/lib/photos";
 
@@ -23,16 +20,17 @@ export default async function AlbumPage({
   const { event: eventParam } = await searchParams;
   const event = eventParam ? await loadEventDetail(member, eventParam) : null;
   const available = albumAvailable();
-  const now = new Date();
-  const [photos, past, upcoming] = await Promise.all([
+  const [photos, lists] = await Promise.all([
     loadPhotos(member, event?.id ?? null),
-    listPastEvents(getDb(), member.groupId, now, 10, eventViewer(member)),
-    listUpcomingEvents(getDb(), member.groupId, now, 3, eventViewer(member)),
+    loadEventLists(member),
   ]);
-  const eventOptions = [...upcoming.reverse(), ...past].map((row) => ({
-    id: row.id,
-    label: `${row.title} · ${formatEventTime(row.startsAt)}`,
-  }));
+  const eventOptions = [...lists.upcoming, ...lists.past]
+    .filter((row) => row.myStatus === "going")
+    .map((row) => ({
+      id: row.id,
+      label: `${row.title} · ${row.timeLabel}`,
+    }));
+  const canUploadHere = !event || event.myStatus === "going";
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28">
@@ -49,11 +47,17 @@ export default async function AlbumPage({
         ) : null}
       </div>
 
-      {available ? (
+      {available && canUploadHere ? (
         <PhotoUploader
-          events={can(member.role, "active", "events.manage") ? eventOptions : []}
+          events={event ? [] : eventOptions}
           defaultEventId={event?.id ?? ""}
+          locked={Boolean(event)}
         />
+      ) : available && event ? (
+        <div className="mb-6 space-y-1">
+          <p className="text-sm text-muted-foreground">Join this meetup to add photos.</p>
+          <KoreanHint>이 모임에 참석해야 사진을 올릴 수 있어요.</KoreanHint>
+        </div>
       ) : (
         <p className="mb-6 text-sm text-muted-foreground">
           The photo album is not set up yet. Ask the host.

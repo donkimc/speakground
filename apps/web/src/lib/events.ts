@@ -14,6 +14,7 @@ import {
   normalizeHandout,
   normalizeMeetingUrl,
   parseKoreaDateTime,
+  participationSeatCount,
   type ProfileFruit,
   REPEATS,
   rsvpOpen,
@@ -113,6 +114,7 @@ export type EventSummary = {
   timeLabel: string;
   cancelled: boolean;
   capacity: number | null;
+  /** Participation seats taken. Audit RSVPs are not included. */
   going: number;
   myStatus: string | null;
   visibility: EventVisibility;
@@ -327,7 +329,7 @@ export async function loadEventDetail(
   const waitlist = rsvps.filter((r) => r.status === "waitlist");
   const mineRow = rsvps.find((r) => r.userId === member.userId);
   const mine = mineRow?.status ?? null;
-  const participationCount = goingPeople.filter((person) => person.attendance !== "audit").length;
+  const participationCount = participationSeatCount(goingPeople);
   return {
     ...summarize(row, participationCount, mine, photos.get(row.id) ?? null),
     description: row.description,

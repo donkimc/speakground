@@ -1,5 +1,10 @@
 /** Photo album rules. Browsers resize before upload; the server re-checks and strips metadata. */
 export const PHOTO_MAX_EDGE = 1600;
+
+/** Meetup photos, including past meetups, are for people who joined. */
+export function canUploadEventPhoto(input: { going: boolean }): boolean {
+  return input.going;
+}
 export const PHOTO_THUMB_EDGE = 400;
 /** After resizing a 1600px JPEG is far smaller; this only stops abuse. */
 export const PHOTO_MAX_BYTES = 4 * 1024 * 1024;

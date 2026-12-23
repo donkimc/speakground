@@ -24,4 +24,5 @@ export * from "./progress";
 export * from "./rating";
 export * from "./study-brief";
 export * from "./study-pack";
+export * from "./study-practice";
 export * from "./voice-prompt";

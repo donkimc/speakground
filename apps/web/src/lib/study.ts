@@ -11,15 +11,24 @@ import {
   adjustLevelFromScore,
   can,
   canSeeMeetupStudy,
-  entriesFromQuizMisses,
   entryFromCard,
   findCard,
   hostStudyBriefPrompt,
   notebookKey,
+  pickStudyPractice,
+  publicStudyPracticeQuestion,
   scorePractice,
+  scoreStudyPractice,
   STUDY_INSTRUCTION_MAX,
   STUDY_INSTRUCTION_MIN,
+  STUDY_PRACTICE_MAX,
   STUDY_QUIZ_COUNT,
+  studyPracticeCountBounds,
+  studyPracticeEvaluation,
+  type StudyPracticePublicQuestion,
+  studyPracticeQuestionsByIds,
+  type StudyPracticeReview,
+  type StudyPracticeSource,
   voicePrompt,
 } from "@fluentloop/core";
 import {
@@ -45,6 +54,26 @@ export const quizAnswerSchema = z.object({
   answers: z.array(z.number().int().min(0).max(3)).length(STUDY_QUIZ_COUNT),
 });
 
+export const practiceStartSchema = z.object({
+  count: z.number().int().min(1).max(STUDY_PRACTICE_MAX),
+});
+
+export const practiceAnswerSchema = z.object({
+  answers: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(120),
+        value: z.string().trim().min(1).max(200),
+      }),
+    )
+    .min(1)
+    .max(STUDY_PRACTICE_MAX),
+});
+
+const storedPracticeSchema = z.object({
+  items: z.array(z.object({ id: z.string(), value: z.string() })),
+});
+
 type Result<T = object> = ({ ok: true } & T) | { ok: false; status: number; error: string };
 
 export type StudyCardView = {
@@ -56,13 +85,14 @@ export type StudyCardView = {
   saved: boolean;
 };
 
-export type QuizReview = {
-  question: string;
-  options: string[];
-  answerIndex: number;
-  chosen: number;
-  explanationEn: string;
-  explanationKo: string;
+export type PracticeReview = StudyPracticeReview;
+
+export type PracticeResult = {
+  score: number;
+  total: number;
+  evaluationEn: string;
+  evaluationKo: string;
+  review: PracticeReview[];
 };
 
 export type StudyView =
@@ -89,7 +119,9 @@ export type StudyView =
       idioms: StudyCardView[];
       discussion: StudyDiscussion[];
       quiz: { question: string; options: string[] }[];
-      result: { score: number; total: number; review: QuizReview[] } | null;
+      practiceMin: number;
+      practiceMax: number;
+      result: PracticeResult | null;
       canManage: boolean;
       model: string;
       voicePrompt: string;
@@ -101,15 +133,85 @@ function parsePack(content: unknown): StudyPack | null {
   return parsed.success ? parsed.data : null;
 }
 
-function review(pack: StudyPack, answers: number[]): QuizReview[] {
-  return pack.quiz.map((item, index) => ({
-    question: item.question,
-    options: item.options,
-    answerIndex: item.answerIndex,
-    chosen: answers[index] ?? -1,
-    explanationEn: item.explanation.en,
-    explanationKo: item.explanation.ko,
-  }));
+function practiceSource(pack: StudyPack): StudyPracticeSource {
+  return {
+    vocabulary: pack.vocabulary,
+    idioms: pack.idioms,
+    quiz: pack.quiz,
+  };
+}
+
+function reviewLegacyQuiz(pack: StudyPack, answers: number[]): PracticeResult {
+  const scored = scorePractice(
+    pack.quiz.map((item) => item.answerIndex),
+    answers,
+  );
+  const review = pack.quiz.map((item, index) => {
+    const chosen = answers[index] ?? -1;
+    const given = item.options[chosen] ?? "";
+    const answer = item.options[item.answerIndex] ?? "";
+    return {
+      id: `quiz:${index}`,
+      kind: "quiz" as const,
+      prompt: item.question,
+      given,
+      answer,
+      correct: given === answer,
+      explanationEn: item.explanation.en,
+      explanationKo: item.explanation.ko,
+      term: item.term,
+    };
+  });
+  const score = scored?.score ?? review.filter((item) => item.correct).length;
+  const evaluation = studyPracticeEvaluation(score, pack.quiz.length);
+  return {
+    score,
+    total: pack.quiz.length,
+    evaluationEn: evaluation.en,
+    evaluationKo: evaluation.ko,
+    review,
+  };
+}
+
+function reviewStoredPractice(
+  pack: StudyPack,
+  answers: unknown,
+  score: number,
+): PracticeResult | null {
+  const stored = storedPracticeSchema.safeParse(answers);
+  if (stored.success) {
+    const questions = studyPracticeQuestionsByIds(
+      practiceSource(pack),
+      stored.data.items.map((item) => item.id),
+    );
+    const scored = questions
+      ? scoreStudyPractice(
+          questions,
+          stored.data.items.map((item) => item.value),
+        )
+      : null;
+    if (!scored) return null;
+    const evaluation = studyPracticeEvaluation(scored.score, questions?.length ?? 0);
+    return {
+      score: scored.score,
+      total: scored.review.length,
+      evaluationEn: evaluation.en,
+      evaluationKo: evaluation.ko,
+      review: scored.review,
+    };
+  }
+  const legacy = z.array(z.number()).safeParse(answers);
+  if (legacy.success && legacy.data.length === pack.quiz.length) {
+    return reviewLegacyQuiz(pack, legacy.data);
+  }
+  const evaluation = studyPracticeEvaluation(score, pack.quiz.length);
+  return {
+    score,
+    total: pack.quiz.length,
+    evaluationEn: evaluation.en,
+    evaluationKo: evaluation.ko,
+    review: [],
+  };
 }
 
 async function goingTo(member: Member, eventId: string): Promise<boolean> {
@@ -156,7 +258,7 @@ export async function loadStudy(member: Member, eventId: string): Promise<StudyV
     ...("usage" in item ? { usage: item.usage } : {}),
     saved: saved.has(notebookKey(item.term)),
   });
-  const answers = response ? z.array(z.number()).catch([]).parse(response.answers) : null;
+  const bounds = studyPracticeCountBounds(practiceSource(pack));
 
   return {
     status: row.status === "published" ? "published" : "draft",
@@ -172,10 +274,9 @@ export async function loadStudy(member: Member, eventId: string): Promise<StudyV
     idioms: pack.idioms.map(card),
     discussion: pack.discussion,
     quiz: pack.quiz.map((item) => ({ question: item.question, options: item.options })),
-    result:
-      response && answers
-        ? { score: response.score, total: pack.quiz.length, review: review(pack, answers) }
-        : null,
+    practiceMin: bounds.min,
+    practiceMax: bounds.max,
+    result: response ? reviewStoredPractice(pack, response.answers, response.score) : null,
     canManage,
     model: row.model,
     voicePrompt: row.voicePrompt,
@@ -290,7 +391,89 @@ async function publishedPack(member: Member, eventId: string) {
   return parsePack(row.content);
 }
 
-/** Score the quiz once; missed words and idioms go to the notebook. */
+async function packForPractice(member: Member, eventId: string) {
+  const event = await visibleEvent(member, eventId);
+  if (!event) return null;
+  const canManage = can(member.role, "active", "study.manage");
+  const going = await goingTo(member, eventId);
+  if (!canSeeMeetupStudy({ going, canManage })) return null;
+  const row = await findStudyPack(getDb(), member.groupId, eventId);
+  const pack = row ? parsePack(row.content) : null;
+  if (!row || !pack) return null;
+  if (row.status !== "published" && !canManage) return null;
+  return { pack, published: row.status === "published", going };
+}
+
+/** Mix match, quiz, and written questions. Answer keys stay on the server. */
+export async function startStudyPractice(
+  member: Member,
+  eventId: string,
+  count: number,
+): Promise<Result<{ questions: StudyPracticePublicQuestion[] }>> {
+  const loaded = await packForPractice(member, eventId);
+  if (!loaded) return { ok: false, status: 404, error: "This study pack is not available." };
+  const questions = pickStudyPractice(practiceSource(loaded.pack), count);
+  if (!questions) {
+    return { ok: false, status: 400, error: "Choose how many questions to practice." };
+  }
+  return { ok: true, questions: questions.map(publicStudyPracticeQuestion) };
+}
+
+/** Score a mixed practice session. Missed words go to the notebook. */
+export async function submitStudyPractice(
+  member: Member,
+  eventId: string,
+  answers: { id: string; value: string }[],
+): Promise<Result<PracticeResult>> {
+  const loaded = await packForPractice(member, eventId);
+  if (!loaded) return { ok: false, status: 404, error: "This study pack is not available." };
+  const pack = loaded.pack;
+  const questions = studyPracticeQuestionsByIds(
+    practiceSource(pack),
+    answers.map((item) => item.id),
+  );
+  const scored = questions
+    ? scoreStudyPractice(
+        questions,
+        answers.map((item) => item.value),
+      )
+    : null;
+  if (!questions || !scored) return { ok: false, status: 400, error: "Answer every question." };
+  if (loaded.published && loaded.going) {
+    const previous = await findQuizResponse(getDb(), eventId, member.userId);
+    await saveQuizResponse(getDb(), {
+      eventId,
+      userId: member.userId,
+      answers: { items: answers },
+      score: scored.score,
+    });
+    if (!previous) {
+      const current = await readMemberLevel(member.userId);
+      await saveMemberLevel(
+        member.userId,
+        adjustLevelFromScore(current, scored.score, questions.length),
+      );
+    }
+    const missed = scored.review.flatMap((item) => {
+      if (item.correct) return [];
+      const card = findCard([...pack.vocabulary, ...pack.idioms], item.term);
+      const draft = card ? entryFromCard(card) : null;
+      return draft ? [draft] : [];
+    });
+    await rememberMisses(member.userId, missed);
+  }
+  const evaluation = studyPracticeEvaluation(scored.score, questions.length);
+  return {
+    ok: true,
+    score: scored.score,
+    total: questions.length,
+    evaluationEn: evaluation.en,
+    evaluationKo: evaluation.ko,
+    review: scored.review,
+  };
+}
+
+/** Score the old multiple-choice quiz; missed words and idioms go to the notebook. */
 export async function submitStudyQuiz(
   member: Member,
   eventId: string,
@@ -306,21 +489,29 @@ export async function submitStudyQuiz(
     answers,
   );
   if (!scored) return { ok: false, status: 400, error: "Answer every question." };
-  const saved = await saveQuizResponse(getDb(), {
+  const previous = await findQuizResponse(getDb(), eventId, member.userId);
+  await saveQuizResponse(getDb(), {
     eventId,
     userId: member.userId,
     answers,
     score: scored.score,
   });
-  if (!saved) return { ok: false, status: 409, error: "You already took this quiz." };
-  const current = await readMemberLevel(member.userId);
-  await saveMemberLevel(
-    member.userId,
-    adjustLevelFromScore(current, scored.score, pack.quiz.length),
-  );
+  if (!previous) {
+    const current = await readMemberLevel(member.userId);
+    await saveMemberLevel(
+      member.userId,
+      adjustLevelFromScore(current, scored.score, pack.quiz.length),
+    );
+  }
   await rememberMisses(
     member.userId,
-    entriesFromQuizMisses(pack.quiz, scored.correct, [...pack.vocabulary, ...pack.idioms]),
+    scored.correct.flatMap((ok, index) => {
+      if (ok) return [];
+      const term = pack.quiz[index]?.term;
+      const card = term ? findCard([...pack.vocabulary, ...pack.idioms], term) : null;
+      const draft = card ? entryFromCard(card) : null;
+      return draft ? [draft] : [];
+    }),
   );
   return { ok: true };
 }

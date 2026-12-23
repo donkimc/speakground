@@ -40,12 +40,12 @@ describe("study packs", () => {
     expect([...(await listPublishedPackEventIds(db, "main"))]).toEqual(["e1"]);
   });
 
-  it("allows one quiz attempt", async () => {
+  it("keeps the latest practice score", async () => {
     const { db } = await setup();
     const attempt = { eventId: "e1", userId: "ann", answers: [0, 1], score: 1 };
     expect(await saveQuizResponse(db, attempt)).toBe(true);
-    expect(await saveQuizResponse(db, { ...attempt, score: 2 })).toBe(false);
-    expect((await findQuizResponse(db, "e1", "ann"))?.score).toBe(1);
+    expect(await saveQuizResponse(db, { ...attempt, score: 2 })).toBe(true);
+    expect((await findQuizResponse(db, "e1", "ann"))?.score).toBe(2);
   });
 
   it("regenerating returns to draft and clears old quiz answers", async () => {

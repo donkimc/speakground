@@ -218,13 +218,19 @@ export async function listUserRsvpDetails(
   );
 }
 
-/** Going counts per event for list views. */
+/** Participation going counts per event for list views. Audit RSVPs are not seats. */
 export async function countGoing(db: Database, eventIds: readonly string[]) {
   if (eventIds.length === 0) return new Map<string, number>();
   const rows = await db
     .select({ eventId: eventRsvps.eventId, going: count() })
     .from(eventRsvps)
-    .where(and(inArray(eventRsvps.eventId, [...eventIds]), eq(eventRsvps.status, "going")))
+    .where(
+      and(
+        inArray(eventRsvps.eventId, [...eventIds]),
+        eq(eventRsvps.status, "going"),
+        ne(eventRsvps.attendance, "audit"),
+      ),
+    )
     .groupBy(eventRsvps.eventId);
   return new Map(rows.map((row) => [row.eventId, row.going]));
 }

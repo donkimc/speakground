@@ -1,6 +1,6 @@
 import {
-  can,
   canRemove,
+  canUploadEventPhoto,
   formatChatTime,
   PHOTO_CAPTION_MAX,
   PHOTO_MAX_BYTES,
@@ -12,8 +12,8 @@ import {
   appendHomeSlidePhoto,
   deletePhoto,
   findPhoto,
+  findRsvp,
   insertPhoto,
-  listEventHostIds,
   listPhotos,
 } from "@fluentloop/db";
 
@@ -102,6 +102,18 @@ export async function uploadPhoto(member: Member, form: FormData): Promise<Resul
   const storage = getStorage();
   if (!storage) return { ok: false, status: 503, error: "The photo album is not set up yet." };
 
+  const eventIdRaw = String(form.get("eventId") ?? "");
+  let eventId: string | null = null;
+  if (eventIdRaw) {
+    const event = await visibleEvent(member, eventIdRaw);
+    if (!event) return { ok: false, status: 404, error: "That event no longer exists." };
+    const rsvp = await findRsvp(getDb(), event.id, member.userId);
+    if (!canUploadEventPhoto({ going: rsvp?.status === "going" })) {
+      return { ok: false, status: 403, error: "Join this meetup to add photos." };
+    }
+    eventId = event.id;
+  }
+
   const [full, thumb] = await Promise.all([
     cleanJpeg(form.get("photo")),
     cleanJpeg(form.get("thumb")),
@@ -122,18 +134,6 @@ export async function uploadPhoto(member: Member, form: FormData): Promise<Resul
       status: 400,
       error: `Keep captions under ${PHOTO_CAPTION_MAX} characters.`,
     };
-  }
-  const eventIdRaw = String(form.get("eventId") ?? "");
-  let eventId: string | null = null;
-  if (eventIdRaw) {
-    const event = await visibleEvent(member, eventIdRaw);
-    if (!event) return { ok: false, status: 404, error: "That event no longer exists." };
-    const hostIds = await listEventHostIds(getDb(), event.id);
-    const isEventHost = hostIds.includes(member.userId) || event.createdBy === member.userId;
-    if (!isEventHost && !can(member.role, "active", "events.manage")) {
-      return { ok: false, status: 403, error: "A host adds photos for a meetup." };
-    }
-    eventId = event.id;
   }
 
   const id = crypto.randomUUID();

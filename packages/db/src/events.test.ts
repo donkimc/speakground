@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { insertEventInvite } from "./event-invites";
 import {
   changeRsvp,
+  countGoing,
   deleteEvent,
   findEvent,
   findNextEvent,
@@ -102,6 +103,7 @@ describe("changeRsvp", () => {
     expect(await go("a", "participation")).toBe("going");
     expect(await go("b", "participation")).toBe("waitlist");
     expect(await go("c", "audit")).toBe("going");
+    expect(await countGoing(db, ["e1"])).toEqual(new Map([["e1", 1]]));
   });
 
   it("keeps a removed person from taking a seat again", async () => {

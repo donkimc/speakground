@@ -34,7 +34,7 @@ export function PhotoUploader({
 }: {
   events: { id: string; label: string }[];
   defaultEventId: string;
-  /** This meetup only. The host adds its photos from the event page. */
+  /** This meetup only. People who joined add its photos from the event page. */
   locked?: boolean;
 }) {
   const router = useRouter();

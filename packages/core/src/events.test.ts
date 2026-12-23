@@ -6,6 +6,7 @@ import {
   formatEventTime,
   normalizeMeetingUrl,
   parseKoreaDateTime,
+  participationSeatCount,
   rsvpOpen,
   rsvpStatusFor,
   seatsOpen,
@@ -133,6 +134,18 @@ describe("who can see a meetup", () => {
     expect(canSeeEvent({ visibility: "private", canManage: false, invited: false })).toBe(false);
     expect(canSeeEvent({ visibility: "private", canManage: false, invited: true })).toBe(true);
     expect(canSeeEvent({ visibility: "private", canManage: true, invited: false })).toBe(true);
+  });
+
+  it("counts only participation seats, not audit RSVPs", () => {
+    expect(
+      participationSeatCount([
+        { attendance: "participation" },
+        { attendance: "audit" },
+        { attendance: "participation" },
+      ]),
+    ).toBe(2);
+    expect(participationSeatCount([{ attendance: "audit" }])).toBe(0);
+    expect(participationSeatCount([])).toBe(0);
   });
 
   it("treats zero seats as closed and keeps a meeting link to http(s)", () => {
