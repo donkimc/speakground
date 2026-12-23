@@ -6,6 +6,8 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
 import { CookieBanner } from "@/components/cookie-banner";
+import { LocaleProvider } from "@/components/locale-provider";
+import { RegisterSw } from "@/components/register-sw";
 import { SessionRefresh } from "@/components/session-refresh";
 import { SiteFooter } from "@/components/site-footer";
 import { COPY } from "@/lib/copy";
@@ -39,6 +41,11 @@ export const metadata: Metadata = {
     title: SITE_NAME,
     description: SITE_DESCRIPTION,
   },
+  appleWebApp: {
+    capable: true,
+    title: SITE_NAME,
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
@@ -66,10 +73,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={locale} className={plex.variable}>
       <body className="flex min-h-dvh flex-col font-sans">
-        <SessionRefresh />
-        {children}
-        {publicFooter ? <SiteFooter copy={COPY[locale]} locale={locale} /> : null}
-        <CookieBanner copy={COPY[locale]} />
+        <LocaleProvider locale={locale}>
+          <RegisterSw />
+          <SessionRefresh />
+          {children}
+          {publicFooter ? <SiteFooter copy={COPY[locale]} locale={locale} /> : null}
+          <CookieBanner copy={COPY[locale]} />
+        </LocaleProvider>
       </body>
     </html>
   );

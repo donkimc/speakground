@@ -106,14 +106,14 @@ export function ProfileSettings({
         });
       }}
     >
-      <h2 className="text-lg font-semibold">Profile</h2>
+      <h2 className="text-lg font-semibold">{locale === "ko" ? "프로필" : "Profile"}</h2>
       {error ? (
         <p className="text-sm text-danger" role="alert">
           {error}
         </p>
       ) : null}
       <div className="space-y-1">
-        <Label htmlFor="settings-name">Nickname</Label>
+        <Label htmlFor="settings-name">{locale === "ko" ? "별명" : "Nickname"}</Label>
         <Input
           id="settings-name"
           required
@@ -124,11 +124,17 @@ export function ProfileSettings({
         />
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">English level</legend>
+        <legend className="text-sm font-medium">
+          {locale === "ko" ? "영어 레벨" : "English level"}
+        </legend>
         <p className="text-sm text-muted-foreground">
-          A strong quiz moves you up one step. A weak quiz moves you down one step.
+          {locale === "ko"
+            ? "퀴즈를 잘 보면 한 단계 올라가고, 많이 틀리면 한 단계 내려갑니다."
+            : "A strong quiz moves you up one step. A weak quiz moves you down one step."}
         </p>
-        <KoreanHint>퀴즈를 잘 보면 한 단계 올라가고, 많이 틀리면 한 단계 내려갑니다.</KoreanHint>
+        {locale === "en" ? (
+          <KoreanHint>퀴즈를 잘 보면 한 단계 올라가고, 많이 틀리면 한 단계 내려갑니다.</KoreanHint>
+        ) : null}
         <div className="grid grid-cols-5 gap-2">
           {LEVEL_BANDS.map((band) => {
             const selected = englishLevel === band;
@@ -180,14 +186,16 @@ export function ProfileSettings({
         />
       </div>
       <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">Email while you are away</legend>
+        <legend className="text-sm font-medium">
+          {locale === "ko" ? "자리를 비웠을 때 이메일" : "Email while you are away"}
+        </legend>
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"
             checked={emailPrivate}
             onChange={(event) => setEmailPrivate(event.target.checked)}
           />
-          Private messages
+          {locale === "ko" ? "개인 메시지" : "Private messages"}
         </label>
         <label className="flex items-center gap-2 text-sm">
           <input
@@ -195,7 +203,7 @@ export function ProfileSettings({
             checked={emailInvites}
             onChange={(event) => setEmailInvites(event.target.checked)}
           />
-          Invitations
+          {locale === "ko" ? "초대" : "Invitations"}
         </label>
         <label className="flex items-center gap-2 text-sm">
           <input
@@ -203,11 +211,17 @@ export function ProfileSettings({
             checked={emailGroup}
             onChange={(event) => setEmailGroup(event.target.checked)}
           />
-          Group messages
+          {locale === "ko" ? "그룹 메시지" : "Group messages"}
         </label>
       </fieldset>
       <Button type="submit" disabled={pending}>
-        {pending ? "Saving…" : "Save profile"}
+        {pending
+          ? locale === "ko"
+            ? "저장 중…"
+            : "Saving…"
+          : locale === "ko"
+            ? "프로필 저장"
+            : "Save profile"}
       </Button>
     </form>
   );

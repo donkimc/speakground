@@ -67,7 +67,11 @@ export default async function AlbumPage({
           {photos.map((photo) => (
             <li key={photo.id}>
               <Link
-                href={`/album/${photo.id}`}
+                href={
+                  event
+                    ? `/album/${photo.id}?event=${encodeURIComponent(event.id)}`
+                    : `/album/${photo.id}`
+                }
                 className="block aspect-square overflow-hidden rounded-sm bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
               >
                 {/* Served by our auth-checked route; next/image can't forward the session. */}

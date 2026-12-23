@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
 import { EventSummaryCard } from "@/components/event-summary-card";
 import { Logo } from "@/components/logo";
+import { MeetupStudyStrip } from "@/components/meetup-study-strip";
 import { PublicIntro } from "@/components/public-intro";
 import { listRooms } from "@/lib/chat";
 import { COPY } from "@/lib/copy";
@@ -65,7 +66,8 @@ export default async function HomePage({
     const displayName =
       (session.user as { displayName?: string | null }).displayName?.trim() ||
       session.user.name?.trim();
-    const copy = COPY[await currentLocale()];
+    const locale = await currentLocale();
+    const copy = COPY[locale];
     return (
       <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-8 px-4 pt-12 pb-28">
         <div className="space-y-2">
@@ -75,21 +77,25 @@ export default async function HomePage({
             {group?.intro?.trim() || copy.introBody}
           </p>
           <p className="text-sm text-muted-foreground">
-            Hi, <span className="font-medium text-foreground">{displayName}</span>.
+            {locale === "ko" ? "안녕하세요, " : "Hi, "}
+            <span className="font-medium text-foreground">{displayName}</span>
+            {locale === "ko" ? "님." : "."}
           </p>
         </div>
         <section className="space-y-3" aria-labelledby="upcoming-heading">
           <div className="flex items-center justify-between gap-3">
             <h2 id="upcoming-heading" className="text-lg font-semibold">
-              Upcoming events
+              {copy.upcomingEvents}
             </h2>
             <Link href="/events" className="text-sm font-medium text-primary">
-              All
+              {copy.all}
             </Link>
           </div>
-          <KoreanHint>다가오는 모임</KoreanHint>
+          {locale === "en" ? <KoreanHint>다가오는 모임</KoreanHint> : null}
           {upcoming.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No meetup scheduled yet.</p>
+            <p className="text-sm text-muted-foreground">
+              {locale === "ko" ? "아직 잡힌 모임이 없어요." : "No meetup scheduled yet."}
+            </p>
           ) : (
             <ul className="space-y-3">
               {upcoming.map((event) => (
@@ -101,22 +107,24 @@ export default async function HomePage({
           )}
           {can(member.role, "active", "events.manage") ? (
             <Button asChild className="w-full">
-              <Link href="/events/new">Create meetup</Link>
+              <Link href="/events/new">{copy.createMeetup}</Link>
             </Button>
           ) : null}
         </section>
         <section className="space-y-3" aria-labelledby="board-heading">
           <div className="flex items-center justify-between gap-3">
             <h2 id="board-heading" className="text-lg font-semibold">
-              Board
+              {copy.board}
             </h2>
             <Link href="/board" className="text-sm font-medium text-primary">
-              All
+              {copy.all}
             </Link>
           </div>
-          <KoreanHint>게시판의 최근 글</KoreanHint>
+          {locale === "en" ? <KoreanHint>게시판의 최근 글</KoreanHint> : null}
           {posts.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No posts yet.</p>
+            <p className="text-sm text-muted-foreground">
+              {locale === "ko" ? "아직 글이 없어요." : "No posts yet."}
+            </p>
           ) : (
             <ul className="divide-y divide-border rounded-lg border border-border bg-card">
               {posts.map((post) => (
@@ -138,15 +146,17 @@ export default async function HomePage({
         <section className="space-y-3" aria-labelledby="chat-heading">
           <div className="flex items-center justify-between gap-3">
             <h2 id="chat-heading" className="text-lg font-semibold">
-              New chat
+              {copy.newChat}
             </h2>
             <Link href="/chat" className="text-sm font-medium text-primary">
-              All
+              {copy.all}
             </Link>
           </div>
-          <KoreanHint>아직 읽지 않은 대화</KoreanHint>
+          {locale === "en" ? <KoreanHint>아직 읽지 않은 대화</KoreanHint> : null}
           {newChats.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No new messages.</p>
+            <p className="text-sm text-muted-foreground">
+              {locale === "ko" ? "새 메시지가 없어요." : "No new messages."}
+            </p>
           ) : (
             <ul className="divide-y divide-border rounded-lg border border-border bg-card">
               {newChats.map((room) => (
@@ -173,46 +183,50 @@ export default async function HomePage({
         <section className="space-y-3" aria-labelledby="study-heading">
           <div className="flex items-center justify-between gap-3">
             <h2 id="study-heading" className="text-lg font-semibold">
-              New study
+              {copy.meetupStudy}
             </h2>
             <Link href="/study" className="text-sm font-medium text-primary">
-              Study
+              {copy.study}
             </Link>
           </div>
-          <KoreanHint>새로 할 공부</KoreanHint>
-          {!study.practicedToday || study.newPacks.length > 0 ? (
-            <ul className="space-y-2">
-              {!study.practicedToday ? (
-                <li>
-                  <Button asChild className="w-full">
-                    <Link href="/practice">Today&apos;s practice</Link>
-                  </Button>
-                </li>
-              ) : null}
-              {study.newPacks.map((event) => (
-                <li key={event.id}>
-                  <Button asChild variant="secondary" className="w-full">
-                    <Link href={`/events/${event.id}/study`}>Study for {event.title}</Link>
-                  </Button>
-                </li>
-              ))}
-            </ul>
+          {locale === "en" ? <KoreanHint>다가오는 모임의 공부예요.</KoreanHint> : null}
+          {!study.practicedToday ? (
+            <Button asChild className="w-full">
+              <Link href="/practice">{copy.todaysPractice}</Link>
+            </Button>
+          ) : null}
+          {study.meetupStudies.length > 0 ? (
+            <MeetupStudyStrip
+              items={study.meetupStudies}
+              openLabel={locale === "ko" ? "공부 열기" : "Open study"}
+              doneLabel={locale === "ko" ? "퀴즈를 마쳤어요" : "Quiz finished"}
+            />
           ) : (
-            <p className="text-sm text-muted-foreground">You&apos;re caught up.</p>
+            <p className="text-sm text-muted-foreground">
+              {locale === "ko"
+                ? study.practicedToday
+                  ? "지금은 할 모임 공부가 없어요."
+                  : "공개된 모임 공부가 아직 없어요."
+                : study.practicedToday
+                  ? "No meetup study is waiting."
+                  : "No meetup study is ready yet."}
+            </p>
           )}
         </section>
         <section className="space-y-3" aria-labelledby="photos-heading">
           <div className="flex items-center justify-between">
             <h2 id="photos-heading" className="text-lg font-semibold">
-              Photos
+              {locale === "ko" ? "사진" : "Photos"}
             </h2>
             <Link href="/album" className="text-sm font-medium text-primary">
-              Album
+              {locale === "ko" ? "앨범" : "Album"}
             </Link>
           </div>
           {recentPhotos.length === 0 ? (
             <p className="text-sm text-muted-foreground">
-              No photos yet. Share one after a meetup!
+              {locale === "ko"
+                ? "아직 사진이 없어요. 모임 뒤에 올려 보세요."
+                : "No photos yet. Share one after a meetup!"}
             </p>
           ) : (
             <ul className="grid grid-cols-3 gap-1">
@@ -247,6 +261,7 @@ export default async function HomePage({
   return (
     <PublicIntro
       copy={copy}
+      locale={locale}
       signedIn={Boolean(session)}
       slides={homeSlides}
       koreanHint={locale === "en" ? "이렇게 만나요." : undefined}

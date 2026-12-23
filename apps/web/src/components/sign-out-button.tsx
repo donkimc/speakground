@@ -4,6 +4,7 @@ import { Button } from "@fluentloop/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { useLocale } from "@/components/locale-provider";
 import { authClient } from "@/lib/auth-client";
 
 export function SignOutButton({
@@ -14,6 +15,7 @@ export function SignOutButton({
   className?: string;
 }) {
   const router = useRouter();
+  const locale = useLocale();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,7 +50,13 @@ export function SignOutButton({
         disabled={pending}
         onClick={() => void logOut()}
       >
-        {pending ? "Logging out…" : "Log out"}
+        {pending
+          ? locale === "ko"
+            ? "로그아웃 중…"
+            : "Logging out…"
+          : locale === "ko"
+            ? "로그아웃"
+            : "Log out"}
       </Button>
       {error ? (
         <p className="text-sm text-danger" role="alert">

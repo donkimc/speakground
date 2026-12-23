@@ -1,23 +1,29 @@
+import type { Locale } from "@fluentloop/core";
 import { Button, KoreanHint } from "@fluentloop/ui";
 import Link from "next/link";
 
 import type { AppCopy } from "@/lib/copy";
+import { INSTALL_COPY } from "@/lib/install-copy";
 
 import { HomeCarousel, type HomeCarouselSlide } from "./home-carousel";
+import { InstallGuide } from "./install-guide";
 import { Logo } from "./logo";
 import { SignOutButton } from "./sign-out-button";
 
 export function PublicIntro({
   copy,
+  locale,
   signedIn,
   slides,
   koreanHint,
 }: {
   copy: AppCopy;
+  locale: Locale;
   signedIn: boolean;
   slides: readonly HomeCarouselSlide[];
   koreanHint?: string;
 }) {
+  const install = INSTALL_COPY[locale];
   return (
     <main className="min-h-dvh bg-canvas px-4 py-6">
       <div className="mx-auto max-w-3xl overflow-hidden rounded-[20px] border border-border bg-card">
@@ -77,6 +83,14 @@ export function PublicIntro({
             {koreanHint ? <KoreanHint>{koreanHint}</KoreanHint> : null}
           </div>
           <HomeCarousel slides={slides} />
+        </div>
+
+        <div className="space-y-3 border-t border-border px-5 py-6">
+          <div className="space-y-1">
+            <h2 className="text-base font-semibold">{install.sectionTitle}</h2>
+            <p className="text-sm text-muted-foreground">{install.body}</p>
+          </div>
+          <InstallGuide copy={install} />
         </div>
       </div>
     </main>

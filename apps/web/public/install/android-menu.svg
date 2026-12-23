@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="780" viewBox="0 0 390 780" role="img" aria-label="Android Chrome with the menu button">
+  <rect width="390" height="780" rx="28" fill="#143044"/>
+  <rect x="10" y="10" width="370" height="760" rx="22" fill="#f4faff"/>
+  <rect x="10" y="10" width="370" height="72" fill="#ffffff"/>
+  <rect x="24" y="28" width="270" height="36" rx="18" fill="#e5f4fc"/>
+  <text x="44" y="52" font-family="Arial, Helvetica, sans-serif" font-size="14" fill="#143044">speakground.club</text>
+  <circle cx="340" cy="46" r="18" fill="none" stroke="#17608f" stroke-width="4"/>
+  <circle cx="340" cy="38" r="2.4" fill="#17608f"/>
+  <circle cx="340" cy="46" r="2.4" fill="#17608f"/>
+  <circle cx="340" cy="54" r="2.4" fill="#17608f"/>
+  <text x="340" y="78" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="11" font-weight="700" fill="#17608f">Menu</text>
+  <rect x="28" y="110" width="334" height="520" rx="16" fill="#ffffff" stroke="#c5e2f2"/>
+  <rect x="48" y="134" width="48" height="48" rx="12" fill="#b7e3fa" stroke="#0f3a56" stroke-width="2"/>
+  <text x="72" y="166" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" fill="#143044">SG</text>
+  <text x="108" y="164" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="700" fill="#143044">SpeakGround</text>
+  <text x="48" y="214" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#143044">A private home</text>
+  <text x="48" y="242" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" fill="#143044">for the group.</text>
+  <rect x="48" y="270" width="180" height="40" rx="12" fill="#9ed4f8"/>
+  <text x="138" y="296" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="14" font-weight="700" fill="#0f3a56">Enter with your email</text>
+</svg>

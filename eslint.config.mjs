@@ -13,6 +13,7 @@ export default tseslint.config(
       "**/playwright-report/**",
       "**/test-results/**",
       "**/next-env.d.ts",
+      "apps/web/public/**",
     ],
   },
   js.configs.recommended,
@@ -21,6 +22,15 @@ export default tseslint.config(
   ...nextVitals.map((config) => ({ ...config, files: ["apps/web/**/*.{ts,tsx}"] })),
   {
     settings: { next: { rootDir: "apps/web" } },
+  },
+  {
+    files: ["packages/db/scripts/**/*.mjs"],
+    languageOptions: {
+      globals: {
+        console: "readonly",
+        process: "readonly",
+      },
+    },
   },
   {
     plugins: { "simple-import-sort": simpleImportSort },

@@ -13,6 +13,9 @@ export function AccountLinks({ copy, locale }: { copy: AppCopy; locale: Locale }
         <Link href="/how-it-works" className="font-semibold text-foreground hover:underline">
           {copy.footerHow}
         </Link>
+        <Link href="/install" className="font-semibold text-foreground hover:underline">
+          {copy.footerAddApp}
+        </Link>
         <Link href="/terms" className="font-semibold text-foreground hover:underline">
           {copy.footerTerms}
         </Link>

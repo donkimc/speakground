@@ -51,8 +51,28 @@ export type AppCopy = {
   footerTerms: string;
   footerPrivacy: string;
   footerHow: string;
+  footerAddApp: string;
   footerMadeBy: string;
   home: string;
+  events: string;
+  chat: string;
+  board: string;
+  study: string;
+  me: string;
+  all: string;
+  upcomingEvents: string;
+  newChat: string;
+  newStudy: string;
+  meetupStudy: string;
+  leaveChat: string;
+  createMeetup: string;
+  newPost: string;
+  todaysPractice: string;
+  notebook: string;
+  progress: string;
+  hostTools: string;
+  placementTest: string;
+  end: string;
 };
 
 const en: AppCopy = {
@@ -110,8 +130,28 @@ const en: AppCopy = {
   footerTerms: "Terms",
   footerPrivacy: "Privacy",
   footerHow: "How it works",
+  footerAddApp: "Add as an app",
   footerMadeBy: "Made by IntoSignal",
   home: "Home",
+  events: "Events",
+  chat: "Chat",
+  board: "Board",
+  study: "Study",
+  me: "Me",
+  all: "All",
+  upcomingEvents: "Upcoming events",
+  newChat: "New chat",
+  newStudy: "New study",
+  meetupStudy: "Meetup study",
+  leaveChat: "Leave chat",
+  createMeetup: "Create meetup",
+  newPost: "New post",
+  todaysPractice: "Today's practice",
+  notebook: "Notebook",
+  progress: "Progress",
+  hostTools: "Host tools",
+  placementTest: "Placement test",
+  end: "End",
 };
 
 const ko: AppCopy = {
@@ -168,8 +208,28 @@ const ko: AppCopy = {
   footerTerms: "이용약관",
   footerPrivacy: "개인정보",
   footerHow: "이용 방법",
+  footerAddApp: "앱으로 추가",
   footerMadeBy: "IntoSignal이 만들었습니다",
   home: "홈",
+  events: "모임",
+  chat: "채팅",
+  board: "게시판",
+  study: "공부",
+  me: "나",
+  all: "전체",
+  upcomingEvents: "다가오는 모임",
+  newChat: "새 채팅",
+  newStudy: "새 공부",
+  meetupStudy: "모임 공부",
+  leaveChat: "채팅 나가기",
+  createMeetup: "모임 만들기",
+  newPost: "새 글",
+  todaysPractice: "오늘의 연습",
+  notebook: "노트",
+  progress: "진도",
+  hostTools: "호스트 도구",
+  placementTest: "레벨 테스트",
+  end: "닫기",
 };
 
 export const COPY: Record<Locale, AppCopy> = { en, ko };

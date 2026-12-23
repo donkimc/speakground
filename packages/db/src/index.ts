@@ -126,6 +126,7 @@ export {
   reviewNotebookEntry,
   upsertNotebookEntries,
 } from "./notebook";
+export { insertPhotoComment, listPhotoComments } from "./photo-comments";
 export {
   deletePhoto,
   findPhoto,

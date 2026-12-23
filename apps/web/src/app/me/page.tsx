@@ -6,12 +6,14 @@ import Link from "next/link";
 
 import { AccountLinks } from "@/components/account-links";
 import { ActivityBar } from "@/components/activity-bar";
+import { AndroidInstallButton } from "@/components/android-install-button";
 import { AppNav } from "@/components/app-nav";
 import { SignOutButton } from "@/components/sign-out-button";
 import { myAttendance } from "@/lib/attendance";
 import { COPY } from "@/lib/copy";
 import { currentLocale } from "@/lib/current-locale";
 import { getDb } from "@/lib/db";
+import { INSTALL_COPY } from "@/lib/install-copy";
 import { readMemberLevel } from "@/lib/level";
 import { memberOrRedirect } from "@/lib/member";
 
@@ -19,7 +21,12 @@ import { ProfileSettings } from "./profile-settings";
 
 export const dynamic = "force-dynamic";
 
-const ROLE_LABEL: Record<Role, string> = { host: "Host", cohost: "Cohost", member: "Member" };
+const ROLE_LABEL: Record<LocaleRole, Record<Role, string>> = {
+  en: { host: "Host", cohost: "Cohost", member: "Member" },
+  ko: { host: "호스트", cohost: "공동 호스트", member: "멤버" },
+};
+
+type LocaleRole = "en" | "ko";
 
 export default async function MePage() {
   const member = await memberOrRedirect();
@@ -45,7 +52,7 @@ export default async function MePage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28">
-      <ActivityBar fallbackHref="/" endHref="/" endLabel="End" />
+      <ActivityBar fallbackHref="/" endHref="/" endLabel={COPY[locale].end} />
       <div className="mb-8 space-y-2">
         <p className="text-sm font-medium text-primary">{member.groupName}</p>
         <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
@@ -62,10 +69,10 @@ export default async function MePage() {
           ) : null}
           {member.displayName}
           <Badge variant={member.role === "member" ? "muted" : "default"}>
-            {ROLE_LABEL[member.role]}
+            {ROLE_LABEL[locale][member.role]}
           </Badge>
         </h1>
-        <KoreanHint>내 정보와 학습 기록</KoreanHint>
+        {locale === "en" ? <KoreanHint>내 정보와 학습 기록</KoreanHint> : null}
       </div>
       <ProfileSettings
         locale={locale}
@@ -85,22 +92,44 @@ export default async function MePage() {
       <div className="flex flex-col gap-3">
         {isHostTeam ? (
           <Button asChild className="w-full">
-            <Link href="/host">Host tools</Link>
+            <Link href="/host">{COPY[locale].hostTools}</Link>
           </Button>
         ) : null}
         <Button asChild variant="secondary" className="w-full">
-          <Link href="/placement">Placement test</Link>
+          <Link href="/placement">{COPY[locale].placementTest}</Link>
         </Button>
         <SignOutButton className="w-full" />
       </div>
+      <section className="mt-10 space-y-3" aria-labelledby="install-heading">
+        <h2 id="install-heading" className="text-lg font-semibold">
+          {INSTALL_COPY[locale].sectionTitle}
+        </h2>
+        <Link
+          href="/install#iphone"
+          className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
+        >
+          {INSTALL_COPY[locale].iphoneLink}
+        </Link>
+        <AndroidInstallButton
+          label={INSTALL_COPY[locale].androidButton}
+          ready={INSTALL_COPY[locale].androidReady}
+          installed={INSTALL_COPY[locale].androidInstalled}
+          fallback={INSTALL_COPY[locale].androidMeFallback}
+          guideHref="/install#android"
+        />
+      </section>
       <section className="mt-10 space-y-3" aria-labelledby="attended-heading">
         <h2 id="attended-heading" className="text-lg font-semibold">
-          Meetups attended: {attended.length}
+          {locale === "ko"
+            ? `출석한 모임: ${attended.length}`
+            : `Meetups attended: ${attended.length}`}
         </h2>
-        <KoreanHint>출석한 모임</KoreanHint>
+        {locale === "en" ? <KoreanHint>출석한 모임</KoreanHint> : null}
         {attended.length === 0 ? (
           <p className="text-sm text-muted-foreground">
-            Scan the host&apos;s QR code at your next meetup to check in.
+            {locale === "ko"
+              ? "다음 모임에서 호스트의 QR 코드를 찍어 출석하세요."
+              : "Scan the host's QR code at your next meetup to check in."}
           </p>
         ) : (
           <ul className="divide-y divide-border rounded-lg border border-border bg-card">

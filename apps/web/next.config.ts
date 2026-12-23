@@ -40,6 +40,7 @@ const securityHeaders = [
     value: [
       "default-src 'self'",
       scriptSrc,
+      "worker-src 'self'",
       "style-src 'self' 'unsafe-inline'",
       // OpenStreetMap tiles for the meetup place map.
       "img-src 'self' data: blob: https://tile.openstreetmap.org",

@@ -91,6 +91,7 @@ export type StudyView =
       canManage: boolean;
       model: string;
       voicePrompt: string;
+      hasOutline: boolean;
     };
 
 function parsePack(content: unknown): StudyPack | null {
@@ -170,6 +171,7 @@ export async function loadStudy(member: Member, eventId: string): Promise<StudyV
     canManage,
     model: row.model,
     voicePrompt: row.voicePrompt,
+    hasOutline: event.handoutMd.trim().length > 0,
   };
 }
 

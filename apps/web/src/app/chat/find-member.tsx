@@ -1,5 +1,6 @@
 "use client";
 
+import type { Locale } from "@fluentloop/core";
 import { Button, KoreanHint } from "@fluentloop/ui";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -10,11 +11,14 @@ export function FindMember({
   members,
   requests,
   host,
+  locale,
 }: {
   members: Person[];
   requests: (Person & { incoming: boolean })[];
   host: boolean;
+  locale: Locale;
 }) {
+  const ko = locale === "ko";
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -56,13 +60,19 @@ export function FindMember({
   return (
     <section className="mb-8 space-y-3" aria-labelledby="find-heading">
       <h2 id="find-heading" className="text-lg font-semibold">
-        Find a member
+        {ko ? "멤버 찾기" : "Find a member"}
       </h2>
-      <KoreanHint>
-        {host ? "호스트는 바로 대화를 시작할 수 있어요." : "상대가 수락해야 대화가 시작돼요."}
-      </KoreanHint>
+      {locale === "en" ? (
+        <KoreanHint>
+          {host ? "호스트는 바로 대화를 시작할 수 있어요." : "상대가 수락해야 대화가 시작돼요."}
+        </KoreanHint>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          {host ? "호스트는 바로 대화를 시작할 수 있어요." : "상대가 수락해야 대화가 시작돼요."}
+        </p>
+      )}
       <label className="block space-y-1">
-        <span className="text-sm font-medium">Name</span>
+        <span className="text-sm font-medium">{ko ? "이름" : "Name"}</span>
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -84,13 +94,15 @@ export function FindMember({
                   void post("/api/chat/direct", { userId: person.userId }, host);
                 }}
               >
-                {host ? "Message" : "Ask to chat"}
+                {host ? (ko ? "메시지" : "Message") : ko ? "대화 요청" : "Ask to chat"}
               </Button>
             </li>
           ))}
         </ul>
       ) : needle ? (
-        <p className="text-sm text-muted-foreground">No member with that name.</p>
+        <p className="text-sm text-muted-foreground">
+          {ko ? "그 이름의 멤버가 없어요." : "No member with that name."}
+        </p>
       ) : null}
       {requests.length > 0 ? (
         <ul className="space-y-2">
@@ -100,7 +112,13 @@ export function FindMember({
               className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-3"
             >
               <span className="text-sm">
-                {request.incoming ? `${request.name} wants to chat` : `Waiting for ${request.name}`}
+                {request.incoming
+                  ? ko
+                    ? `${request.name}님이 대화를 원해요`
+                    : `${request.name} wants to chat`
+                  : ko
+                    ? `${request.name}님의 수락을 기다려요`
+                    : `Waiting for ${request.name}`}
               </span>
               {request.incoming ? (
                 <span className="flex gap-2">
@@ -117,7 +135,7 @@ export function FindMember({
                       );
                     }}
                   >
-                    Accept
+                    {ko ? "수락" : "Accept"}
                   </Button>
                   <Button
                     type="button"
@@ -133,7 +151,7 @@ export function FindMember({
                       );
                     }}
                   >
-                    Decline
+                    {ko ? "거절" : "Decline"}
                   </Button>
                 </span>
               ) : null}

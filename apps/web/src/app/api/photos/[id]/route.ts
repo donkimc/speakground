@@ -11,7 +11,9 @@ export async function GET(request: Request, { params }: Context) {
     const member = await requireMember();
     if (member instanceof NextResponse) return member;
     const { id } = await params;
-    const size = new URL(request.url).searchParams.get("size") === "thumb" ? "thumb" : "full";
+    const paramsUrl = new URL(request.url).searchParams;
+    const size = paramsUrl.get("size") === "thumb" ? "thumb" : "full";
+    const download = paramsUrl.get("download") === "1";
     const stream = await photoStream(member, id, size);
     if (!stream) return NextResponse.json({ error: "Photo not found." }, { status: 404 });
     return new Response(stream, {
@@ -19,7 +21,7 @@ export async function GET(request: Request, { params }: Context) {
         "Content-Type": "image/jpeg",
         // Photos never change; a new upload gets a new id.
         "Cache-Control": "private, max-age=604800, immutable",
-        "Content-Disposition": "inline",
+        "Content-Disposition": download ? `attachment; filename="speakground-${id}.jpg"` : "inline",
       },
     });
   } catch (error) {

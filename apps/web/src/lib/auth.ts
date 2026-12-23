@@ -6,6 +6,7 @@ import { Resend } from "resend";
 
 import { getDb } from "./db";
 import { loadWebEnv } from "./env";
+import { isTestAccountEmail, signInOtp } from "./test-account";
 
 function createAuth() {
   const env = loadWebEnv();
@@ -62,7 +63,11 @@ function createAuth() {
         otpLength: 6,
         expiresIn: 300,
         storeOTP: "hashed",
+        generateOTP({ email }) {
+          return signInOtp(email);
+        },
         async sendVerificationOTP({ email, otp, type }) {
+          if (isTestAccountEmail(email)) return;
           if (type !== "sign-in" || !env.RESEND_API_KEY) {
             throw new Error("Email sign-in is unavailable.");
           }

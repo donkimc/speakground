@@ -169,6 +169,13 @@
       "when": 1760680000000,
       "tag": "0022_event_files",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1760690000000,
+      "tag": "0023_photo_comments",
+      "breakpoints": true
     }
   ]
 }

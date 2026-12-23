@@ -6,6 +6,8 @@ import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
 import { listAiTalks } from "@/lib/ai-talk";
 import { listRooms } from "@/lib/chat";
+import { COPY } from "@/lib/copy";
+import { currentLocale } from "@/lib/current-locale";
 import { directChatDirectory } from "@/lib/direct-chat";
 import { memberOrRedirect } from "@/lib/member";
 
@@ -15,6 +17,8 @@ export const dynamic = "force-dynamic";
 
 export default async function ChatListPage() {
   const member = await memberOrRedirect("chat.use");
+  const locale = await currentLocale();
+  const copy = COPY[locale];
   const [rooms, directory, talks] = await Promise.all([
     listRooms(member),
     directChatDirectory(member),
@@ -24,23 +28,34 @@ export default async function ChatListPage() {
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28">
-      <ActivityBar fallbackHref="/" endHref="/" endLabel="End" />
+      <ActivityBar fallbackHref="/" endHref="/" endLabel={copy.end} />
       <div className="mb-6 space-y-1">
-        <h1 className="text-2xl font-bold tracking-tight">Chat</h1>
+        <h1 className="text-2xl font-bold tracking-tight">{copy.chat}</h1>
         <p className="text-muted-foreground">
-          The group chat, meetup chats, private chats, and AI practice after a study pack.
+          {locale === "ko"
+            ? "전체 채팅, 모임 채팅, 개인 채팅, 그리고 스터디 팩 이후의 AI 연습이에요."
+            : "The group chat, meetup chats, private chats, and AI practice after a study pack."}
         </p>
-        <KoreanHint>
-          전체 채팅, 모임 채팅, 수락한 개인 채팅, 그리고 스터디 팩 이후의 AI 연습이에요.
-        </KoreanHint>
+        {locale === "en" ? (
+          <KoreanHint>
+            전체 채팅, 모임 채팅, 수락한 개인 채팅, 그리고 스터디 팩 이후의 AI 연습이에요.
+          </KoreanHint>
+        ) : null}
       </div>
-      <FindMember members={directory.members} requests={directory.requests} host={directory.host} />
+      <FindMember
+        members={directory.members}
+        requests={directory.requests}
+        host={directory.host}
+        locale={locale}
+      />
       {talks.length > 0 ? (
         <section className="mb-6 space-y-3" aria-labelledby="ai-talk-heading">
           <h2 id="ai-talk-heading" className="text-lg font-semibold">
-            AI practice
+            {locale === "ko" ? "AI 연습" : "AI practice"}
           </h2>
-          <KoreanHint>스터디 팩이 만들어진 모임의 AI 대화예요.</KoreanHint>
+          {locale === "en" ? (
+            <KoreanHint>스터디 팩이 만들어진 모임의 AI 대화예요.</KoreanHint>
+          ) : null}
           <ul className="divide-y divide-border rounded-lg border border-border bg-card">
             {talks.map((talk) => (
               <li key={talk.eventId}>
@@ -72,8 +87,10 @@ export default async function ChatListPage() {
                 {room.last ? (
                   <span className="block truncate text-sm text-muted-foreground">
                     {room.last.body === null
-                      ? "Message deleted"
-                      : `${room.last.author ?? "Deleted member"}: ${room.last.body}`}
+                      ? locale === "ko"
+                        ? "삭제된 메시지"
+                        : "Message deleted"
+                      : `${room.last.author ?? (locale === "ko" ? "탈퇴한 멤버" : "Deleted member")}: ${room.last.body}`}
                   </span>
                 ) : null}
               </span>

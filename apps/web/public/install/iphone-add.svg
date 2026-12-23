@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="780" viewBox="0 0 390 780" role="img" aria-label="iPhone share sheet with Add to Home Screen">
+  <rect width="390" height="780" rx="36" fill="#143044"/>
+  <rect x="12" y="12" width="366" height="756" rx="28" fill="#d7eef9"/>
+  <rect x="145" y="24" width="100" height="22" rx="11" fill="#143044"/>
+  <rect x="20" y="250" width="350" height="500" rx="24" fill="#ffffff"/>
+  <rect x="165" y="264" width="60" height="6" rx="3" fill="#c5e2f2"/>
+  <text x="195" y="304" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#143044">Share</text>
+  <rect x="40" y="328" width="310" height="56" rx="14" fill="#f4faff"/>
+  <text x="60" y="362" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#143044">Copy</text>
+  <rect x="40" y="396" width="310" height="64" rx="14" fill="#9ed4f8" stroke="#17608f" stroke-width="3"/>
+  <text x="60" y="434" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="700" fill="#0f3a56">Add to Home Screen</text>
+  <rect x="40" y="472" width="310" height="56" rx="14" fill="#f4faff"/>
+  <text x="60" y="506" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#143044">Add Bookmark</text>
+  <rect x="40" y="540" width="310" height="56" rx="14" fill="#f4faff"/>
+  <text x="60" y="574" font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#143044">Find on Page</text>
+</svg>

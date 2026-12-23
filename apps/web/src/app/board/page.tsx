@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
 import { CATEGORY_LABEL, loadPosts } from "@/lib/board";
+import { COPY } from "@/lib/copy";
+import { currentLocale } from "@/lib/current-locale";
 import { getDb } from "@/lib/db";
 import { memberOrRedirect } from "@/lib/member";
 
@@ -19,30 +21,34 @@ export default async function BoardPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const member = await memberOrRedirect();
+  const locale = await currentLocale();
+  const copy = COPY[locale];
   const namedBoards = await listBoards(getDb(), member.groupId);
   const { category: raw } = await searchParams;
   const category = POST_CATEGORIES.includes(raw as PostCategory) ? (raw as PostCategory) : null;
   const posts = await loadPosts(member, category);
 
   const filters: { href: string; label: string; active: boolean }[] = [
-    { href: "/board", label: "All", active: category === null },
+    { href: "/board", label: copy.all, active: category === null },
     ...POST_CATEGORIES.map((value) => ({
       href: `/board?category=${value}`,
-      label: CATEGORY_LABEL[value].en,
+      label: locale === "ko" ? CATEGORY_LABEL[value].ko : CATEGORY_LABEL[value].en,
       active: category === value,
     })),
   ];
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28">
-      <ActivityBar fallbackHref="/" endHref="/" endLabel="End" />
+      <ActivityBar fallbackHref="/" endHref="/" endLabel={copy.end} />
       <div className="mb-4 flex items-start justify-between gap-3">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight">Board</h1>
-          <KoreanHint>게시판</KoreanHint>
+          <h1 className="text-2xl font-bold tracking-tight">{copy.board}</h1>
+          {locale === "en" ? <KoreanHint>게시판</KoreanHint> : null}
         </div>
         <Button asChild size="sm">
-          <Link href={category ? `/board/new?category=${category}` : "/board/new"}>New post</Link>
+          <Link href={category ? `/board/new?category=${category}` : "/board/new"}>
+            {copy.newPost}
+          </Link>
         </Button>
       </div>
       {can(member.role, "active", "board.moderate") ? <NewBoardForm /> : null}

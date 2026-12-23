@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="780" viewBox="0 0 390 780" role="img" aria-label="Android Chrome menu with Install app">
+  <rect width="390" height="780" rx="28" fill="#143044"/>
+  <rect x="10" y="10" width="370" height="760" rx="22" fill="#d7eef9"/>
+  <rect x="150" y="70" width="220" height="280" rx="12" fill="#ffffff" stroke="#c5e2f2"/>
+  <text x="170" y="108" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#143044">New tab</text>
+  <text x="170" y="148" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#143044">History</text>
+  <text x="170" y="188" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#143044">Downloads</text>
+  <rect x="158" y="206" width="204" height="44" rx="10" fill="#9ed4f8"/>
+  <text x="170" y="234" font-family="Arial, Helvetica, sans-serif" font-size="15" font-weight="700" fill="#0f3a56">Install app</text>
+  <text x="170" y="278" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#143044">Add to Home screen</text>
+  <text x="170" y="318" font-family="Arial, Helvetica, sans-serif" font-size="15" fill="#143044">Settings</text>
+</svg>

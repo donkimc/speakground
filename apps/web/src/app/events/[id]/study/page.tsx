@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
 import { loadAiTalk } from "@/lib/ai-talk";
+import { currentLocale } from "@/lib/current-locale";
 import { memberOrRedirect } from "@/lib/member";
 import { loadStudy } from "@/lib/study";
 
@@ -15,7 +16,11 @@ export const dynamic = "force-dynamic";
 export default async function StudyPage({ params }: { params: Promise<{ id: string }> }) {
   const member = await memberOrRedirect("study.use");
   const { id } = await params;
-  const [view, talk] = await Promise.all([loadStudy(member, id), loadAiTalk(member, id)]);
+  const [view, talk, locale] = await Promise.all([
+    loadStudy(member, id),
+    loadAiTalk(member, id),
+    currentLocale(),
+  ]);
   if (!view) notFound();
 
   return (
@@ -28,7 +33,7 @@ export default async function StudyPage({ params }: { params: Promise<{ id: stri
           </Button>
         </div>
       ) : null}
-      <StudyPackView view={view} showKorean={member.showKorean} />
+      <StudyPackView view={view} showKorean={member.showKorean} locale={locale} />
       <AppNav />
     </main>
   );

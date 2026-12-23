@@ -4,31 +4,34 @@ import { BottomNav, BottomNavItem } from "@fluentloop/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { useLocale } from "@/components/locale-provider";
+import { COPY } from "@/lib/copy";
+
 const TABS = [
-  { href: "/", label: "Home", icon: "home", match: (path: string) => path === "/" },
+  { href: "/", key: "home", icon: "home", match: (path: string) => path === "/" },
   {
     href: "/events",
-    label: "Events",
+    key: "events",
     icon: "events",
     match: (path: string) => path.startsWith("/events"),
   },
-  { href: "/chat", label: "Chat", icon: "chat", match: (path: string) => path.startsWith("/chat") },
+  { href: "/chat", key: "chat", icon: "chat", match: (path: string) => path.startsWith("/chat") },
   {
     href: "/board",
-    label: "Board",
+    key: "board",
     icon: "board",
     match: (path: string) => path.startsWith("/board"),
   },
   {
     href: "/study",
-    label: "Study",
+    key: "study",
     icon: "study",
     match: (path: string) =>
       ["/study", "/practice", "/notebook", "/progress"].some((p) => path.startsWith(p)),
   },
   {
     href: "/me",
-    label: "Me",
+    key: "me",
     icon: "me",
     match: (path: string) => ["/me", "/host", "/placement"].some((p) => path.startsWith(p)),
   },
@@ -83,13 +86,14 @@ function TabIcon({ name }: { name: (typeof TABS)[number]["icon"] }) {
 
 export function AppNav() {
   const pathname = usePathname();
+  const copy = COPY[useLocale()];
   return (
     <BottomNav aria-label="Main">
       {TABS.map((tab) => (
         <BottomNavItem key={tab.href} asChild active={tab.match(pathname)}>
           <Link href={tab.href}>
             <TabIcon name={tab.icon} />
-            {tab.label}
+            {copy[tab.key]}
           </Link>
         </BottomNavItem>
       ))}

@@ -36,6 +36,14 @@ export async function loadStudyHome(member: Member, upcoming: readonly EventSumm
     listPublishedPackEventIds(db, member.groupId),
     listCompletedQuizEventIds(db, member.userId),
   ]);
+  const meetupStudies = upcoming
+    .filter((event) => published.has(event.id) && !event.cancelled)
+    .map((event) => ({
+      id: event.id,
+      title: event.title,
+      topic: event.topic,
+      done: done.has(event.id),
+    }));
   const newPacks = upcoming.filter(
     (event) => published.has(event.id) && !done.has(event.id) && !event.cancelled,
   );
@@ -53,5 +61,6 @@ export async function loadStudyHome(member: Member, upcoming: readonly EventSumm
     practicedToday: progress.practicedToday,
     review,
     newPacks,
+    meetupStudies,
   };
 }

@@ -60,6 +60,20 @@ export async function loadPhotos(
   }));
 }
 
+export async function loadPhotoNeighbors(
+  member: Member,
+  photoId: string,
+  eventId: string | null,
+): Promise<{ previousId: string | null; nextId: string | null }> {
+  const rows = await listPhotos(getDb(), member.groupId, eventId, 60);
+  const index = rows.findIndex((row) => row.id === photoId);
+  if (index < 0) return { previousId: null, nextId: null };
+  return {
+    previousId: rows[index - 1]?.id ?? null,
+    nextId: rows[index + 1]?.id ?? null,
+  };
+}
+
 export async function loadPhoto(member: Member, photoId: string): Promise<PhotoDetail | null> {
   const row = await findPhoto(getDb(), member.groupId, photoId);
   if (!row) return null;
