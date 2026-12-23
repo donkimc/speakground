@@ -7,7 +7,6 @@ import { MeetupStudyStrip } from "@/components/meetup-study-strip";
 import { listAiTalks } from "@/lib/ai-talk";
 import { COPY } from "@/lib/copy";
 import { currentLocale } from "@/lib/current-locale";
-import { loadEventLists } from "@/lib/events";
 import { readMemberLevel } from "@/lib/level";
 import { memberOrRedirect } from "@/lib/member";
 import { loadStudyHome } from "@/lib/study-review";
@@ -18,12 +17,11 @@ export default async function StudyPage() {
   const member = await memberOrRedirect("study.use");
   const locale = await currentLocale();
   const copy = COPY[locale];
-  const [{ upcoming }, level, talks] = await Promise.all([
-    loadEventLists(member),
+  const [level, talks, study] = await Promise.all([
     readMemberLevel(member.userId),
     listAiTalks(member),
+    loadStudyHome(member),
   ]);
-  const study = await loadStudyHome(member, upcoming);
   const streakLabel =
     locale === "ko" ? `${study.streak}일` : study.streak === 1 ? "1 day" : `${study.streak} days`;
 
@@ -79,7 +77,7 @@ export default async function StudyPage() {
         <h2 id="meetup-study-heading" className="text-lg font-semibold">
           {copy.meetupStudy}
         </h2>
-        {locale === "en" ? <KoreanHint>다가오는 모임의 공부예요.</KoreanHint> : null}
+        {locale === "en" ? <KoreanHint>모임의 공부예요.</KoreanHint> : null}
         {study.meetupStudies.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {locale === "ko" ? "아직 공개된 모임 공부가 없어요." : "No meetup study is ready yet."}

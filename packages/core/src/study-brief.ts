@@ -1,6 +1,6 @@
-/** Host-pasted brief. Long enough to be a real brief, short enough to send. */
+/** Host-pasted brief. Long enough for a full AI write-up, short enough to send. */
 export const STUDY_INSTRUCTION_MIN = 20;
-export const STUDY_INSTRUCTION_MAX = 4000;
+export const STUDY_INSTRUCTION_MAX = 20_000;
 
 /**
  * Text the host pastes into ChatGPT or Claude. That model writes the brief;
@@ -17,7 +17,7 @@ export function hostStudyBriefPrompt(meetup: {
   return [
     "Write instructions for an English meetup study pack. Do not write the study pack itself.",
     "",
-    "The pack is for Korean adults around B1–B2 who will talk in person. Another system will turn your instructions into vocabulary, idioms, discussion questions, and a short quiz on those words and idioms.",
+    "The pack is for Korean adults from A level through C level (A2, B1, B1+, B2, and C1) who will talk in person. Cover that whole range: easier A2 items, B1 to B2 items, and harder C1 items. Another system will turn your instructions into vocabulary, idioms, discussion questions, and a short quiz on those words and idioms.",
     "",
     "Read the meetup contents below and write a brief that says what the pack must include. Name the situations, ideas, words, and phrases that belong. The same brief also shapes a spoken AI conversation, so include what they should talk about, how they might say it, and any sounds to practice. Stay inside these contents. Do not switch to a different topic.",
     "",

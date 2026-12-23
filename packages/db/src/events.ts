@@ -90,13 +90,34 @@ export async function listPastEvents(
     .limit(limit);
 }
 
+/** Every meetup in the group that this viewer may see, soonest first. */
+export async function listVisibleEvents(db: Database, groupId: string, viewer?: EventViewer) {
+  const visibility = visibleWhere(viewer);
+  return db
+    .select()
+    .from(events)
+    .where(and(eq(events.groupId, groupId), ...(visibility ? [visibility] : [])))
+    .orderBy(asc(events.startsAt));
+}
+
 /** The next scheduled meetup that has not ended. */
-export async function findNextEvent(db: Database, groupId: string, now: Date) {
+export async function findNextEvent(
+  db: Database,
+  groupId: string,
+  now: Date,
+  viewer?: EventViewer,
+) {
+  const visibility = visibleWhere(viewer);
   const rows = await db
     .select()
     .from(events)
     .where(
-      and(eq(events.groupId, groupId), gte(events.endsAt, now), eq(events.status, "scheduled")),
+      and(
+        eq(events.groupId, groupId),
+        gte(events.endsAt, now),
+        eq(events.status, "scheduled"),
+        ...(visibility ? [visibility] : []),
+      ),
     )
     .orderBy(asc(events.startsAt))
     .limit(1);

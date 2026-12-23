@@ -34,6 +34,7 @@ export function EventSummaryCard({ event }: { event: EventSummary }) {
         footer={
           <>
             <Badge variant="muted">{seats}</Badge>
+            {event.visibility === "private" ? <Badge variant="muted">Private</Badge> : null}
             {event.myStatus === "going" || event.myStatus === "waitlist" ? (
               <Badge variant={event.myStatus === "going" ? "primary" : "default"}>
                 {MY_STATUS[event.myStatus]}

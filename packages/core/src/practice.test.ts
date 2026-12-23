@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ratingForBand } from "./levels";
 import {
   acceptWriting,
+  grammarForDate,
   levelForPractice,
   memberLevel,
   practiceDate,
@@ -38,9 +39,18 @@ describe("practice set", () => {
   });
 
   it("includes grammar and the day's vocabulary", () => {
-    const focus = practiceFocus("B1", "travel");
+    const focus = practiceFocus("B1", "travel", "2026-12-23");
     expect(focus.some((node) => node.skill === "grammar")).toBe(true);
     expect(focus.some((node) => node.skill === "vocabulary" && node.topic === "travel")).toBe(true);
+  });
+
+  it("uses two grammar points and changes the pair on the next day", () => {
+    const today = grammarForDate("B1", "2026-12-23");
+    const tomorrow = grammarForDate("B1", "2026-12-24");
+    expect(today).toHaveLength(2);
+    expect(tomorrow).toHaveLength(2);
+    expect(today.map((node) => node.id)).not.toEqual(tomorrow.map((node) => node.id));
+    expect(today.some((node) => tomorrow.some((other) => other.id === node.id))).toBe(false);
   });
 
   it("scores only a complete set of choices", () => {

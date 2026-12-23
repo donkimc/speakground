@@ -1,5 +1,6 @@
 export * from "./attendance";
 export * from "./board";
+export * from "./calendar";
 export * from "./chat";
 export * from "./conversation-review";
 export * from "./curriculum";

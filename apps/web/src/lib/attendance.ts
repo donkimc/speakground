@@ -1,7 +1,6 @@
 import { canCheckInWithQr, checkInOpen, qrRefreshIn } from "@fluentloop/core";
 import {
   checkIn,
-  findEvent,
   findMembership,
   listAttendance,
   listRsvps,
@@ -12,6 +11,7 @@ import QRCode from "qrcode";
 
 import { getDb } from "./db";
 import { loadWebEnv } from "./env";
+import { visibleEvent } from "./events";
 import type { Member } from "./member";
 import { createQrTokens } from "./qr-token";
 
@@ -26,7 +26,7 @@ export async function currentQr(
   member: Member,
   eventId: string,
 ): Promise<Result<{ image: string; url: string; refreshInMs: number; open: boolean }>> {
-  const event = await findEvent(getDb(), member.groupId, eventId);
+  const event = await visibleEvent(member, eventId);
   if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
   const now = new Date();
   const url = new URL(`/events/${eventId}/check-in`, loadWebEnv().BETTER_AUTH_URL);
@@ -47,7 +47,7 @@ export async function checkInWithQr(
   eventId: string,
   token: string,
 ): Promise<Result<{ title: string; already: boolean }>> {
-  const event = await findEvent(getDb(), member.groupId, eventId);
+  const event = await visibleEvent(member, eventId);
   if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
   const now = new Date();
   if (!checkInOpen(event, now)) {
@@ -81,7 +81,7 @@ export type AttendanceRow = {
 
 /** Everyone going or checked in, for the host's attendance list. */
 export async function loadAttendance(member: Member, eventId: string) {
-  const event = await findEvent(getDb(), member.groupId, eventId);
+  const event = await visibleEvent(member, eventId);
   if (!event) return null;
   const [rsvps, present] = await Promise.all([
     listRsvps(getDb(), eventId),
@@ -111,7 +111,7 @@ export async function markAttendance(
   userId: string,
   present: boolean,
 ): Promise<Result> {
-  const event = await findEvent(getDb(), member.groupId, eventId);
+  const event = await visibleEvent(member, eventId);
   if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
   const target = await findMembership(getDb(), member.groupId, userId);
   if (!target || target.status !== "active") {

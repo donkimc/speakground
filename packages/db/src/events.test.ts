@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { insertEventInvite } from "./event-invites";
 import {
   changeRsvp,
   deleteEvent,
   findEvent,
+  findNextEvent,
   insertEvents,
   listRsvps,
+  listUpcomingEvents,
   removeFromEvent,
   updateEventCapacity,
 } from "./events";
@@ -111,5 +114,31 @@ describe("changeRsvp", () => {
       await changeRsvp(db, { groupId: "main", eventId: "e1", userId: "a", going: true }, rules),
     ).toBe("removed");
     expect(await statuses(db)).toEqual({});
+  });
+});
+
+describe("private meetups", () => {
+  it("hides a private meetup until the member is invited", async () => {
+    const db = await createTestDb();
+    await addUser(db, "a");
+    await insertEvents(db, [
+      {
+        id: "priv",
+        groupId: "main",
+        title: "Private",
+        visibility: "private",
+        startsAt: new Date("2026-12-27T10:00:00Z"),
+        endsAt: new Date("2026-12-27T12:00:00Z"),
+      },
+    ]);
+    const now = new Date("2026-12-20T00:00:00Z");
+    const member = { userId: "a", includePrivate: false };
+    expect(await listUpcomingEvents(db, "main", now, 20, member)).toEqual([]);
+    expect(await findNextEvent(db, "main", now, member)).toBeNull();
+    await insertEventInvite(db, { eventId: "priv", userId: "a", invitedBy: "a" });
+    expect((await listUpcomingEvents(db, "main", now, 20, member)).map((row) => row.id)).toEqual([
+      "priv",
+    ]);
+    expect((await findNextEvent(db, "main", now, member))?.id).toBe("priv");
   });
 });

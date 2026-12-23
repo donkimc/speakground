@@ -38,7 +38,7 @@ export function JoinForm({ returning, copy }: { returning: boolean; copy: AppCop
         if (verify) {
           const result = await authClient.signIn.emailOtp({ email: address, otp: code });
           if (result.error) {
-            setError(copy.codeError);
+            setError(result.error.status === 429 ? copy.busyError : copy.codeError);
             return;
           }
           window.location.replace("/onboarding");
@@ -48,7 +48,9 @@ export function JoinForm({ returning, copy }: { returning: boolean; copy: AppCop
             type: "sign-in",
           });
           if (result.error) {
-            setError(result.error.message || copy.sendError);
+            setError(
+              result.error.status === 429 ? copy.busyError : result.error.message || copy.sendError,
+            );
             return;
           }
           setEmail(address);

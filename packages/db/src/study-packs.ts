@@ -1,7 +1,7 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 
 import type { Database } from "./client";
-import { eventStudyPacks, studyQuizResponses } from "./schema";
+import { events, eventStudyPacks, studyQuizResponses } from "./schema";
 
 export type StudyPackRow = typeof eventStudyPacks.$inferSelect;
 
@@ -76,6 +76,22 @@ export async function setPackPublished(
     .where(and(eq(eventStudyPacks.groupId, groupId), eq(eventStudyPacks.eventId, eventId)))
     .returning({ eventId: eventStudyPacks.eventId });
   return rows.length > 0;
+}
+
+/** Meetup quizzes this person has finished, newest first. */
+export async function listUserQuizProgress(db: Database, groupId: string, userId: string) {
+  return db
+    .select({
+      eventId: studyQuizResponses.eventId,
+      title: events.title,
+      topic: events.topic,
+      score: studyQuizResponses.score,
+      completedAt: studyQuizResponses.completedAt,
+    })
+    .from(studyQuizResponses)
+    .innerJoin(events, eq(studyQuizResponses.eventId, events.id))
+    .where(and(eq(studyQuizResponses.userId, userId), eq(events.groupId, groupId)))
+    .orderBy(desc(studyQuizResponses.completedAt));
 }
 
 export async function listCompletedQuizEventIds(

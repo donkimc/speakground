@@ -11,7 +11,7 @@ const key = (text: string) => text.trim().toLowerCase();
  *
  * The hand-checked travel gold pack has no per-item band, and its words were
  * reviewed as one meetup set. These checks stay structural so that file is not
- * relabeled. New packs are asked to span A2–C1 in study-pack@3. Daily-practice
+ * relabeled. New packs are asked to span A2–C1 in study-pack@4. Daily-practice
  * gold stays single-band because those sets are still generated per level.
  */
 export function studyPackProblems(pack: StudyPack): string[] {

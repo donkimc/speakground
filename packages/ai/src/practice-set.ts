@@ -4,7 +4,7 @@ import { z } from "zod";
 import { loadPrompt } from "./prompts";
 import { bilingualSchema } from "./schemas";
 
-export const PRACTICE_SET_PROMPT_ID = "practice-set@1";
+export const PRACTICE_SET_PROMPT_ID = "practice-set@2";
 
 const generatedMcqSchema = z.object({
   type: z.literal("mcq"),
@@ -38,8 +38,10 @@ export function practiceSetInput(
   level: string,
   topic: string,
   focus: readonly CurriculumNode[],
+  date: string,
 ): string {
   return JSON.stringify({
+    date,
     level,
     topic,
     count: PRACTICE_QUESTION_COUNT,

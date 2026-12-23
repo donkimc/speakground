@@ -48,10 +48,30 @@ export function memberLevel(
   return levelForPractice(ratings);
 }
 
-/** Grammar points at the band, plus that day's topic vocabulary. */
-export function practiceFocus(level: LevelBand, topic: Topic): CurriculumNode[] {
+/** Grammar points in one day's set. Two keeps consecutive days from sharing a point. */
+export const GRAMMAR_POINTS_PER_DAY = 2;
+
+function dayNumber(date: string): number {
+  const year = Number(date.slice(0, 4));
+  const month = Number(date.slice(5, 7));
+  const day = Number(date.slice(8, 10));
+  if (![year, month, day].every((part) => Number.isInteger(part))) return 0;
+  return Math.floor(Date.UTC(year, month - 1, day) / 86_400_000);
+}
+
+/** Two grammar points for this Korea day, rotating so the next day uses the other pair. */
+export function grammarForDate(level: LevelBand, date: string): CurriculumNode[] {
+  const nodes = curriculumNodes({ level, skill: "grammar" });
+  if (nodes.length <= GRAMMAR_POINTS_PER_DAY) return [...nodes];
+  const pairCount = Math.floor(nodes.length / GRAMMAR_POINTS_PER_DAY);
+  const start = (dayNumber(date) % pairCount) * GRAMMAR_POINTS_PER_DAY;
+  return nodes.slice(start, start + GRAMMAR_POINTS_PER_DAY);
+}
+
+/** That day's grammar points, plus that day's topic vocabulary. */
+export function practiceFocus(level: LevelBand, topic: Topic, date: string): CurriculumNode[] {
   return [
-    ...curriculumNodes({ level, skill: "grammar" }),
+    ...grammarForDate(level, date),
     ...curriculumNodes({ level, skill: "vocabulary", topic }),
   ];
 }

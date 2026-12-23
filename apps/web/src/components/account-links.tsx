@@ -2,6 +2,7 @@ import type { Locale } from "@fluentloop/core";
 import Link from "next/link";
 
 import { LanguageToggle } from "@/components/language-toggle";
+import { MadeBy } from "@/components/made-by";
 import type { AppCopy } from "@/lib/copy";
 
 /** Language and legal links for a signed-in member. The public footer is hidden then. */
@@ -30,7 +31,7 @@ export function AccountLinks({ copy, locale }: { copy: AppCopy; locale: Locale }
         </a>
       </nav>
       <p>© 2027 SpeakGround</p>
-      <p>{copy.footerMadeBy}</p>
+      <MadeBy copy={copy} />
     </section>
   );
 }

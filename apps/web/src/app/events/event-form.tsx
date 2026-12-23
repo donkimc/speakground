@@ -3,6 +3,7 @@
 import {
   EVENT_FILE_MAX_COUNT,
   EVENT_PICTURE_MAX_COUNT,
+  type EventVisibility,
   handoutProblem,
   MAX_SERIES_EVENTS,
   type MeetupFormat,
@@ -31,6 +32,7 @@ const EMPTY: EventInput = {
   description: "",
   handoutMd: "",
   format: "in_person",
+  visibility: "public",
   meetingUrl: "",
   location: "",
   latitude: null,
@@ -38,11 +40,20 @@ const EMPTY: EventInput = {
   startsAt: "",
   durationMinutes: 120,
   capacity: null,
-  auditCapacity: 0,
+  auditCapacity: null,
 };
 
 const selectClass =
   "flex h-11 w-full rounded-lg border border-border bg-card px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+
+const AUDIT_SEAT_CHOICES = [5, 10, 20, 30, 50] as const;
+
+function auditSeatChoice(capacity: number | null): string {
+  if (capacity === null) return "unlimited";
+  if (capacity === 0) return "closed";
+  if ((AUDIT_SEAT_CHOICES as readonly number[]).includes(capacity)) return String(capacity);
+  return "custom";
+}
 
 /** Create a meetup (optionally a series), or edit one when `eventId` is set. */
 export function EventForm({ eventId, initial }: { eventId?: string; initial?: EventInput }) {
@@ -180,6 +191,28 @@ export function EventForm({ eventId, initial }: { eventId?: string; initial?: Ev
         </div>
       </div>
       <div className="space-y-2">
+        <Label htmlFor="visibility">Who can see this meetup</Label>
+        <select
+          id="visibility"
+          className={selectClass}
+          value={form.visibility}
+          onChange={(e) => update("visibility", e.target.value as EventVisibility)}
+        >
+          <option value="public">Public — every member</option>
+          <option value="private">Private — invited members</option>
+        </select>
+        <p className="text-sm text-muted-foreground">
+          {form.visibility === "private"
+            ? "Only hosts and people you invite can see this meetup."
+            : "Every member of the group can see this meetup."}
+        </p>
+        <KoreanHint>
+          {form.visibility === "private"
+            ? "호스트와 초대한 사람만 볼 수 있어요."
+            : "그룹의 모든 멤버가 볼 수 있어요."}
+        </KoreanHint>
+      </div>
+      <div className="space-y-2">
         <Label htmlFor="format">How we meet</Label>
         <select
           id="format"
@@ -215,37 +248,50 @@ export function EventForm({ eventId, initial }: { eventId?: string; initial?: Ev
         />
       )}
       <div className="space-y-2">
-        <label className="flex min-h-11 items-center gap-3 text-sm font-medium" htmlFor="audit">
-          <input
-            id="audit"
-            type="checkbox"
-            className="size-5 accent-primary"
-            checked={form.auditCapacity !== 0}
-            onChange={(e) => update("auditCapacity", e.target.checked ? null : 0)}
+        <Label htmlFor="auditSeats">Audit seats</Label>
+        <select
+          id="auditSeats"
+          className={selectClass}
+          value={auditSeatChoice(form.auditCapacity)}
+          onChange={(e) => {
+            const choice = e.target.value;
+            if (choice === "unlimited") update("auditCapacity", null);
+            else if (choice === "closed") update("auditCapacity", 0);
+            else if (choice === "custom") {
+              update(
+                "auditCapacity",
+                form.auditCapacity && form.auditCapacity > 0 ? form.auditCapacity : 10,
+              );
+            } else update("auditCapacity", Number(choice));
+          }}
+        >
+          <option value="unlimited">Unlimited</option>
+          {AUDIT_SEAT_CHOICES.map((count) => (
+            <option key={count} value={count}>
+              {count}
+            </option>
+          ))}
+          <option value="custom">A set number</option>
+          <option value="closed">Closed</option>
+        </select>
+        {auditSeatChoice(form.auditCapacity) === "custom" ? (
+          <Input
+            id="auditSeatCount"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={300}
+            aria-label="Audit seat count"
+            value={form.auditCapacity ?? ""}
+            onChange={(e) =>
+              update("auditCapacity", e.target.value === "" ? 1 : Number(e.target.value))
+            }
           />
-          Allow audit
-        </label>
+        ) : null}
         <p className="text-sm text-muted-foreground">
           They study the topic and do not take a live seat.
         </p>
         <KoreanHint>참석 자리 없이 주제만 공부하는 사람이에요.</KoreanHint>
-        {form.auditCapacity !== 0 ? (
-          <div className="space-y-2">
-            <Label htmlFor="auditSeats">Audit seats</Label>
-            <Input
-              id="auditSeats"
-              type="number"
-              inputMode="numeric"
-              min={1}
-              max={300}
-              placeholder="No limit"
-              value={form.auditCapacity ?? ""}
-              onChange={(e) =>
-                update("auditCapacity", e.target.value === "" ? null : Number(e.target.value))
-              }
-            />
-          </div>
-        ) : null}
       </div>
       <div className="space-y-2">
         <Label htmlFor="description">Summary</Label>

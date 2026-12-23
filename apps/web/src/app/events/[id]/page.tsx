@@ -17,6 +17,7 @@ import { resolvePlacePoint } from "@/lib/places";
 import { studyLink } from "@/lib/study";
 
 import { EventActions } from "./event-actions";
+import { InviteMember } from "./invite-member";
 import { MakeHost } from "./make-host";
 import { RemovePerson } from "./remove-person";
 
@@ -51,6 +52,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         <p className="text-sm font-medium text-primary">{event.timeLabel}</p>
         <h1 className="text-2xl font-bold tracking-tight">{event.title}</h1>
         {event.cancelled ? <Badge variant="muted">Cancelled</Badge> : null}
+        {event.visibility === "private" ? <Badge variant="muted">Private</Badge> : null}
         {event.topic ? (
           <p>
             Topic: <span className="font-medium">{event.topic}</span>
@@ -173,6 +175,10 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             <Link href={`/events/${event.id}/edit`}>Edit event</Link>
           </Button>
         </>
+      ) : null}
+
+      {event.canManage && event.visibility === "private" ? (
+        <InviteMember eventId={event.id} members={event.inviteChoices} invited={event.invites} />
       ) : null}
 
       <section className="mt-8 space-y-3" aria-labelledby="going-heading">

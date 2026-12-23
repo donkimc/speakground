@@ -21,7 +21,6 @@ import {
   ensureEventRooms,
   ensureGroupRoom,
   findDirectChatByRoom,
-  findEvent,
   findMembershipForUser,
   findMessage,
   findRoom,
@@ -37,6 +36,7 @@ import {
 } from "@fluentloop/db";
 
 import { getDb } from "./db";
+import { eventViewer, visibleEvent } from "./events";
 import type { Member } from "./member";
 
 export type RoomSummary = {
@@ -78,7 +78,7 @@ export async function listRooms(member: Member): Promise<RoomSummary[]> {
   const since = new Date(Date.now() - EVENT_ROOM_DAYS_AFTER * 24 * 60 * 60 * 1000);
   const [groupRoom, recentEvents] = await Promise.all([
     ensureGroupRoom(db, member.groupId),
-    listUpcomingEvents(db, member.groupId, since, 30),
+    listUpcomingEvents(db, member.groupId, since, 30, eventViewer(member)),
   ]);
   const rsvps = await listUserRsvps(
     db,
@@ -195,6 +195,11 @@ export async function roomAccess(
   }
   let rsvpStatus: string | null = null;
   if (kind === "event" && found.room.eventId) {
+    const event = await visibleEvent(
+      { userId: person.userId, groupId: person.groupId, role: person.role },
+      found.room.eventId,
+    );
+    if (!event) return null;
     rsvpStatus = (await findRsvp(getDb(), found.room.eventId, person.userId))?.status ?? null;
   }
   if (!canUseRoom(kind, person.role, rsvpStatus)) return null;
@@ -236,7 +241,7 @@ export async function sendMessage(
   const access = await roomAccess(member, roomId);
   if (!access) return { ok: false, status: 404, error: "You are not in this chat." };
   if (access.eventId) {
-    const event = await findEvent(getDb(), member.groupId, access.eventId);
+    const event = await visibleEvent(member, access.eventId);
     if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
   }
   const cleaned = cleanMessage(text);

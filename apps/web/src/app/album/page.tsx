@@ -6,7 +6,7 @@ import Link from "next/link";
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
 import { getDb } from "@/lib/db";
-import { loadEventDetail } from "@/lib/events";
+import { eventViewer, loadEventDetail } from "@/lib/events";
 import { memberOrRedirect } from "@/lib/member";
 import { albumAvailable, loadPhotos } from "@/lib/photos";
 
@@ -26,8 +26,8 @@ export default async function AlbumPage({
   const now = new Date();
   const [photos, past, upcoming] = await Promise.all([
     loadPhotos(member, event?.id ?? null),
-    listPastEvents(getDb(), member.groupId, now, 10),
-    listUpcomingEvents(getDb(), member.groupId, now, 3),
+    listPastEvents(getDb(), member.groupId, now, 10, eventViewer(member)),
+    listUpcomingEvents(getDb(), member.groupId, now, 3, eventViewer(member)),
   ]);
   const eventOptions = [...upcoming.reverse(), ...past].map((row) => ({
     id: row.id,

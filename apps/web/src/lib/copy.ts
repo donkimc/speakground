@@ -19,6 +19,7 @@ export type AppCopy = {
   changeEmail: string;
   codeError: string;
   sendError: string;
+  busyError: string;
   reachError: string;
   nickLabel: string;
   almost: string;
@@ -52,7 +53,9 @@ export type AppCopy = {
   footerPrivacy: string;
   footerHow: string;
   footerAddApp: string;
-  footerMadeBy: string;
+  footerMadeByBefore: string;
+  footerMadeByName: string;
+  footerMadeByAfter: string;
   home: string;
   events: string;
   chat: string;
@@ -95,6 +98,7 @@ const en: AppCopy = {
   changeEmail: "Change email",
   codeError: "That code could not be verified. Check the digits or request a fresh code.",
   sendError: "Could not send a code. Please try again shortly.",
+  busyError: "Too many tries just now. Wait a minute and try again.",
   reachError: "Could not reach SpeakGround. Please try again.",
   nickLabel: "Nickname",
   almost: "Almost ready",
@@ -131,7 +135,9 @@ const en: AppCopy = {
   footerPrivacy: "Privacy",
   footerHow: "How it works",
   footerAddApp: "Add as an app",
-  footerMadeBy: "Made by IntoSignal",
+  footerMadeByBefore: "Made by ",
+  footerMadeByName: "IntoSignal",
+  footerMadeByAfter: "",
   home: "Home",
   events: "Events",
   chat: "Chat",
@@ -174,6 +180,7 @@ const ko: AppCopy = {
   changeEmail: "이메일 변경",
   codeError: "코드를 확인하지 못했습니다. 숫자를 확인하거나 새 코드를 요청하세요.",
   sendError: "코드를 보내지 못했습니다. 잠시 후 다시 시도하세요.",
+  busyError: "요청이 잠시 몰렸습니다. 1분 뒤에 다시 시도하세요.",
   reachError: "SpeakGround에 연결하지 못했습니다. 다시 시도하세요.",
   nickLabel: "별명",
   almost: "거의 다 됐습니다",
@@ -209,7 +216,9 @@ const ko: AppCopy = {
   footerPrivacy: "개인정보",
   footerHow: "이용 방법",
   footerAddApp: "앱으로 추가",
-  footerMadeBy: "IntoSignal이 만들었습니다",
+  footerMadeByBefore: "",
+  footerMadeByName: "IntoSignal",
+  footerMadeByAfter: "이 만들었습니다",
   home: "홈",
   events: "모임",
   chat: "채팅",

@@ -12,10 +12,11 @@ import {
   normalizeTranscript,
   transcriptProblem,
 } from "@fluentloop/core";
-import { findConversationReview, findEvent, saveConversationReview } from "@fluentloop/db";
+import { findConversationReview, saveConversationReview } from "@fluentloop/db";
 import { conversationReviewProblems } from "@fluentloop/evals";
 
 import { getDb } from "./db";
+import { visibleEvent } from "./events";
 import { getGroq } from "./groq";
 import type { Member } from "./member";
 
@@ -113,7 +114,7 @@ export async function loadConversationReview(
   now = new Date(),
 ): Promise<ConversationReviewView | null> {
   const db = getDb();
-  const event = await findEvent(db, member.groupId, eventId);
+  const event = await visibleEvent(member, eventId);
   if (!event) return null;
   const canManage = can(member.role, "active", "events.manage");
   const row = await findConversationReview(db, member.groupId, eventId);
@@ -137,7 +138,7 @@ export async function createConversationReview(
   now = new Date(),
 ): Promise<Result> {
   const db = getDb();
-  const event = await findEvent(db, member.groupId, eventId);
+  const event = await visibleEvent(member, eventId);
   if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
   if (!can(member.role, "active", "events.manage")) {
     return { ok: false, status: 403, error: "A host or cohost adds the transcript." };

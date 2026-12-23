@@ -20,7 +20,7 @@ export async function POST(request: Request, { params }: Context) {
     const parsed = postSchema.safeParse(await request.json().catch(() => ({})));
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Keep the instructions under 4000 characters." },
+        { error: `Keep the instructions under ${STUDY_INSTRUCTION_MAX} characters.` },
         { status: 400 },
       );
     }

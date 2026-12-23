@@ -1,7 +1,8 @@
 import { EVENT_FILE_MAX_BYTES, eventFileKind } from "@fluentloop/core";
-import { findEvent, findEventFile, insertEventFile, listEventFiles } from "@fluentloop/db";
+import { findEventFile, insertEventFile, listEventFiles } from "@fluentloop/db";
 
 import { getDb } from "./db";
+import { visibleEvent } from "./events";
 import type { Member } from "./member";
 import { getStorage } from "./storage";
 
@@ -10,6 +11,7 @@ type Result<T = object> = ({ ok: true } & T) | { ok: false; status: number; erro
 export type EventFileLink = { id: string; name: string; byteSize: number };
 
 export async function loadEventFiles(member: Member, eventId: string): Promise<EventFileLink[]> {
+  if (!(await visibleEvent(member, eventId))) return [];
   const rows = await listEventFiles(getDb(), member.groupId, eventId);
   return rows.map((row) => ({ id: row.id, name: row.name, byteSize: row.byteSize }));
 }
@@ -31,7 +33,7 @@ export async function uploadEventFile(
   if (!kind) {
     return { ok: false, status: 400, error: "Use a PDF, text, Word, PowerPoint, or zip file." };
   }
-  const event = await findEvent(getDb(), member.groupId, eventId);
+  const event = await visibleEvent(member, eventId);
   if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
 
   const id = crypto.randomUUID();
@@ -58,6 +60,7 @@ export async function eventFileStream(
 ): Promise<{ name: string; contentType: string; body: ReadableStream<Uint8Array> } | null> {
   const storage = getStorage();
   if (!storage) return null;
+  if (!(await visibleEvent(member, eventId))) return null;
   const row = await findEventFile(getDb(), member.groupId, eventId, fileId);
   if (!row) return null;
   const body = await storage.get(row.bucketKey);

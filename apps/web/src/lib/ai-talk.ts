@@ -15,7 +15,6 @@ import {
 } from "@fluentloop/core";
 import {
   countAiUserMessagesSince,
-  findEvent,
   findRsvp,
   findStudyPack,
   insertAiMessages,
@@ -24,6 +23,7 @@ import {
 } from "@fluentloop/db";
 
 import { getDb } from "./db";
+import { visibleEvent } from "./events";
 import { getGroq } from "./groq";
 import { readMemberLevel } from "./level";
 import type { Member } from "./member";
@@ -62,7 +62,7 @@ function notesFor(content: unknown, fallback: string): string {
 
 async function talkAccess(member: Member, eventId: string) {
   const db = getDb();
-  const event = await findEvent(db, member.groupId, eventId);
+  const event = await visibleEvent(member, eventId);
   if (!event) return null;
   const [rsvp, pack] = await Promise.all([
     findRsvp(db, eventId, member.userId),
@@ -75,12 +75,17 @@ async function talkAccess(member: Member, eventId: string) {
 /** Topic chats for meetups this person is going to, after a study pack exists. */
 export async function listAiTalks(member: Member): Promise<AiTalkLink[]> {
   const rows = await listAiTalkEvents(getDb(), member.groupId, member.userId);
-  return rows.map((row) => ({
-    eventId: row.eventId,
-    title: row.title,
-    topic: row.topic,
-    when: formatEventTime(row.startsAt),
-  }));
+  const links: AiTalkLink[] = [];
+  for (const row of rows) {
+    if (!(await visibleEvent(member, row.eventId))) continue;
+    links.push({
+      eventId: row.eventId,
+      title: row.title,
+      topic: row.topic,
+      when: formatEventTime(row.startsAt),
+    });
+  }
+  return links;
 }
 
 export async function loadAiTalk(

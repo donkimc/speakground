@@ -2,9 +2,13 @@ import {
   type Attendance,
   can,
   canAssignEventHost,
+  canSeeEvent,
+  EVENT_VISIBILITIES,
+  type EventVisibility,
   formatEventTime,
   handoutProblem,
   isProfileFruit,
+  koreaDay,
   MEETUP_FORMATS,
   type MeetupFormat,
   normalizeHandout,
@@ -26,15 +30,22 @@ import {
   deleteEvent,
   type EventRow,
   findEvent,
+  findMembership,
   findNextEvent,
   findRsvp,
+  insertEventInvite,
   insertEvents,
+  isEventInvitee,
   latestEventPhotoIds,
   listEventHostIds,
+  listEventInvites,
+  listMembers,
   listPastEvents,
   listRsvps,
   listUpcomingEvents,
+  listUserRsvpDetails,
   listUserRsvps,
+  listVisibleEvents,
   removeEventHost,
   removeFromEvent,
   updateEvent,
@@ -68,6 +79,7 @@ export const eventInputSchema = z
     description: z.string().trim().max(2000, "Keep the summary under 2000 characters."),
     handoutMd: handoutField,
     format: z.enum(MEETUP_FORMATS),
+    visibility: z.enum(EVENT_VISIBILITIES),
     meetingUrl: z.string().trim().max(500, "Keep the meeting link shorter."),
     location: z.string().trim().max(120, "Keep the place under 120 characters."),
     latitude: z.number().min(-90).max(90).nullable(),
@@ -103,6 +115,7 @@ export type EventSummary = {
   capacity: number | null;
   going: number;
   myStatus: string | null;
+  visibility: EventVisibility;
   /** Newest meetup photo, when the host has uploaded one. */
   photoId: string | null;
 };
@@ -129,7 +142,10 @@ export type EventDetail = EventSummary & {
   /** The signed-in member is a host of this meetup. */
   isEventHost: boolean;
   format: MeetupFormat;
+  visibility: EventVisibility;
   meetingUrl: string;
+  invites: { userId: string; name: string }[];
+  inviteChoices: { userId: string; name: string }[];
   /** Null means no limit. 0 means audit is closed. */
   auditCapacity: number | null;
   /** How the signed-in member is joining, when they have an RSVP. */
@@ -184,6 +200,7 @@ function summarize(
     capacity: row.capacity,
     going,
     myStatus: myStatus === "cancelled" ? null : myStatus,
+    visibility: row.visibility === "private" ? "private" : "public",
     photoId,
   };
 }
@@ -200,11 +217,59 @@ async function summarizeAll(member: Member, rows: EventRow[]): Promise<EventSumm
   );
 }
 
+export function eventViewer(member: Member) {
+  return {
+    userId: member.userId,
+    includePrivate: can(member.role, "active", "events.manage"),
+  };
+}
+
+export async function memberCanSeeEvent(
+  member: Pick<Member, "userId" | "role" | "groupId">,
+  event: { id: string; visibility: string },
+): Promise<boolean> {
+  const invited =
+    event.visibility === "private" ? await isEventInvitee(getDb(), event.id, member.userId) : false;
+  return canSeeEvent({
+    visibility: event.visibility,
+    canManage: can(member.role, "active", "events.manage"),
+    invited,
+  });
+}
+
+export async function visibleEvent(
+  member: Pick<Member, "userId" | "role" | "groupId">,
+  eventId: string,
+) {
+  const event = await findEvent(getDb(), member.groupId, eventId);
+  if (!event) return null;
+  return (await memberCanSeeEvent(member, event)) ? event : null;
+}
+
+export async function loadScheduleEvents(member: Member) {
+  const rows = await listVisibleEvents(getDb(), member.groupId, eventViewer(member));
+  const rsvps = await listUserRsvpDetails(
+    getDb(),
+    member.userId,
+    rows.map((row) => row.id),
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    date: koreaDay(row.startsAt),
+    title: row.title,
+    topic: row.topic,
+    timeLabel: formatEventTime(row.startsAt),
+    cancelled: row.status === "cancelled",
+    going: rsvps.get(row.id)?.status === "going",
+  }));
+}
+
 export async function loadEventLists(member: Member) {
   const now = new Date();
+  const viewer = eventViewer(member);
   const [upcoming, past] = await Promise.all([
-    listUpcomingEvents(getDb(), member.groupId, now),
-    listPastEvents(getDb(), member.groupId, now),
+    listUpcomingEvents(getDb(), member.groupId, now, 20, viewer),
+    listPastEvents(getDb(), member.groupId, now, 10, viewer),
   ]);
   return {
     upcoming: await summarizeAll(member, upcoming),
@@ -213,7 +278,7 @@ export async function loadEventLists(member: Member) {
 }
 
 export async function loadNextEvent(member: Member): Promise<EventSummary | null> {
-  const row = await findNextEvent(getDb(), member.groupId, new Date());
+  const row = await findNextEvent(getDb(), member.groupId, new Date(), eventViewer(member));
   if (!row) return null;
   const [summary] = await summarizeAll(member, [row]);
   return summary ?? null;
@@ -244,12 +309,17 @@ export async function loadEventDetail(
   member: Member,
   eventId: string,
 ): Promise<EventDetail | null> {
-  const row = await findEvent(getDb(), member.groupId, eventId);
+  const row = await visibleEvent(member, eventId);
   if (!row) return null;
-  const [rsvps, photos, hostIds] = await Promise.all([
+  const canManage = can(member.role, "active", "events.manage");
+  const [rsvps, photos, hostIds, invites, members] = await Promise.all([
     listRsvps(getDb(), row.id),
     latestEventPhotoIds(getDb(), member.groupId, [row.id]),
     listEventHostIds(getDb(), row.id),
+    row.visibility === "private" && canManage ? listEventInvites(getDb(), row.id) : [],
+    row.visibility === "private" && canManage
+      ? listMembers(getDb(), member.groupId, ["active"])
+      : [],
   ]);
   const hosts = new Set(hostIds);
   if (row.createdBy) hosts.add(row.createdBy);
@@ -269,7 +339,18 @@ export async function loadEventDetail(
     hostIds: [...hosts],
     isEventHost: hosts.has(member.userId),
     format: row.format === "online" ? "online" : "in_person",
+    visibility: row.visibility === "private" ? "private" : "public",
     meetingUrl: row.meetingUrl,
+    invites: invites.map((person) => ({
+      userId: person.userId,
+      name: nameOf(person),
+    })),
+    inviteChoices: members
+      .filter((person) => person.userId !== member.userId)
+      .map((person) => ({
+        userId: person.userId,
+        name: nameOf(person),
+      })),
     auditCapacity: row.auditCapacity,
     myAttendance:
       mine && mine !== "cancelled"
@@ -285,6 +366,7 @@ export async function loadEventDetail(
       description: row.description,
       handoutMd: row.handoutMd,
       format: row.format === "online" ? "online" : "in_person",
+      visibility: row.visibility === "private" ? "private" : "public",
       meetingUrl: row.meetingUrl,
       location: row.location,
       latitude: row.latitude,
@@ -292,7 +374,7 @@ export async function loadEventDetail(
       startsAt: toKoreaDateTimeInput(row.startsAt),
       durationMinutes: Math.round((row.endsAt.getTime() - row.startsAt.getTime()) / 60000),
       capacity: row.capacity,
-      auditCapacity: row.auditCapacity ?? 0,
+      auditCapacity: row.auditCapacity,
     },
   };
 }
@@ -316,6 +398,7 @@ export async function createEvents(
     description: input.description,
     handoutMd: input.handoutMd,
     format: input.format,
+    visibility: input.visibility,
     meetingUrl: place.meetingUrl,
     location: place.location,
     latitude: place.latitude,
@@ -360,6 +443,7 @@ export async function editEvent(member: Member, eventId: string, input: EventInp
     description: input.description,
     handoutMd: input.handoutMd,
     format: input.format,
+    visibility: input.visibility,
     meetingUrl: place.meetingUrl,
     location: place.location,
     latitude: place.latitude,
@@ -399,7 +483,7 @@ export async function rsvp(
   going: boolean,
   attendance: Attendance = "participation",
 ): Promise<{ ok: true; status: string } | { ok: false; status: number; error: string }> {
-  const event = await findEvent(getDb(), member.groupId, eventId);
+  const event = await visibleEvent(member, eventId);
   if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
   if (!going && event.createdBy === member.userId) {
     return { ok: false, status: 403, error: "The host stays on the meetup they created." };
@@ -477,5 +561,27 @@ export async function assignEventHost(
     };
   }
   await addEventHost(getDb(), { eventId, userId, assignedBy: member.userId });
+  return { ok: true };
+}
+
+/** Invite one active member to a private meetup. */
+export async function inviteToEvent(
+  member: Member,
+  eventId: string,
+  userId: string,
+): Promise<{ ok: true } | { ok: false; status: number; error: string }> {
+  if (!can(member.role, "active", "events.manage")) {
+    return { ok: false, status: 403, error: "A host invites people to a private meetup." };
+  }
+  const event = await findEvent(getDb(), member.groupId, eventId);
+  if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
+  if (event.visibility !== "private") {
+    return { ok: false, status: 400, error: "Only a private meetup uses invitations." };
+  }
+  const membership = await findMembership(getDb(), member.groupId, userId);
+  if (!membership || membership.status !== "active") {
+    return { ok: false, status: 400, error: "Choose an active member." };
+  }
+  await insertEventInvite(getDb(), { eventId, userId, invitedBy: member.userId });
   return { ok: true };
 }

@@ -1,4 +1,4 @@
-import { can, formatEventTime, isProfileFruit, type Role } from "@fluentloop/core";
+import { can, formatEventTime, isProfileFruit, koreaDay, type Role } from "@fluentloop/core";
 import { user } from "@fluentloop/db";
 import { Badge, Button, KoreanHint } from "@fluentloop/ui";
 import { eq } from "drizzle-orm";
@@ -13,11 +13,13 @@ import { myAttendance } from "@/lib/attendance";
 import { COPY } from "@/lib/copy";
 import { currentLocale } from "@/lib/current-locale";
 import { getDb } from "@/lib/db";
+import { loadScheduleEvents } from "@/lib/events";
 import { INSTALL_COPY } from "@/lib/install-copy";
 import { readMemberLevel } from "@/lib/level";
 import { memberOrRedirect } from "@/lib/member";
 
 import { ProfileSettings } from "./profile-settings";
+import { ScheduleCalendar } from "./schedule-calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -34,7 +36,7 @@ export default async function MePage() {
   const attended = await myAttendance(member);
   const locale = await currentLocale();
   const db = getDb();
-  const [profile, englishLevel] = await Promise.all([
+  const [profile, englishLevel, schedule] = await Promise.all([
     db
       .select({
         profileFruit: user.profileFruit,
@@ -48,7 +50,9 @@ export default async function MePage() {
       .limit(1)
       .then((rows) => rows[0]),
     readMemberLevel(member.userId),
+    loadScheduleEvents(member),
   ]);
+  const today = koreaDay(new Date());
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pt-12 pb-28">
@@ -105,7 +109,7 @@ export default async function MePage() {
           {INSTALL_COPY[locale].sectionTitle}
         </h2>
         <Link
-          href="/install#iphone"
+          href="/install"
           className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
         >
           {INSTALL_COPY[locale].iphoneLink}
@@ -117,6 +121,13 @@ export default async function MePage() {
           fallback={INSTALL_COPY[locale].androidMeFallback}
           guideHref="/install#android"
         />
+      </section>
+      <section className="mt-10 space-y-3" aria-labelledby="schedule-heading">
+        <h2 id="schedule-heading" className="text-lg font-semibold">
+          {locale === "ko" ? "모임 일정" : "Meetup schedule"}
+        </h2>
+        {locale === "en" ? <KoreanHint>달력에서 모임 날짜를 볼 수 있어요.</KoreanHint> : null}
+        <ScheduleCalendar today={today} events={schedule} locale={locale} />
       </section>
       <section className="mt-10 space-y-3" aria-labelledby="attended-heading">
         <h2 id="attended-heading" className="text-lg font-semibold">

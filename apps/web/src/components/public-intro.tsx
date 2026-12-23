@@ -5,8 +5,8 @@ import Link from "next/link";
 import type { AppCopy } from "@/lib/copy";
 import { INSTALL_COPY } from "@/lib/install-copy";
 
+import { AndroidInstallButton } from "./android-install-button";
 import { HomeCarousel, type HomeCarouselSlide } from "./home-carousel";
-import { InstallGuide } from "./install-guide";
 import { Logo } from "./logo";
 import { SignOutButton } from "./sign-out-button";
 
@@ -82,15 +82,28 @@ export function PublicIntro({
             <h2 className="text-base font-semibold">{copy.showcaseTitle}</h2>
             {koreanHint ? <KoreanHint>{koreanHint}</KoreanHint> : null}
           </div>
-          <HomeCarousel slides={slides} />
+          <HomeCarousel
+            slides={slides}
+            previousLabel={locale === "ko" ? "이전" : "Previous"}
+            nextLabel={locale === "ko" ? "다음" : "Next"}
+          />
         </div>
 
         <div className="space-y-3 border-t border-border px-5 py-6">
-          <div className="space-y-1">
-            <h2 className="text-base font-semibold">{install.sectionTitle}</h2>
-            <p className="text-sm text-muted-foreground">{install.body}</p>
-          </div>
-          <InstallGuide copy={install} />
+          <h2 className="text-base font-semibold">{install.sectionTitle}</h2>
+          <Link
+            href="/install"
+            className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
+          >
+            {install.iphoneLink}
+          </Link>
+          <AndroidInstallButton
+            label={install.androidButton}
+            ready={install.androidReady}
+            installed={install.androidInstalled}
+            fallback={install.androidMeFallback}
+            guideHref="/install#android"
+          />
         </div>
       </div>
     </main>

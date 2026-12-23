@@ -2,6 +2,7 @@ import type { Locale } from "@fluentloop/core";
 import Link from "next/link";
 
 import { LanguageToggle } from "@/components/language-toggle";
+import { MadeBy } from "@/components/made-by";
 import type { AppCopy } from "@/lib/copy";
 
 export function SiteFooter({ copy, locale }: { copy: AppCopy; locale: Locale }) {
@@ -32,7 +33,7 @@ export function SiteFooter({ copy, locale }: { copy: AppCopy; locale: Locale }) 
           </a>
         </nav>
         <p>© 2027 SpeakGround</p>
-        <p>{copy.footerMadeBy}</p>
+        <MadeBy copy={copy} />
       </div>
     </footer>
   );

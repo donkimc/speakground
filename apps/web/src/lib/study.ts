@@ -22,7 +22,6 @@ import {
   voicePrompt,
 } from "@fluentloop/core";
 import {
-  findEvent,
   findQuizResponse,
   findStudyPack,
   listNotebook,
@@ -34,6 +33,7 @@ import { studyPackProblems } from "@fluentloop/evals";
 import { z } from "zod";
 
 import { getDb } from "./db";
+import { visibleEvent } from "./events";
 import { getGroq } from "./groq";
 import { readMemberLevel, saveMemberLevel } from "./level";
 import type { Member } from "./member";
@@ -113,7 +113,7 @@ function review(pack: StudyPack, answers: number[]): QuizReview[] {
 /** Members see published packs; hosts and cohosts also see drafts. Answer keys stay hidden until answered. */
 export async function loadStudy(member: Member, eventId: string): Promise<StudyView | null> {
   const db = getDb();
-  const event = await findEvent(db, member.groupId, eventId);
+  const event = await visibleEvent(member, eventId);
   if (!event) return null;
   const canManage = can(member.role, "active", "study.manage");
   const briefPrompt = hostStudyBriefPrompt({
@@ -182,11 +182,15 @@ export async function generateStudyPack(
   instructions?: string,
 ): Promise<Result> {
   const db = getDb();
-  const event = await findEvent(db, member.groupId, eventId);
+  const event = await visibleEvent(member, eventId);
   if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
   const brief = instructions?.trim() ?? "";
   if (brief.length > STUDY_INSTRUCTION_MAX) {
-    return { ok: false, status: 400, error: "Keep the instructions under 4000 characters." };
+    return {
+      ok: false,
+      status: 400,
+      error: `Keep the instructions under ${STUDY_INSTRUCTION_MAX} characters.`,
+    };
   }
   if (brief.length > 0 && brief.length < STUDY_INSTRUCTION_MIN) {
     return {
@@ -250,7 +254,7 @@ export async function generateStudyPack(
           topic: topic || event.title,
           details: notes,
           instructions: brief,
-          level: "B1–B2",
+          level: "A2 to C1",
           format: event.format === "online" ? "online" : "in_person",
           attendance: null,
         }),
@@ -284,6 +288,9 @@ export async function submitStudyQuiz(
   eventId: string,
   answers: number[],
 ): Promise<Result> {
+  if (!(await visibleEvent(member, eventId))) {
+    return { ok: false, status: 404, error: "This study pack is not available." };
+  }
   const pack = await publishedPack(member, eventId);
   if (!pack) return { ok: false, status: 404, error: "This study pack is not available." };
   const scored = scorePractice(
@@ -315,6 +322,9 @@ export async function saveStudyCard(
   eventId: string,
   term: string,
 ): Promise<Result> {
+  if (!(await visibleEvent(member, eventId))) {
+    return { ok: false, status: 404, error: "This study pack is not available." };
+  }
   const pack = await publishedPack(member, eventId);
   if (!pack) return { ok: false, status: 404, error: "This study pack is not available." };
   const card = findCard([...pack.vocabulary, ...pack.idioms], term);

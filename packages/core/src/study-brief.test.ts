@@ -14,5 +14,8 @@ describe("hostStudyBriefPrompt", () => {
     expect(prompt).toContain("Ordering coffee");
     expect(prompt).toContain("oat milk");
     expect(prompt).toContain("Reply with the instructions only");
+    expect(prompt).toContain("A2");
+    expect(prompt).toContain("C1");
+    expect(prompt).not.toContain("B1–B2");
   });
 });

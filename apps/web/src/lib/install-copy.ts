@@ -48,7 +48,7 @@ const en: InstallCopy = {
   androidInstalled: "SpeakGround is already on this home screen.",
   androidFallback: "If the button does not open a prompt, follow the pictures below.",
   androidMeFallback: "If the button does not open a prompt, open Add as an app for the pictures.",
-  iphoneLink: "How to add on iPhone",
+  iphoneLink: "How to add as an app on iPhone and Android",
   sectionTitle: "Add as an app",
 };
 
@@ -82,7 +82,7 @@ const ko: InstallCopy = {
   androidInstalled: "SpeakGround가 이미 이 홈 화면에 있습니다.",
   androidFallback: "버튼이 안내 창을 열지 않으면 아래 그림을 따라 하세요.",
   androidMeFallback: "버튼이 안내 창을 열지 않으면 앱으로 추가에서 그림을 보세요.",
-  iphoneLink: "아이폰에 추가하는 방법",
+  iphoneLink: "아이폰과 안드로이드에 앱으로 추가하는 방법",
   sectionTitle: "앱으로 추가",
 };
 

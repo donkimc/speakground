@@ -5,7 +5,7 @@ import {
 } from "@fluentloop/db";
 
 import { getDb } from "./db";
-import type { EventSummary } from "./events";
+import { loadEventLists } from "./events";
 import type { Member } from "./member";
 import { loadProgress } from "./progress";
 
@@ -29,14 +29,16 @@ function cardsFrom(content: unknown): ReviewItem[] {
 }
 
 /** Phrases to review: notebook misses, then words from a meetup pack not yet quizzed. */
-export async function loadStudyHome(member: Member, upcoming: readonly EventSummary[]) {
-  const progress = await loadProgress(member.userId);
+export async function loadStudyHome(member: Member) {
+  const progress = await loadProgress(member);
   const db = getDb();
-  const [published, done] = await Promise.all([
+  const [{ upcoming, past }, published, done] = await Promise.all([
+    loadEventLists(member),
     listPublishedPackEventIds(db, member.groupId),
     listCompletedQuizEventIds(db, member.userId),
   ]);
-  const meetupStudies = upcoming
+  const events = [...upcoming, ...past];
+  const meetupStudies = events
     .filter((event) => published.has(event.id) && !event.cancelled)
     .map((event) => ({
       id: event.id,
@@ -44,7 +46,7 @@ export async function loadStudyHome(member: Member, upcoming: readonly EventSumm
       topic: event.topic,
       done: done.has(event.id),
     }));
-  const newPacks = upcoming.filter(
+  const newPacks = events.filter(
     (event) => published.has(event.id) && !done.has(event.id) && !event.cancelled,
   );
   const review = [...progress.mistakes];

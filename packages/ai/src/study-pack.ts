@@ -11,7 +11,7 @@ import { z } from "zod";
 import { loadPrompt } from "./prompts";
 import { bilingualSchema } from "./schemas";
 
-export const STUDY_PACK_PROMPT_ID = "study-pack@3";
+export const STUDY_PACK_PROMPT_ID = "study-pack@4";
 
 const studyCardSchema = z.object({
   term: z.string().min(1).max(80),

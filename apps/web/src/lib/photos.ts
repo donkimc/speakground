@@ -11,7 +11,6 @@ import {
   addReport,
   appendHomeSlidePhoto,
   deletePhoto,
-  findEvent,
   findPhoto,
   insertPhoto,
   listEventHostIds,
@@ -19,6 +18,7 @@ import {
 } from "@fluentloop/db";
 
 import { getDb } from "./db";
+import { visibleEvent } from "./events";
 import type { Member } from "./member";
 import { getStorage } from "./storage";
 
@@ -126,7 +126,7 @@ export async function uploadPhoto(member: Member, form: FormData): Promise<Resul
   const eventIdRaw = String(form.get("eventId") ?? "");
   let eventId: string | null = null;
   if (eventIdRaw) {
-    const event = await findEvent(getDb(), member.groupId, eventIdRaw);
+    const event = await visibleEvent(member, eventIdRaw);
     if (!event) return { ok: false, status: 404, error: "That event no longer exists." };
     const hostIds = await listEventHostIds(getDb(), event.id);
     const isEventHost = hostIds.includes(member.userId) || event.createdBy === member.userId;

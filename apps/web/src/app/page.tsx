@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 
 import { AppNav } from "@/components/app-nav";
 import { EventSummaryCard } from "@/components/event-summary-card";
+import { HomeCarousel } from "@/components/home-carousel";
 import { Logo } from "@/components/logo";
 import { MeetupStudyStrip } from "@/components/meetup-study-strip";
 import { PublicIntro } from "@/components/public-intro";
@@ -59,8 +60,8 @@ export default async function HomePage({
     ]);
     const upcoming = lists.upcoming.filter((event) => !event.cancelled).slice(0, 3);
     const [study, recentPhotos] = await Promise.all([
-      loadStudyHome(member, upcoming),
-      albumAvailable() ? loadPhotos(member, null, 6) : [],
+      loadStudyHome(member),
+      albumAvailable() ? loadPhotos(member, null, 60) : [],
     ]);
     const newChats = rooms.filter((room) => room.unread > 0);
     const displayName =
@@ -189,7 +190,7 @@ export default async function HomePage({
               {copy.study}
             </Link>
           </div>
-          {locale === "en" ? <KoreanHint>다가오는 모임의 공부예요.</KoreanHint> : null}
+          {locale === "en" ? <KoreanHint>모임의 공부예요.</KoreanHint> : null}
           {!study.practicedToday ? (
             <Button asChild className="w-full">
               <Link href="/practice">{copy.todaysPractice}</Link>
@@ -229,25 +230,16 @@ export default async function HomePage({
                 : "No photos yet. Share one after a meetup!"}
             </p>
           ) : (
-            <ul className="grid grid-cols-3 gap-1">
-              {recentPhotos.map((photo) => (
-                <li key={photo.id}>
-                  <Link
-                    href={`/album/${photo.id}`}
-                    className="block aspect-square overflow-hidden rounded-sm bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                  >
-                    {/* Served by our auth-checked route; next/image can't forward the session. */}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={`/api/photos/${photo.id}?size=thumb`}
-                      alt={photo.caption || "Group photo"}
-                      loading="lazy"
-                      className="size-full object-cover"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <HomeCarousel
+              slides={recentPhotos.map((photo) => ({
+                id: photo.id,
+                src: `/api/photos/${photo.id}?size=thumb`,
+                alt: photo.caption || "Group photo",
+                href: `/album/${photo.id}`,
+              }))}
+              previousLabel={locale === "ko" ? "이전" : "Previous"}
+              nextLabel={locale === "ko" ? "다음" : "Next"}
+            />
           )}
         </section>
         <AppNav />

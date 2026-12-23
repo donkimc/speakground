@@ -115,6 +115,7 @@ export function StudyPackMaker({
               value={instructions}
               onChange={(event) => setInstructions(event.target.value)}
               placeholder="Paste the instructions from ChatGPT or Claude."
+              className="min-h-48"
             />
           </div>
         </>

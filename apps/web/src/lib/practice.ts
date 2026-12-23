@@ -187,10 +187,14 @@ function readFeedback(value: unknown): WritingFeedback {
   return writingFeedbackSchema.parse(value);
 }
 
-async function generateItems(level: LevelBand, topic: ReturnType<typeof topicForDate>) {
+async function generateItems(
+  level: LevelBand,
+  topic: ReturnType<typeof topicForDate>,
+  date: string,
+) {
   const provider = getGroq();
   if (!provider) throw new Error("Practice questions are not available yet.");
-  const focus = practiceFocus(level, topic);
+  const focus = practiceFocus(level, topic, date);
   let lastProblems: string[] = [];
   for (let attempt = 0; attempt < 2; attempt += 1) {
     let result;
@@ -199,7 +203,7 @@ async function generateItems(level: LevelBand, topic: ReturnType<typeof topicFor
         tier: "strong",
         promptId: PRACTICE_SET_PROMPT_ID,
         system: practiceSetSystemPrompt(),
-        input: practiceSetInput(level, topic, focus),
+        input: practiceSetInput(level, topic, focus, date),
         schema: practiceSetSchema,
         reasoningEffort: "low",
         temperature: attempt === 0 ? 0.4 : 0.8,
@@ -238,7 +242,7 @@ export async function loadPractice(userId: string, showKorean: boolean): Promise
   const level = await readMemberLevel(userId);
   let row = await findDailySet(db, level, date);
   if (!row) {
-    const generated = await generateItems(level, topic);
+    const generated = await generateItems(level, topic, date);
     await insertDailySet(db, {
       id: crypto.randomUUID(),
       level,

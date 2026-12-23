@@ -18,6 +18,13 @@ function createAuth() {
     },
     // Renew the persistent cookie on active sessions. Browsers cap cookie lifetimes.
     session: { expiresIn: 400 * 24 * 60 * 60, updateAge: 24 * 60 * 60 },
+    // Railway sets X-Real-IP to the visitor. Without this, Better Auth cannot
+    // read a multi-hop X-Forwarded-For and every member shares one rate-limit bucket.
+    advanced: {
+      ipAddress: {
+        ipAddressHeaders: ["x-real-ip"],
+      },
+    },
     disabledPaths: [
       "/email-otp/request-password-reset",
       "/forget-password/email-otp",

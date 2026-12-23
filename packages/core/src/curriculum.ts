@@ -134,6 +134,22 @@ const GRAMMAR: readonly CurriculumNode[] = [
     "Talk about habits with everyday time words.",
   ),
   grammar(
+    "a2-present-continuous",
+    "A2",
+    "daily-life",
+    "Present continuous for now",
+    "지금 하는 일을 말하는 현재진행",
+    "Say what someone is doing at this moment.",
+  ),
+  grammar(
+    "a2-can",
+    "A2",
+    "daily-life",
+    "can and can't",
+    "can과 can't",
+    "Talk about ability and simple permission.",
+  ),
+  grammar(
     "b1-present-perfect",
     "B1",
     "daily-life",
@@ -244,6 +260,22 @@ const GRAMMAR: readonly CurriculumNode[] = [
     "Hedging",
     "완곡한 표현",
     "Soften a claim with seems, tends to, or a modal.",
+  ),
+  grammar(
+    "c1-mixed-conditional",
+    "C1",
+    "opinions",
+    "Mixed conditionals",
+    "혼합 가정법",
+    "Link a past condition to a present result, or the reverse.",
+  ),
+  grammar(
+    "c1-cleft",
+    "C1",
+    "small-talk",
+    "Cleft sentences",
+    "강조 구문",
+    "Use it is or what to put the important idea first.",
   ),
 ];
 

@@ -169,7 +169,7 @@ export const events = pgTable(
     capacity: integer("capacity"),
     /**
      * Audit seats. Null means no limit. 0 means nobody can audit.
-     * Existing meetups start at 0 until a host opens audit seats.
+     * New meetups start unlimited. Older meetups may still be 0 until a host opens them.
      */
     auditCapacity: integer("audit_capacity"),
     /** "public" (every member) or "private" (invited people and hosts). */

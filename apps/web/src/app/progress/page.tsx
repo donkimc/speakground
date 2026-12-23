@@ -6,6 +6,8 @@ import { AppNav } from "@/components/app-nav";
 import { memberOrRedirect } from "@/lib/member";
 import { loadProgress } from "@/lib/progress";
 
+import { ProgressCalendar } from "./progress-calendar";
+
 export const dynamic = "force-dynamic";
 
 const SKILL_LABEL = {
@@ -19,7 +21,7 @@ const SKILL_LABEL = {
 export default async function ProgressPage() {
   const learner = await memberOrRedirect("study.use");
 
-  const progress = await loadProgress(learner.userId);
+  const progress = await loadProgress(learner);
   const streakLabel = progress.streak === 1 ? "1 day" : `${progress.streak} days`;
   const streakNote =
     progress.streak === 0
@@ -33,9 +35,22 @@ export default async function ProgressPage() {
       <ActivityBar fallbackHref="/study" endHref="/study" endLabel="End" />
       <div className="mb-8 space-y-2">
         <h1 className="text-2xl font-bold tracking-tight">Progress</h1>
-        <p className="text-muted-foreground">Your streak, levels, and recent misses.</p>
-        <KoreanHint>연속 일수, 실력, 최근에 틀린 표현입니다.</KoreanHint>
+        <p className="text-muted-foreground">
+          Your streak, practice calendar, levels, and recent misses.
+        </p>
+        <KoreanHint>연속 일수, 연습 달력, 실력, 최근에 틀린 표현입니다.</KoreanHint>
       </div>
+
+      <section className="mb-8 space-y-3" aria-labelledby="practice-calendar-heading">
+        <h2 id="practice-calendar-heading" className="text-sm font-medium text-primary">
+          Practice calendar
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          Daily practice and meetup study you finished, by day.
+        </p>
+        <KoreanHint>날짜별로 마친 매일 연습과 모임 공부예요.</KoreanHint>
+        <ProgressCalendar today={progress.today} daily={progress.daily} meetup={progress.meetup} />
+      </section>
 
       <section className="space-y-2">
         <h2 className="text-sm font-medium text-primary">Streak</h2>

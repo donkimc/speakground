@@ -4,12 +4,21 @@ import type { Database } from "./client";
 import { dailySets, practiceResponses, skillEstimates } from "./schema";
 
 export async function listCompletedPracticeDates(db: Database, userId: string): Promise<string[]> {
-  const rows = await db
-    .select({ practiceDate: dailySets.practiceDate })
+  const rows = await listCompletedPractice(db, userId);
+  return rows.map((row) => row.practiceDate);
+}
+
+/** Finished daily sets: questions scored and writing reviewed. */
+export async function listCompletedPractice(db: Database, userId: string) {
+  return db
+    .select({
+      practiceDate: dailySets.practiceDate,
+      topic: dailySets.topic,
+      score: practiceResponses.score,
+    })
     .from(practiceResponses)
     .innerJoin(dailySets, eq(practiceResponses.dailySetId, dailySets.id))
     .where(and(eq(practiceResponses.userId, userId), isNotNull(practiceResponses.writing)));
-  return rows.map((row) => row.practiceDate);
 }
 
 export async function listSkillEstimates(db: Database, userId: string) {
