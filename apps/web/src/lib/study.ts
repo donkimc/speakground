@@ -10,6 +10,7 @@ import {
 import {
   adjustLevelFromScore,
   can,
+  canSeeMeetupStudy,
   entriesFromQuizMisses,
   entryFromCard,
   findCard,
@@ -23,6 +24,7 @@ import {
 } from "@fluentloop/core";
 import {
   findQuizResponse,
+  findRsvp,
   findStudyPack,
   listNotebook,
   saveDraftPack,
@@ -110,12 +112,18 @@ function review(pack: StudyPack, answers: number[]): QuizReview[] {
   }));
 }
 
+async function goingTo(member: Member, eventId: string): Promise<boolean> {
+  const rsvp = await findRsvp(getDb(), eventId, member.userId);
+  return rsvp?.status === "going";
+}
+
 /** Members see published packs; hosts and cohosts also see drafts. Answer keys stay hidden until answered. */
 export async function loadStudy(member: Member, eventId: string): Promise<StudyView | null> {
   const db = getDb();
   const event = await visibleEvent(member, eventId);
   if (!event) return null;
   const canManage = can(member.role, "active", "study.manage");
+  if (!canSeeMeetupStudy({ going: await goingTo(member, eventId), canManage })) return null;
   const briefPrompt = hostStudyBriefPrompt({
     title: event.title,
     topic: event.topic,
@@ -288,7 +296,7 @@ export async function submitStudyQuiz(
   eventId: string,
   answers: number[],
 ): Promise<Result> {
-  if (!(await visibleEvent(member, eventId))) {
+  if (!(await visibleEvent(member, eventId)) || !(await goingTo(member, eventId))) {
     return { ok: false, status: 404, error: "This study pack is not available." };
   }
   const pack = await publishedPack(member, eventId);
@@ -322,7 +330,7 @@ export async function saveStudyCard(
   eventId: string,
   term: string,
 ): Promise<Result> {
-  if (!(await visibleEvent(member, eventId))) {
+  if (!(await visibleEvent(member, eventId)) || !(await goingTo(member, eventId))) {
     return { ok: false, status: 404, error: "This study pack is not available." };
   }
   const pack = await publishedPack(member, eventId);
@@ -334,13 +342,15 @@ export async function saveStudyCard(
   return { ok: true };
 }
 
-/** Whether to show a study link: published packs for everyone, any pack or none for hosts. */
+/** Whether to show a study link: published packs for people going, any pack or none for hosts. */
 export async function studyLink(
   member: Member,
   eventId: string,
 ): Promise<"study" | "prepare" | null> {
   const canManage = can(member.role, "active", "study.manage");
+  const going = await goingTo(member, eventId);
+  if (!canSeeMeetupStudy({ going, canManage })) return null;
   const row = await findStudyPack(getDb(), member.groupId, eventId);
-  if (row?.status === "published") return "study";
+  if (row?.status === "published" && going) return "study";
   return canManage ? "prepare" : null;
 }

@@ -19,6 +19,11 @@ export type StudyQuizItem = {
   answerIndex: number;
 };
 
+/** Meetup study practice is for people who joined. Hosts can still open a pack to prepare it. */
+export function canSeeMeetupStudy(input: { going: boolean; canManage: boolean }): boolean {
+  return input.going || input.canManage;
+}
+
 /** Notebook entry for one flashcard. Null if the card is too long to save. */
 export function entryFromCard(card: StudyCard): NotebookDraft | null {
   return notebookDraft(card.term, card.meaning.ko, card.example);

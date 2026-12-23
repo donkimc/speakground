@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { entriesFromQuizMisses, entryFromCard, findCard } from "./study-pack";
+import { canSeeMeetupStudy, entriesFromQuizMisses, entryFromCard, findCard } from "./study-pack";
 
 const cards = [
   {
@@ -40,5 +40,13 @@ describe("study cards", () => {
   it("saves each missed term once and skips unknown terms", () => {
     const entries = entriesFromQuizMisses(quiz, [false, true, false, false], cards);
     expect(entries.map((entry) => entry.term)).toEqual(["jet lag"]);
+  });
+});
+
+describe("canSeeMeetupStudy", () => {
+  it("opens for someone going, or for a host preparing the pack", () => {
+    expect(canSeeMeetupStudy({ going: true, canManage: false })).toBe(true);
+    expect(canSeeMeetupStudy({ going: false, canManage: true })).toBe(true);
+    expect(canSeeMeetupStudy({ going: false, canManage: false })).toBe(false);
   });
 });

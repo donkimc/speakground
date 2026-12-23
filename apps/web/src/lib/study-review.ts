@@ -37,7 +37,7 @@ export async function loadStudyHome(member: Member) {
     listPublishedPackEventIds(db, member.groupId),
     listCompletedQuizEventIds(db, member.userId),
   ]);
-  const events = [...upcoming, ...past];
+  const events = [...upcoming, ...past].filter((event) => event.myStatus === "going");
   const meetupStudies = events
     .filter((event) => published.has(event.id) && !event.cancelled)
     .map((event) => ({
