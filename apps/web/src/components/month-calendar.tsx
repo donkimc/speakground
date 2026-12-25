@@ -9,6 +9,9 @@ export type DayMarks = {
   daily?: boolean;
   meetup?: boolean;
   event?: boolean;
+  talk?: boolean;
+  voice?: boolean;
+  placement?: boolean;
 };
 
 /** Month grid. Marks are dots under the day number. */
@@ -91,6 +94,9 @@ function DayButton({
     marks?.daily ? "daily practice" : null,
     marks?.meetup ? "meetup study" : null,
     marks?.event ? "meetup" : null,
+    marks?.talk ? "AI conversation" : null,
+    marks?.voice ? "voice practice" : null,
+    marks?.placement ? "placement test" : null,
   ].filter(Boolean);
   return (
     <button
@@ -110,7 +116,10 @@ function DayButton({
       <span className="mt-0.5 flex h-1.5 items-center gap-0.5" aria-hidden="true">
         {marks?.daily ? <span className="size-1.5 rounded-full bg-accent-foreground" /> : null}
         {marks?.meetup ? <span className="size-1.5 rounded-full bg-success" /> : null}
-        {marks?.event ? <span className="size-1.5 rounded-full bg-primary-foreground" /> : null}
+        {marks?.event ? <span className="size-1.5 rounded-full bg-primary" /> : null}
+        {marks?.talk ? <span className="size-1.5 rounded-full bg-ring" /> : null}
+        {marks?.voice ? <span className="size-1.5 rounded-full bg-danger" /> : null}
+        {marks?.placement ? <span className="size-1.5 rounded-full bg-foreground" /> : null}
       </span>
     </button>
   );

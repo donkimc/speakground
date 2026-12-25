@@ -18,7 +18,13 @@ export type HandoutBlock =
     }
   | { type: "quote"; inlines: HandoutInline[] }
   | { type: "code"; text: string }
-  | { type: "rule" };
+  | { type: "rule" }
+  | {
+      type: "table";
+      align: ("left" | "center" | "right")[];
+      headers: HandoutInline[][];
+      rows: HandoutInline[][][];
+    };
 
 /** Controls other than tab, newline, and carriage return. Those mean the file is not text. */
 function hasBinaryControl(text: string): boolean {
@@ -82,6 +88,34 @@ export function parseInlines(source: string): HandoutInline[] {
   return merged;
 }
 
+function splitTableRow(line: string): string[] | null {
+  const trimmed = line.trim();
+  if (!trimmed.includes("|")) return null;
+  const inner = trimmed.replace(/^\|/, "").replace(/\|$/, "");
+  const cells = inner.split("|").map((cell) => cell.trim());
+  return cells.length > 0 ? cells : null;
+}
+
+function tableAlign(cell: string): "left" | "center" | "right" | null {
+  if (!/^:?-{3,}:?$/.test(cell)) return null;
+  if (cell.startsWith(":") && cell.endsWith(":")) return "center";
+  if (cell.endsWith(":")) return "right";
+  return "left";
+}
+
+function tableSeparator(line: string): ("left" | "center" | "right")[] | null {
+  const cells = splitTableRow(line);
+  if (!cells || cells.length === 0) return null;
+  const align = cells.map(tableAlign);
+  return align.every((value) => value !== null) ? align : null;
+}
+
+function isTableStart(lines: string[], index: number): boolean {
+  return (
+    splitTableRow(lines[index] ?? "") !== null && tableSeparator(lines[index + 1] ?? "") !== null
+  );
+}
+
 function listItem(
   line: string,
 ): { ordered: boolean; checked: boolean | null; text: string } | null {
@@ -94,9 +128,17 @@ function listItem(
   return null;
 }
 
-/** A small Markdown document: headings, lists, quotes, code, and links. */
+/** Turn a one-line `| a | b | |---|---| | c | d |` chart into separate rows. */
+function expandInlineTables(markdown: string): string {
+  return markdown
+    .replace(/\s+\|(?=\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|)/g, "\n|")
+    .replace(/((?:\|?\s*:?-{3,}:?\s*)+\|)\s+(?=\|)/g, "$1\n")
+    .replace(/\| \| /g, "|\n| ");
+}
+
+/** A small Markdown document: headings, lists, quotes, code, links, and tables. */
 export function parseHandout(markdown: string): HandoutBlock[] {
-  const lines = normalizeHandout(markdown).split("\n");
+  const lines = expandInlineTables(normalizeHandout(markdown)).split("\n");
   const blocks: HandoutBlock[] = [];
   let index = 0;
 
@@ -144,6 +186,22 @@ export function parseHandout(markdown: string): HandoutBlock[] {
       continue;
     }
 
+    if (isTableStart(lines, index)) {
+      const headers = (splitTableRow(line) ?? []).map(parseInlines);
+      const align = tableSeparator(lines[index + 1] ?? "") ?? headers.map(() => "left" as const);
+      index += 2;
+      const rows: HandoutInline[][][] = [];
+      while (index < lines.length) {
+        const current = lines[index] ?? "";
+        if (!current.trim() || tableSeparator(current) || !splitTableRow(current)) break;
+        const cells = splitTableRow(current) ?? [];
+        rows.push(headers.map((_, cellIndex) => parseInlines(cells[cellIndex] ?? "")));
+        index += 1;
+      }
+      blocks.push({ type: "table", align, headers, rows });
+      continue;
+    }
+
     const item = listItem(line);
     if (item) {
       const items: { checked: boolean | null; inlines: HandoutInline[] }[] = [];
@@ -167,7 +225,8 @@ export function parseHandout(markdown: string): HandoutBlock[] {
         current.startsWith(">") ||
         /^(#{1,3})\s+/.test(current) ||
         /^---+$/.test(current.trim()) ||
-        listItem(current)
+        listItem(current) ||
+        isTableStart(lines, index)
       ) {
         break;
       }

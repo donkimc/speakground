@@ -7,7 +7,7 @@ import type { AppCopy } from "@/lib/copy";
 
 export function SiteFooter({ copy, locale }: { copy: AppCopy; locale: Locale }) {
   return (
-    <footer className="mt-auto border-t border-border bg-card px-4 py-8 pb-28 text-sm text-muted-foreground">
+    <footer className="print-hide mt-auto border-t border-border bg-card px-4 py-8 pb-28 text-sm text-muted-foreground">
       <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <div className="flex justify-end">
           <LanguageToggle locale={locale} />

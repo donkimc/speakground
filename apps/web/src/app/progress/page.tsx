@@ -3,10 +3,10 @@ import Link from "next/link";
 
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
+import { ProgressCalendar } from "@/components/progress-calendar";
+import { currentLocale } from "@/lib/current-locale";
 import { memberOrRedirect } from "@/lib/member";
 import { loadProgress } from "@/lib/progress";
-
-import { ProgressCalendar } from "./progress-calendar";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +20,7 @@ const SKILL_LABEL = {
 
 export default async function ProgressPage() {
   const learner = await memberOrRedirect("study.use");
-
+  const locale = await currentLocale();
   const progress = await loadProgress(learner);
   const streakLabel = progress.streak === 1 ? "1 day" : `${progress.streak} days`;
   const streakNote =
@@ -46,10 +46,20 @@ export default async function ProgressPage() {
           Practice calendar
         </h2>
         <p className="text-sm text-muted-foreground">
-          Daily practice and meetup study you finished, by day.
+          Daily practice, meetup study, AI conversation, voice practice, and placement, by day.
         </p>
-        <KoreanHint>날짜별로 마친 매일 연습과 모임 공부예요.</KoreanHint>
-        <ProgressCalendar today={progress.today} daily={progress.daily} meetup={progress.meetup} />
+        <KoreanHint>
+          날짜별로 마친 매일 연습, 모임 공부, AI 대화, 음성 연습, 레벨 테스트예요.
+        </KoreanHint>
+        <ProgressCalendar
+          today={progress.today}
+          daily={progress.daily}
+          meetup={progress.meetup}
+          talk={progress.talk}
+          voice={progress.voice}
+          placement={progress.placement}
+          locale={locale}
+        />
       </section>
 
       <section className="space-y-2">

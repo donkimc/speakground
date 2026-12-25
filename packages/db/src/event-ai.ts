@@ -50,6 +50,28 @@ export async function countAiUserMessagesSince(
   return Number(rows[0]?.n ?? 0);
 }
 
+/** User turns in AI topic chats, newest first. */
+export async function listUserAiTalkProgress(db: Database, groupId: string, userId: string) {
+  return db
+    .select({
+      eventId: eventAiMessages.eventId,
+      title: events.title,
+      topic: events.topic,
+      createdAt: eventAiMessages.createdAt,
+    })
+    .from(eventAiMessages)
+    .innerJoin(events, eq(eventAiMessages.eventId, events.id))
+    .where(
+      and(
+        eq(eventAiMessages.groupId, groupId),
+        eq(eventAiMessages.userId, userId),
+        eq(eventAiMessages.role, "user"),
+        eq(events.groupId, groupId),
+      ),
+    )
+    .orderBy(desc(eventAiMessages.createdAt));
+}
+
 /** Meetups this person is going to, once a study pack has been created. */
 export async function listAiTalkEvents(
   db: Database,

@@ -86,6 +86,7 @@ export async function listUserQuizProgress(db: Database, groupId: string, userId
       title: events.title,
       topic: events.topic,
       score: studyQuizResponses.score,
+      answers: studyQuizResponses.answers,
       completedAt: studyQuizResponses.completedAt,
     })
     .from(studyQuizResponses)

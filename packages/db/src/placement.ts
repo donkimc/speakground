@@ -1,9 +1,27 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNotNull } from "drizzle-orm";
 
 import type { Database } from "./client";
 import { placementSessions, skillEstimates } from "./schema";
 
 export type PlacementStatus = "in_progress" | "completed";
+
+/** Finished placement tests, newest first. */
+export async function listCompletedPlacements(db: Database, userId: string) {
+  return db
+    .select({
+      id: placementSessions.id,
+      completedAt: placementSessions.completedAt,
+    })
+    .from(placementSessions)
+    .where(
+      and(
+        eq(placementSessions.userId, userId),
+        eq(placementSessions.status, "completed"),
+        isNotNull(placementSessions.completedAt),
+      ),
+    )
+    .orderBy(desc(placementSessions.completedAt));
+}
 
 export async function latestPlacementSession(db: Database, userId: string) {
   const rows = await db

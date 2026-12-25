@@ -35,6 +35,39 @@ See [the menu](https://example.com/menu).
     expect(list.items.map((item) => item.checked)).toEqual([true, false]);
   });
 
+  it("reads a pipe table as a chart", () => {
+    const blocks = parseHandout(`| Idiom | Meaning |
+|---|---|
+| see the writing on the wall | to notice signs |
+| **snowball** | to grow faster |`);
+    expect(blocks).toHaveLength(1);
+    const table = blocks[0];
+    if (table?.type !== "table") throw new Error("expected a table");
+    expect(table.headers.map((cell) => cell[0])).toEqual([
+      { type: "text", text: "Idiom" },
+      { type: "text", text: "Meaning" },
+    ]);
+    expect(table.rows).toHaveLength(2);
+    expect(table.rows[1]?.[0]).toEqual([{ type: "strong", text: "snowball" }]);
+  });
+
+  it("reads a chart that was saved on one line", () => {
+    const blocks = parseHandout(
+      "| Right | Wrong | |---|---| | Money grew | No project | | Trend held | Dates slipped |",
+    );
+    const table = blocks[0];
+    if (table?.type !== "table") throw new Error("expected a table");
+    expect(table.headers.map((cell) => cell.map((part) => part.text).join(""))).toEqual([
+      "Right",
+      "Wrong",
+    ]);
+    expect(table.rows).toHaveLength(2);
+    expect(table.rows[0]?.map((cell) => cell.map((part) => part.text).join(""))).toEqual([
+      "Money grew",
+      "No project",
+    ]);
+  });
+
   it("keeps unsafe links as text", () => {
     const inlines = parseInlines("[click](javascript:alert(1)) and **bold**");
     expect(inlines).toEqual([

@@ -22,6 +22,16 @@ export function practiceStreak(dates: readonly string[], today: string): number 
   return count;
 }
 
+/** How many questions a stored meetup practice or quiz attempt used. */
+export function meetupPracticeTotal(answers: unknown): number {
+  if (answers && typeof answers === "object" && "items" in answers) {
+    const items = (answers as { items: unknown }).items;
+    if (Array.isArray(items) && items.length > 0) return items.length;
+  }
+  if (Array.isArray(answers) && answers.length > 0) return answers.length;
+  return 8;
+}
+
 /** One row per skill, in a stable order. Missing ratings stay empty. */
 export function skillBands(estimates: readonly { skill: string; rating: number }[]): SkillBand[] {
   const ratings = new Map(estimates.map((estimate) => [estimate.skill, estimate.rating]));

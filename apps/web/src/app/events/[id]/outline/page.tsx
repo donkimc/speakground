@@ -20,19 +20,19 @@ export default async function OutlinePage({ params }: { params: Promise<{ id: st
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-4 px-4 pt-12 pb-28 print:max-w-none print:bg-white print:p-0">
       <style>{`@media print { body { background: white !important; } }`}</style>
-      <div className="print:hidden">
+      <div className="print-hide">
         <ActivityBar fallbackHref={`/events/${id}`} endHref={`/events/${id}`} endLabel="End" />
       </div>
-      <div className="space-y-1 print:hidden">
+      <div className="print-hide space-y-1">
         <h1 className="text-2xl font-bold tracking-tight">{event.title}</h1>
         <p className="text-muted-foreground">Topic outline</p>
-        <KoreanHint>주제 개요예요. 인쇄 창에서 PDF로 저장하세요.</KoreanHint>
+        <KoreanHint>주제 개요예요.</KoreanHint>
       </div>
-      <div className="print:hidden">
+      <div className="print-hide">
         <DownloadPdf title={event.title} />
       </div>
       <HandoutView markdown={event.form.handoutMd} />
-      <div className="print:hidden">
+      <div className="print-hide">
         <AppNav />
       </div>
     </main>

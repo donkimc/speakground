@@ -53,6 +53,7 @@ export {
   insertAiMessages,
   listAiMessages,
   listAiTalkEvents,
+  listUserAiTalkProgress,
 } from "./event-ai";
 export { type EventFileRow, findEventFile, insertEventFile, listEventFiles } from "./event-files";
 export { addEventHost, listEventHostIds, removeEventHost } from "./event-hosts";
@@ -140,6 +141,7 @@ export {
 export {
   insertPlacementSession,
   latestPlacementSession,
+  listCompletedPlacements,
   type PlacementStatus,
   savePlacementSession,
   upsertSkillEstimate,
@@ -183,4 +185,4 @@ export {
   setPackPublished,
   type StudyPackRow,
 } from "./study-packs";
-export { findTalkSession, saveTalkSession } from "./talk-sessions";
+export { findTalkSession, listUserTalkSessions, saveTalkSession } from "./talk-sessions";

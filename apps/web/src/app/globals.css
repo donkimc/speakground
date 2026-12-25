@@ -15,3 +15,13 @@
 .settle {
   animation: settle 0.7s ease both;
 }
+
+@media print {
+  body {
+    background: white !important;
+  }
+
+  .print-hide {
+    display: none !important;
+  }
+}

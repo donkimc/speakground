@@ -4,11 +4,13 @@ import Link from "next/link";
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
 import { MeetupStudyStrip } from "@/components/meetup-study-strip";
+import { ProgressCalendar } from "@/components/progress-calendar";
 import { listAiTalks } from "@/lib/ai-talk";
 import { COPY } from "@/lib/copy";
 import { currentLocale } from "@/lib/current-locale";
 import { readMemberLevel } from "@/lib/level";
 import { memberOrRedirect } from "@/lib/member";
+import { loadProgress } from "@/lib/progress";
 import { loadStudyHome } from "@/lib/study-review";
 
 export const dynamic = "force-dynamic";
@@ -17,10 +19,11 @@ export default async function StudyPage() {
   const member = await memberOrRedirect("study.use");
   const locale = await currentLocale();
   const copy = COPY[locale];
-  const [level, talks, study] = await Promise.all([
+  const [level, talks, study, progress] = await Promise.all([
     readMemberLevel(member.userId),
     listAiTalks(member),
     loadStudyHome(member),
+    loadProgress(member),
   ]);
   const streakLabel =
     locale === "ko" ? `${study.streak}일` : study.streak === 1 ? "1 day" : `${study.streak} days`;
@@ -61,6 +64,31 @@ export default async function StudyPage() {
         ) : null}
       </section>
 
+      <section className="mt-8 space-y-3" aria-labelledby="study-calendar-heading">
+        <h2 id="study-calendar-heading" className="text-lg font-semibold">
+          {locale === "ko" ? "공부 달력" : "Study calendar"}
+        </h2>
+        <p className="text-sm text-muted-foreground">
+          {locale === "ko"
+            ? "매일 연습, 모임 공부, AI 대화, 음성 연습, 레벨 테스트를 날짜별로 봐요."
+            : "Daily practice, meetup study, AI conversation, voice practice, and placement, by day."}
+        </p>
+        {locale === "en" ? (
+          <KoreanHint>
+            매일 연습, 모임 공부, AI 대화, 음성 연습, 레벨 테스트를 날짜별로 봐요.
+          </KoreanHint>
+        ) : null}
+        <ProgressCalendar
+          today={progress.today}
+          daily={progress.daily}
+          meetup={progress.meetup}
+          talk={progress.talk}
+          voice={progress.voice}
+          placement={progress.placement}
+          locale={locale}
+        />
+      </section>
+
       <div className="mt-6 flex flex-col gap-3">
         <Button asChild className="w-full">
           <Link href="/practice">{copy.todaysPractice}</Link>
@@ -86,7 +114,7 @@ export default async function StudyPage() {
           <MeetupStudyStrip
             items={study.meetupStudies}
             openLabel={locale === "ko" ? "공부 열기" : "Open study"}
-            doneLabel={locale === "ko" ? "퀴즈를 마쳤어요" : "Quiz finished"}
+            doneLabel={locale === "ko" ? "연습을 마쳤어요" : "Practice finished"}
           />
         )}
       </section>

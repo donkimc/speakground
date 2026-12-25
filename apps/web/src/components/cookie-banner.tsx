@@ -20,7 +20,7 @@ export function CookieBanner({ copy }: { copy: AppCopy }) {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card px-4 py-4"
+      className="print-hide fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card px-4 py-4"
       role="dialog"
       aria-labelledby="cookie-title"
     >

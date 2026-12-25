@@ -88,11 +88,12 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
         ) : null}
         {event.description ? <p className="pt-2 whitespace-pre-wrap">{event.description}</p> : null}
         {event.form.handoutMd ? (
-          <p className="pt-2">
-            <Link href={`/events/${event.id}/outline`} className="font-medium text-primary">
-              Topic outline
-            </Link>
-          </p>
+          <div className="space-y-1 pt-3">
+            <Button asChild variant="secondary" className="w-full">
+              <Link href={`/events/${event.id}/outline`}>Topic outline</Link>
+            </Button>
+            <KoreanHint>주제 개요예요.</KoreanHint>
+          </div>
         ) : null}
         {files.length > 0 ? (
           <ul className="space-y-1 pt-2">

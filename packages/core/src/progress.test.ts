@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { practiceStreak, skillBands } from "./progress";
+import { meetupPracticeTotal, practiceStreak, skillBands } from "./progress";
 
 describe("practiceStreak", () => {
   it("counts a run that includes today", () => {
@@ -15,6 +15,14 @@ describe("practiceStreak", () => {
   it("crosses a month boundary and ignores duplicates", () => {
     expect(practiceStreak(["2026-10-31", "2026-10-31", "2026-11-01"], "2026-11-01")).toBe(2);
     expect(practiceStreak([], "2026-10-25")).toBe(0);
+  });
+});
+
+describe("meetupPracticeTotal", () => {
+  it("reads mixed practice, a legacy quiz, or the old eight-question default", () => {
+    expect(meetupPracticeTotal({ items: [{ id: "a" }, { id: "b" }, { id: "c" }] })).toBe(3);
+    expect(meetupPracticeTotal([0, 1, 2, 3, 0, 1, 2, 3])).toBe(8);
+    expect(meetupPracticeTotal(null)).toBe(8);
   });
 });
 

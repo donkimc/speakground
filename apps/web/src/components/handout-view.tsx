@@ -32,11 +32,20 @@ function Inlines({ items }: { items: HandoutInline[] }) {
   );
 }
 
+function alignClass(align: "left" | "center" | "right" | undefined): string {
+  if (align === "center") return "text-center";
+  if (align === "right") return "text-right";
+  return "text-left";
+}
+
 /** A Markdown outline, shown as a document. */
 export function HandoutView({ markdown }: { markdown: string }) {
   const blocks = parseHandout(markdown);
   return (
-    <article className="space-y-4 rounded-lg border border-border bg-card px-5 py-6">
+    <article
+      id="topic-outline"
+      className="space-y-4 rounded-lg border border-border bg-card px-5 py-6"
+    >
       {blocks.map((block, index) => {
         if (block.type === "heading" && block.level === 1) {
           return (
@@ -87,6 +96,40 @@ export function HandoutView({ markdown }: { markdown: string }) {
           );
         }
         if (block.type === "rule") return <hr key={index} className="border-border" />;
+        if (block.type === "table") {
+          return (
+            <div key={index} className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr>
+                    {block.headers.map((cell, cellIndex) => (
+                      <th
+                        key={cellIndex}
+                        className={`border border-border bg-muted px-3 py-2 font-semibold ${alignClass(block.align[cellIndex])}`}
+                      >
+                        <Inlines items={cell} />
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, rowIndex) => (
+                    <tr key={rowIndex}>
+                      {row.map((cell, cellIndex) => (
+                        <td
+                          key={cellIndex}
+                          className={`border border-border px-3 py-2 align-top ${alignClass(block.align[cellIndex])}`}
+                        >
+                          <Inlines items={cell} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        }
         const ListTag = block.ordered ? "ol" : "ul";
         return (
           <ListTag
