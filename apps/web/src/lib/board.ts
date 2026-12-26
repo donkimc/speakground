@@ -21,6 +21,7 @@ import {
 } from "@fluentloop/db";
 
 import { getDb } from "./db";
+import { markPostRead, postEngagement } from "./engagement";
 import type { Member } from "./member";
 
 export const CATEGORY_LABEL: Record<PostCategory, { en: string; ko: string }> = {
@@ -45,24 +46,36 @@ export type PostSummary = {
   time: string;
   pinned: boolean;
   commentCount: number;
+  visitCount: number;
+  likeCount: number;
 };
 
 export async function loadPosts(
   member: Member,
   category: PostCategory | null,
+  limit = 50,
 ): Promise<PostSummary[]> {
   const now = new Date();
-  const rows = await listPosts(getDb(), member.groupId, category);
-  return rows.map((row) => ({
-    id: row.id,
-    category: row.category as PostCategory,
-    title: row.title,
-    preview: row.body.slice(0, 140),
-    author: authorName(row),
-    time: formatChatTime(row.createdAt, now),
-    pinned: row.pinned,
-    commentCount: row.commentCount,
-  }));
+  const rows = await listPosts(getDb(), member.groupId, category, limit);
+  const engagement = await postEngagement(
+    member,
+    rows.map((row) => row.id),
+  );
+  return rows.map((row) => {
+    const counts = engagement.get(row.id);
+    return {
+      id: row.id,
+      category: row.category as PostCategory,
+      title: row.title,
+      preview: row.body.slice(0, 140),
+      author: authorName(row),
+      time: formatChatTime(row.createdAt, now),
+      pinned: row.pinned,
+      commentCount: row.commentCount,
+      visitCount: counts?.visitCount ?? 0,
+      likeCount: counts?.likeCount ?? 0,
+    };
+  });
 }
 
 export async function loadPinnedNotice(member: Member) {
@@ -78,6 +91,9 @@ export type PostDetail = {
   time: string;
   edited: boolean;
   pinned: boolean;
+  visitCount: number;
+  likeCount: number;
+  liked: boolean;
   canEdit: boolean;
   canRemove: boolean;
   canPin: boolean;
@@ -92,12 +108,21 @@ export type PostDetail = {
   }[];
 };
 
-export async function loadPost(member: Member, postId: string): Promise<PostDetail | null> {
+export async function loadPost(
+  member: Member,
+  postId: string,
+  options?: { recordVisit?: boolean },
+): Promise<PostDetail | null> {
   const db = getDb();
   const row = await findPost(db, member.groupId, postId);
   if (!row) return null;
+  if (options?.recordVisit) await markPostRead(member, postId);
   const now = new Date();
-  const commentRows = await listComments(db, row.id);
+  const [commentRows, engagement] = await Promise.all([
+    listComments(db, row.id),
+    postEngagement(member, [row.id]),
+  ]);
+  const counts = engagement.get(row.id);
   const isHostTeam = member.role === "host" || member.role === "cohost";
   return {
     id: row.id,
@@ -108,6 +133,9 @@ export async function loadPost(member: Member, postId: string): Promise<PostDeta
     time: formatChatTime(row.createdAt, now),
     edited: row.updatedAt.getTime() - row.createdAt.getTime() > 60_000,
     pinned: row.pinned,
+    visitCount: counts?.visitCount ?? 0,
+    likeCount: counts?.likeCount ?? 0,
+    liked: counts?.liked ?? false,
     canEdit: canEdit(member.userId, row.authorId),
     canRemove: canRemove(member, row.authorId),
     canPin: isHostTeam,

@@ -100,6 +100,9 @@ export default async function MePage() {
           </Button>
         ) : null}
         <Button asChild variant="secondary" className="w-full">
+          <Link href="/me/members">{locale === "ko" ? "멤버" : "Members"}</Link>
+        </Button>
+        <Button asChild variant="secondary" className="w-full">
           <Link href="/placement">{COPY[locale].placementTest}</Link>
         </Button>
         <SignOutButton className="w-full" />

@@ -1,5 +1,5 @@
 import { can } from "@fluentloop/core";
-import { findGroup, findMembershipForUser, listPosts } from "@fluentloop/db";
+import { findGroup, findMembershipForUser } from "@fluentloop/db";
 import { Button, KoreanHint } from "@fluentloop/ui";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -10,6 +10,7 @@ import { HomeCarousel } from "@/components/home-carousel";
 import { Logo } from "@/components/logo";
 import { MeetupStudyStrip } from "@/components/meetup-study-strip";
 import { PublicIntro } from "@/components/public-intro";
+import { loadPosts } from "@/lib/board";
 import { listRooms } from "@/lib/chat";
 import { COPY } from "@/lib/copy";
 import { currentLocale } from "@/lib/current-locale";
@@ -56,7 +57,7 @@ export default async function HomePage({
       findGroup(getDb(), membership.groupId),
       loadEventLists(member),
       listRooms(member),
-      listPosts(getDb(), membership.groupId, null, 4),
+      loadPosts(member, null, 4),
     ]);
     const upcoming = lists.upcoming.filter((event) => !event.cancelled).slice(0, 3);
     const [study, recentPhotos] = await Promise.all([
@@ -138,6 +139,10 @@ export default async function HomePage({
                       {post.category}
                     </span>
                     <span className="block font-medium">{post.title}</span>
+                    <span className="block text-xs text-muted-foreground">
+                      {post.visitCount} {post.visitCount === 1 ? "read" : "reads"} ·{" "}
+                      {post.likeCount} {post.likeCount === 1 ? "like" : "likes"}
+                    </span>
                   </Link>
                 </li>
               ))}

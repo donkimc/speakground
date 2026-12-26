@@ -522,6 +522,90 @@ export const comments = pgTable(
   (table) => [index("comments_post_created_idx").on(table.postId, table.createdAt)],
 );
 
+/** One row per member who opened a post. */
+export const postVisits = pgTable(
+  "post_visits",
+  {
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    postId: text("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    visitedAt: timestamp("visited_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.postId, table.userId] }),
+    index("post_visits_group_idx").on(table.groupId),
+  ],
+);
+
+/** One like per member on a post. */
+export const postLikes = pgTable(
+  "post_likes",
+  {
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    postId: text("post_id")
+      .notNull()
+      .references(() => posts.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.postId, table.userId] }),
+    index("post_likes_group_idx").on(table.groupId),
+  ],
+);
+
+/** One row per member who opened a meetup page. */
+export const eventVisits = pgTable(
+  "event_visits",
+  {
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    visitedAt: timestamp("visited_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.eventId, table.userId] }),
+    index("event_visits_group_idx").on(table.groupId),
+  ],
+);
+
+/** One like per member on a meetup. */
+export const eventLikes = pgTable(
+  "event_likes",
+  {
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.eventId, table.userId] }),
+    index("event_likes_group_idx").on(table.groupId),
+  ],
+);
+
 /**
  * Album photos. Bytes live in the bucket under `bucket_key` (full size) and
  * `thumb_key`; the app serves them only to members of the group.
@@ -828,6 +912,10 @@ export const schema = {
   chatReads,
   posts,
   comments,
+  postVisits,
+  postLikes,
+  eventVisits,
+  eventLikes,
   photos,
   photoComments,
   homeSlides,

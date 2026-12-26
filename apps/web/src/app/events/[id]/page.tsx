@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { PhotoUploader } from "@/app/album/photo-uploader";
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
+import { EngagementBar } from "@/components/engagement-bar";
 import { FruitIcon } from "@/components/fruit-icon";
 import { PlaceMap } from "@/components/place-map";
 import { loadAiTalk } from "@/lib/ai-talk";
@@ -26,7 +27,7 @@ export const dynamic = "force-dynamic";
 export default async function EventPage({ params }: { params: Promise<{ id: string }> }) {
   const member = await memberOrRedirect();
   const { id } = await params;
-  const event = await loadEventDetail(member, id);
+  const event = await loadEventDetail(member, id, { recordVisit: true });
   if (!event) notFound();
   const [chatRoomId, study, place, talk, files] = await Promise.all([
     eventRoomId(member, event.id),
@@ -58,6 +59,13 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             Topic: <span className="font-medium">{event.topic}</span>
           </p>
         ) : null}
+        <EngagementBar
+          target="event"
+          likeHref={`/api/events/${event.id}/like`}
+          visitCount={event.visitCount}
+          likeCount={event.likeCount}
+          liked={event.liked}
+        />
         {event.format === "online" && event.meetingUrl ? (
           <p>
             <a

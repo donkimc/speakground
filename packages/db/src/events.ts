@@ -244,6 +244,22 @@ export async function findRsvp(db: Database, eventId: string, userId: string) {
   return rows[0] ?? null;
 }
 
+/** Meetups in this group where the person is going, including audit. */
+export async function countUserGoingEvents(db: Database, groupId: string, userId: string) {
+  const rows = await db
+    .select({ n: count() })
+    .from(eventRsvps)
+    .innerJoin(events, eq(eventRsvps.eventId, events.id))
+    .where(
+      and(
+        eq(events.groupId, groupId),
+        eq(eventRsvps.userId, userId),
+        eq(eventRsvps.status, "going"),
+      ),
+    );
+  return rows[0]?.n ?? 0;
+}
+
 /** The person's own RSVP status for each listed event. */
 export async function listUserRsvps(db: Database, userId: string, eventIds: readonly string[]) {
   if (eventIds.length === 0) return new Map<string, string>();

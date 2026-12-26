@@ -8,10 +8,7 @@ import { listAiTalks } from "@/lib/ai-talk";
 import { listRooms } from "@/lib/chat";
 import { COPY } from "@/lib/copy";
 import { currentLocale } from "@/lib/current-locale";
-import { directChatDirectory } from "@/lib/direct-chat";
 import { memberOrRedirect } from "@/lib/member";
-
-import { FindMember } from "./find-member";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +16,7 @@ export default async function ChatListPage() {
   const member = await memberOrRedirect("chat.use");
   const locale = await currentLocale();
   const copy = COPY[locale];
-  const [rooms, directory, talks] = await Promise.all([
-    listRooms(member),
-    directChatDirectory(member),
-    listAiTalks(member),
-  ]);
+  const [rooms, talks] = await Promise.all([listRooms(member), listAiTalks(member)]);
   const now = new Date();
 
   return (
@@ -42,12 +35,25 @@ export default async function ChatListPage() {
           </KoreanHint>
         ) : null}
       </div>
-      <FindMember
-        members={directory.members}
-        requests={directory.requests}
-        host={directory.host}
-        locale={locale}
-      />
+      <p className="mb-6 text-sm text-muted-foreground">
+        {locale === "ko" ? (
+          <>
+            개인 채팅은{" "}
+            <Link href="/me/members" className="font-medium text-primary">
+              멤버
+            </Link>
+            에서 시작해요.
+          </>
+        ) : (
+          <>
+            Start a private chat from{" "}
+            <Link href="/me/members" className="font-medium text-primary">
+              Members
+            </Link>
+            .
+          </>
+        )}
+      </p>
       {talks.length > 0 ? (
         <section className="mb-6 space-y-3" aria-labelledby="ai-talk-heading">
           <h2 id="ai-talk-heading" className="text-lg font-semibold">

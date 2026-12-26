@@ -47,6 +47,15 @@ export {
   setDirectChatStatus,
 } from "./direct-chats";
 export {
+  type EngagementCounts,
+  loadEventEngagement,
+  loadPostEngagement,
+  recordEventVisit,
+  recordPostVisit,
+  toggleEventLike,
+  togglePostLike,
+} from "./engagement";
+export {
   type AiMessageRow,
   type AiTalkEvent,
   countAiUserMessagesSince,
@@ -62,6 +71,7 @@ export {
   changeRsvp,
   countByAttendance,
   countGoing,
+  countUserGoingEvents,
   deleteEvent,
   type EventRow,
   type EventViewer,
@@ -174,6 +184,7 @@ export {
   user,
   verification,
 } from "./schema";
+export { loadUserLoginStats } from "./sessions";
 export {
   findQuizResponse,
   findStudyPack,

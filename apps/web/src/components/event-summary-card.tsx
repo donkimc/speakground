@@ -1,3 +1,4 @@
+import { formatLikeCount, formatVisitCount } from "@fluentloop/core";
 import { Badge, EventCard } from "@fluentloop/ui";
 import Link from "next/link";
 
@@ -40,6 +41,8 @@ export function EventSummaryCard({ event }: { event: EventSummary }) {
                 {MY_STATUS[event.myStatus]}
               </Badge>
             ) : null}
+            <Badge variant="muted">{formatVisitCount(event.visitCount, "event")}</Badge>
+            <Badge variant="muted">{formatLikeCount(event.likeCount)}</Badge>
           </>
         }
       />

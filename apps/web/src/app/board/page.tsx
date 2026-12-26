@@ -103,6 +103,8 @@ export default async function BoardPage({
                 <span className="block text-xs text-muted-foreground">
                   {post.author} · {post.time}
                   {post.commentCount > 0 ? ` · ${post.commentCount} comments` : ""}
+                  {` · ${post.visitCount} ${post.visitCount === 1 ? "read" : "reads"}`}
+                  {` · ${post.likeCount} ${post.likeCount === 1 ? "like" : "likes"}`}
                 </span>
               </Link>
             </li>

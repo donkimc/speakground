@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
+import { EngagementBar } from "@/components/engagement-bar";
 import { CATEGORY_LABEL, loadPost } from "@/lib/board";
 import { memberOrRedirect } from "@/lib/member";
 
@@ -13,7 +14,7 @@ export const dynamic = "force-dynamic";
 export default async function PostPage({ params }: { params: Promise<{ id: string }> }) {
   const member = await memberOrRedirect();
   const { id } = await params;
-  const post = await loadPost(member, id);
+  const post = await loadPost(member, id, { recordVisit: true });
   if (!post) notFound();
   const label = CATEGORY_LABEL[post.category];
 
@@ -32,6 +33,13 @@ export default async function PostPage({ params }: { params: Promise<{ id: strin
           {post.edited ? " · edited" : ""}
         </p>
         <p className="whitespace-pre-wrap">{post.body}</p>
+        <EngagementBar
+          target="post"
+          likeHref={`/api/posts/${post.id}/like`}
+          visitCount={post.visitCount}
+          likeCount={post.likeCount}
+          liked={post.liked}
+        />
       </article>
       <PostActions post={post} />
       <AppNav />

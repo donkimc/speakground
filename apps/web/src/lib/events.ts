@@ -47,6 +47,8 @@ import {
   listUserRsvpDetails,
   listUserRsvps,
   listVisibleEvents,
+  loadEventEngagement,
+  recordEventVisit,
   removeEventHost,
   removeFromEvent,
   updateEvent,
@@ -120,6 +122,8 @@ export type EventSummary = {
   visibility: EventVisibility;
   /** Newest meetup photo, when the host has uploaded one. */
   photoId: string | null;
+  visitCount: number;
+  likeCount: number;
 };
 
 export type EventPerson = {
@@ -131,6 +135,7 @@ export type EventPerson = {
 };
 
 export type EventDetail = EventSummary & {
+  liked: boolean;
   description: string;
   /** Null when this event was saved before coordinates, or the place was not geocoded. */
   latitude: number | null;
@@ -191,6 +196,8 @@ function summarize(
   going: number,
   myStatus: string | null,
   photoId: string | null,
+  visitCount: number,
+  likeCount: number,
 ): EventSummary {
   return {
     id: row.id,
@@ -204,19 +211,30 @@ function summarize(
     myStatus: myStatus === "cancelled" ? null : myStatus,
     visibility: row.visibility === "private" ? "private" : "public",
     photoId,
+    visitCount,
+    likeCount,
   };
 }
 
 async function summarizeAll(member: Member, rows: EventRow[]): Promise<EventSummary[]> {
   const ids = rows.map((row) => row.id);
-  const [going, mine, photos] = await Promise.all([
+  const [going, mine, photos, engagement] = await Promise.all([
     countGoing(getDb(), ids),
     listUserRsvps(getDb(), member.userId, ids),
     latestEventPhotoIds(getDb(), member.groupId, ids),
+    loadEventEngagement(getDb(), member.groupId, ids, member.userId),
   ]);
-  return rows.map((row) =>
-    summarize(row, going.get(row.id) ?? 0, mine.get(row.id) ?? null, photos.get(row.id) ?? null),
-  );
+  return rows.map((row) => {
+    const counts = engagement.get(row.id);
+    return summarize(
+      row,
+      going.get(row.id) ?? 0,
+      mine.get(row.id) ?? null,
+      photos.get(row.id) ?? null,
+      counts?.visitCount ?? 0,
+      counts?.likeCount ?? 0,
+    );
+  });
 }
 
 export function eventViewer(member: Member) {
@@ -310,11 +328,19 @@ function personOf(row: {
 export async function loadEventDetail(
   member: Member,
   eventId: string,
+  options?: { recordVisit?: boolean },
 ): Promise<EventDetail | null> {
   const row = await visibleEvent(member, eventId);
   if (!row) return null;
+  if (options?.recordVisit) {
+    await recordEventVisit(getDb(), {
+      groupId: member.groupId,
+      eventId: row.id,
+      userId: member.userId,
+    });
+  }
   const canManage = can(member.role, "active", "events.manage");
-  const [rsvps, photos, hostIds, invites, members] = await Promise.all([
+  const [rsvps, photos, hostIds, invites, members, engagement] = await Promise.all([
     listRsvps(getDb(), row.id),
     latestEventPhotoIds(getDb(), member.groupId, [row.id]),
     listEventHostIds(getDb(), row.id),
@@ -322,7 +348,9 @@ export async function loadEventDetail(
     row.visibility === "private" && canManage
       ? listMembers(getDb(), member.groupId, ["active"])
       : [],
+    loadEventEngagement(getDb(), member.groupId, [row.id], member.userId),
   ]);
+  const counts = engagement.get(row.id);
   const hosts = new Set(hostIds);
   if (row.createdBy) hosts.add(row.createdBy);
   const goingPeople = rsvps.filter((r) => r.status === "going");
@@ -331,7 +359,15 @@ export async function loadEventDetail(
   const mine = mineRow?.status ?? null;
   const participationCount = participationSeatCount(goingPeople);
   return {
-    ...summarize(row, participationCount, mine, photos.get(row.id) ?? null),
+    ...summarize(
+      row,
+      participationCount,
+      mine,
+      photos.get(row.id) ?? null,
+      counts?.visitCount ?? 0,
+      counts?.likeCount ?? 0,
+    ),
+    liked: counts?.liked ?? false,
     description: row.description,
     latitude: row.latitude,
     longitude: row.longitude,
