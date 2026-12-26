@@ -1,9 +1,10 @@
-import { seatsOpen } from "@fluentloop/core";
+import { can, seatsOpen } from "@fluentloop/core";
 import { Badge, Button, KoreanHint } from "@fluentloop/ui";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { PhotoUploader } from "@/app/album/photo-uploader";
+import { ChatRoom } from "@/app/chat/[roomId]/chat-room";
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
 import { EngagementBar } from "@/components/engagement-bar";
@@ -11,7 +12,7 @@ import { FruitIcon } from "@/components/fruit-icon";
 import { PlaceMap } from "@/components/place-map";
 import { RoundTabs } from "@/components/round-tabs";
 import { loadAiTalk } from "@/lib/ai-talk";
-import { eventRoomId } from "@/lib/chat";
+import { eventRoomId, loadRoom } from "@/lib/chat";
 import { currentLocale } from "@/lib/current-locale";
 import { loadEventComments } from "@/lib/event-comments";
 import { loadEventFiles } from "@/lib/event-files";
@@ -35,8 +36,8 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const event = await loadEventDetail(member, id, { recordVisit: true });
   if (!event) notFound();
   const albumReady = albumAvailable();
-  const [chatRoomId, study, place, talk, files, comments, locale, photos] = await Promise.all([
-    eventRoomId(member, event.id),
+  const [chatRoom, study, place, talk, files, comments, locale, photos] = await Promise.all([
+    eventRoomId(member, event.id).then((roomId) => (roomId ? loadRoom(member, roomId) : null)),
     studyLink(member, event.id),
     resolvePlacePoint(event.location, event.latitude, event.longitude),
     loadAiTalk(member, event.id),
@@ -284,15 +285,20 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
             id: "chat",
             label: "Chat",
             panel: (
-              <section className="space-y-3" aria-labelledby="chat-heading">
+              <section className="flex flex-col gap-3" aria-labelledby="chat-heading">
                 <h2 id="chat-heading" className="text-lg font-semibold">
                   Chat
                 </h2>
                 <KoreanHint>이 모임의 채팅이에요.</KoreanHint>
-                {chatRoomId ? (
-                  <Button asChild variant="secondary" className="w-full">
-                    <Link href={`/chat/${chatRoomId}`}>Event chat</Link>
-                  </Button>
+                {chatRoom ? (
+                  <div className="flex h-[calc(100dvh-27.5rem)] min-h-64 flex-col">
+                    <ChatRoom
+                      roomId={chatRoom.access.id}
+                      initialMessages={chatRoom.messages}
+                      userId={member.userId}
+                      canModerate={can(member.role, "active", "chat.moderate")}
+                    />
+                  </div>
                 ) : (
                   <p className="text-sm text-muted-foreground">
                     Join this meetup or the waitlist to use the event chat.
