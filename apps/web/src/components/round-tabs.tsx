@@ -3,14 +3,22 @@
 import { cn } from "@fluentloop/ui";
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 
-export type HomeTab = {
+export type RoundTab = {
   id: string;
   label: string;
-  hasNew: boolean;
+  hasNew?: boolean;
   panel: ReactNode;
 };
 
-export function HomeTabs({ tabs, newLabel }: { tabs: readonly HomeTab[]; newLabel: string }) {
+export function RoundTabs({
+  tabs,
+  label,
+  newLabel = "new",
+}: {
+  tabs: readonly RoundTab[];
+  label: string;
+  newLabel?: string;
+}) {
   const baseId = useId();
   const listRef = useRef<HTMLDivElement>(null);
   const [activeId, setActiveId] = useState(tabs[0]?.id ?? "");
@@ -61,12 +69,13 @@ export function HomeTabs({ tabs, newLabel }: { tabs: readonly HomeTab[]; newLabe
       <div
         ref={listRef}
         role="tablist"
-        aria-label="Home"
+        aria-label={label}
         className="-mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4"
         onKeyDown={onKeyDown}
       >
         {tabs.map((tab) => {
           const selected = tab.id === active.id;
+          const hasNew = Boolean(tab.hasNew);
           return (
             <button
               key={tab.id}
@@ -80,12 +89,12 @@ export function HomeTabs({ tabs, newLabel }: { tabs: readonly HomeTab[]; newLabe
                 "inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-sm font-bold whitespace-nowrap",
                 "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
                 selected ? "bg-primary text-primary-foreground" : "bg-card text-accent-foreground",
-                tab.hasNew ? "border-[3px] border-accent-foreground" : "border-2 border-border",
+                hasNew ? "border-[3px] border-accent-foreground" : "border-2 border-border",
               )}
               onClick={() => setActiveId(tab.id)}
             >
               {tab.label}
-              {tab.hasNew ? <span className="sr-only"> {newLabel}</span> : null}
+              {hasNew ? <span className="sr-only"> {newLabel}</span> : null}
             </button>
           );
         })}

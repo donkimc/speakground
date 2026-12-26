@@ -12,11 +12,11 @@ import { redirect } from "next/navigation";
 import { AppNav } from "@/components/app-nav";
 import { EventSummaryCard } from "@/components/event-summary-card";
 import { HomeCarousel } from "@/components/home-carousel";
-import { HomeTabs } from "@/components/home-tabs";
 import { Logo } from "@/components/logo";
 import { MeetupStudyStrip } from "@/components/meetup-study-strip";
 import { PendingChats } from "@/components/pending-chats";
 import { PublicIntro } from "@/components/public-intro";
+import { RoundTabs } from "@/components/round-tabs";
 import { loadPosts } from "@/lib/board";
 import { listPendingChats, listRooms } from "@/lib/chat";
 import { COPY } from "@/lib/copy";
@@ -108,7 +108,8 @@ export default async function HomePage({
             {locale === "ko" ? "님." : "."}
           </p>
         </div>
-        <HomeTabs
+        <RoundTabs
+          label="Home"
           newLabel={locale === "ko" ? "새 소식" : "new"}
           tabs={[
             {
