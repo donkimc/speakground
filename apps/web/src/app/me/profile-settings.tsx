@@ -8,11 +8,13 @@ import {
   type ProfileFruit,
 } from "@fluentloop/core";
 import { Button, Input, KoreanHint, Label } from "@fluentloop/ui";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
 import { FruitIcon } from "@/components/fruit-icon";
 import { fruitLabel, FruitPicker } from "@/components/fruit-picker";
+import { COPY } from "@/lib/copy";
 
 async function encodePicture(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -33,9 +35,11 @@ async function encodePicture(file: File): Promise<Blob> {
 
 export function ProfileSettings({
   locale,
+  showHostTools,
   initial,
 }: {
   locale: Locale;
+  showHostTools: boolean;
   initial: {
     userId: string;
     displayName: string;
@@ -189,6 +193,9 @@ export function ProfileSettings({
             </div>
           </fieldset>
         ) : null}
+        <Button asChild variant="secondary" className="w-full">
+          <Link href="/placement">{COPY[locale].placementTest}</Link>
+        </Button>
       </div>
       <div className="space-y-2">
         <Button
@@ -218,7 +225,7 @@ export function ProfileSettings({
           <span className="truncate">{pictureSummary}</span>
         </Button>
         {pictureOpen ? (
-          <div id="profile-picture-choices">
+          <div id="profile-picture-choices" className="space-y-2">
             <FruitPicker
               locale={locale}
               legend={ko ? "프로필 그림" : "Profile picture"}
@@ -231,6 +238,14 @@ export function ProfileSettings({
                 setPictureOpen(false);
               }}
             />
+            <Button
+              type="button"
+              variant="secondary"
+              className="w-full"
+              onClick={() => pictureInput.current?.click()}
+            >
+              {ko ? "사진 올리기" : "Upload your own picture"}
+            </Button>
           </div>
         ) : null}
         <input
@@ -245,14 +260,6 @@ export function ProfileSettings({
             setPictureOpen(false);
           }}
         />
-        <Button
-          type="button"
-          variant="secondary"
-          className="w-full"
-          onClick={() => pictureInput.current?.click()}
-        >
-          {ko ? "사진 올리기" : "Upload your own picture"}
-        </Button>
       </div>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">
@@ -292,6 +299,11 @@ export function ProfileSettings({
             ? "프로필 저장"
             : "Save profile"}
       </Button>
+      {showHostTools ? (
+        <Button asChild className="w-full">
+          <Link href="/host">{COPY[locale].hostTools}</Link>
+        </Button>
+      ) : null}
     </form>
   );
 }

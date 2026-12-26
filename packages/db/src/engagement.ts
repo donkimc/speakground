@@ -105,6 +105,48 @@ export async function loadEventEngagement(
   return result;
 }
 
+/** Post ids this member has already opened. */
+export async function listVisitedPostIds(
+  db: Database,
+  groupId: string,
+  userId: string,
+  postIds: readonly string[],
+): Promise<Set<string>> {
+  if (postIds.length === 0) return new Set();
+  const rows = await db
+    .select({ id: postVisits.postId })
+    .from(postVisits)
+    .where(
+      and(
+        eq(postVisits.groupId, groupId),
+        eq(postVisits.userId, userId),
+        inArray(postVisits.postId, [...postIds]),
+      ),
+    );
+  return new Set(rows.map((row) => row.id));
+}
+
+/** Meetup ids this member has already opened. */
+export async function listVisitedEventIds(
+  db: Database,
+  groupId: string,
+  userId: string,
+  eventIds: readonly string[],
+): Promise<Set<string>> {
+  if (eventIds.length === 0) return new Set();
+  const rows = await db
+    .select({ id: eventVisits.eventId })
+    .from(eventVisits)
+    .where(
+      and(
+        eq(eventVisits.groupId, groupId),
+        eq(eventVisits.userId, userId),
+        inArray(eventVisits.eventId, [...eventIds]),
+      ),
+    );
+  return new Set(rows.map((row) => row.id));
+}
+
 /** Record that this member opened the post. A second open does not add another read. */
 export async function recordPostVisit(
   db: Database,

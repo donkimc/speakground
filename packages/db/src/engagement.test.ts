@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { insertPost } from "./board";
 import {
+  listVisitedEventIds,
+  listVisitedPostIds,
   loadEventEngagement,
   loadPostEngagement,
   recordEventVisit,
@@ -71,5 +73,18 @@ describe("engagement", () => {
       likeCount: 0,
       liked: false,
     });
+  });
+
+  it("lists only the posts and meetups this member has opened", async () => {
+    const db = await setup();
+    await recordPostVisit(db, { groupId: "main", postId: "p1", userId: "ann" });
+    await recordEventVisit(db, { groupId: "main", eventId: "e1", userId: "ann" });
+
+    expect(await listVisitedPostIds(db, "main", "ann", ["p1"])).toEqual(new Set(["p1"]));
+    expect(await listVisitedPostIds(db, "main", "ben", ["p1"])).toEqual(new Set());
+    expect(await listVisitedEventIds(db, "main", "ann", ["e1"])).toEqual(new Set(["e1"]));
+    expect(await listVisitedEventIds(db, "main", "ben", ["e1"])).toEqual(new Set());
+    expect(await listVisitedPostIds(db, "main", "ann", [])).toEqual(new Set());
+    expect(await listVisitedEventIds(db, "other", "ann", ["e1"])).toEqual(new Set());
   });
 });

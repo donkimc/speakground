@@ -48,6 +48,8 @@ export {
 } from "./direct-chats";
 export {
   type EngagementCounts,
+  listVisitedEventIds,
+  listVisitedPostIds,
   loadEventEngagement,
   loadPostEngagement,
   recordEventVisit,

@@ -31,6 +31,7 @@ export type PhotoSummary = {
   caption: string;
   eventId: string | null;
   eventTitle: string | null;
+  createdAt: Date;
 };
 
 export type PhotoDetail = PhotoSummary & {
@@ -57,6 +58,7 @@ export async function loadPhotos(
     caption: row.caption,
     eventId: row.eventId,
     eventTitle: row.eventTitle,
+    createdAt: row.createdAt,
   }));
 }
 
@@ -84,6 +86,7 @@ export async function loadPhoto(member: Member, photoId: string): Promise<PhotoD
     caption: row.caption,
     eventId: row.eventId,
     eventTitle: row.eventTitle,
+    createdAt: row.createdAt,
     uploader: row.uploaderDisplayName?.trim() || row.uploaderName || "Deleted member",
     time: formatChatTime(row.createdAt, new Date()),
     canRemove: canRemove(member, row.uploaderId),
