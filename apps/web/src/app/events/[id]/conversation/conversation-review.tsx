@@ -293,7 +293,7 @@ function ReviewForm({ view }: { view: ConversationReviewView }) {
           id="transcript-file"
           type="file"
           accept=".txt,.md,.vtt,.srt,text/plain"
-          className="block w-full text-sm"
+          className="block w-full text-base"
           onChange={(event) => {
             readFile(event.target.files?.[0]);
             event.target.value = "";

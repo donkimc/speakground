@@ -4,8 +4,9 @@ import Link from "next/link";
 
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
+import { PendingChats } from "@/components/pending-chats";
 import { listAiTalks } from "@/lib/ai-talk";
-import { listRooms } from "@/lib/chat";
+import { listPendingChats, listRooms } from "@/lib/chat";
 import { COPY } from "@/lib/copy";
 import { currentLocale } from "@/lib/current-locale";
 import { memberOrRedirect } from "@/lib/member";
@@ -16,7 +17,11 @@ export default async function ChatListPage() {
   const member = await memberOrRedirect("chat.use");
   const locale = await currentLocale();
   const copy = COPY[locale];
-  const [rooms, talks] = await Promise.all([listRooms(member), listAiTalks(member)]);
+  const [rooms, talks, pendingChats] = await Promise.all([
+    listRooms(member),
+    listAiTalks(member),
+    listPendingChats(member),
+  ]);
   const now = new Date();
 
   return (
@@ -54,6 +59,15 @@ export default async function ChatListPage() {
           </>
         )}
       </p>
+      {pendingChats.length > 0 ? (
+        <section className="mb-6 space-y-3" aria-labelledby="pending-chat-heading">
+          <h2 id="pending-chat-heading" className="text-lg font-semibold">
+            {locale === "ko" ? "수락을 기다리는 대화" : "Waiting to be accepted"}
+          </h2>
+          {locale === "en" ? <KoreanHint>아직 수락하지 않은 개인 채팅이에요.</KoreanHint> : null}
+          <PendingChats requests={pendingChats} locale={locale} hostChat={member.role === "host"} />
+        </section>
+      ) : null}
       {talks.length > 0 ? (
         <section className="mb-6 space-y-3" aria-labelledby="ai-talk-heading">
           <h2 id="ai-talk-heading" className="text-lg font-semibold">

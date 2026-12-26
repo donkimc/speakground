@@ -44,7 +44,7 @@ const EMPTY: EventInput = {
 };
 
 const selectClass =
-  "flex h-11 w-full rounded-lg border border-border bg-card px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
+  "flex h-11 w-full rounded-lg border border-border bg-card px-3 text-base focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none";
 
 const AUDIT_SEAT_CHOICES = [5, 10, 20, 30, 50] as const;
 
@@ -403,7 +403,7 @@ export function EventForm({ eventId, initial }: { eventId?: string; initial?: Ev
           type="file"
           accept=".pdf,.txt,.doc,.docx,.ppt,.pptx,.zip,application/pdf,text/plain"
           multiple
-          className="block w-full text-sm"
+          className="block w-full text-base"
           onChange={(e) => {
             const chosen = Array.from(e.target.files ?? []).slice(0, EVENT_FILE_MAX_COUNT);
             setFiles(chosen);

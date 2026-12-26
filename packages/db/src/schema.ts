@@ -652,6 +652,25 @@ export const photoComments = pgTable(
   (table) => [index("photo_comments_photo_created_idx").on(table.photoId, table.createdAt)],
 );
 
+/** A member comment on one meetup. Replies are not stored. */
+export const eventComments = pgTable(
+  "event_comments",
+  {
+    id: text("id").primaryKey(),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    eventId: text("event_id")
+      .notNull()
+      .references(() => events.id, { onDelete: "cascade" }),
+    authorId: text("author_id").references(() => user.id, { onDelete: "set null" }),
+    body: text("body").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (table) => [index("event_comments_event_created_idx").on(table.eventId, table.createdAt)],
+);
+
 /**
  * Homepage carousel for one group, oldest first. `file` slides are public
  * pictures (no photo bucket). `photo` slides point at an album photo.
@@ -918,6 +937,7 @@ export const schema = {
   eventLikes,
   photos,
   photoComments,
+  eventComments,
   homeSlides,
   reports,
   invites,

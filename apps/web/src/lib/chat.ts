@@ -48,6 +48,12 @@ export type RoomSummary = {
   last: ChatMessage | null;
 };
 
+export type PendingChatRequest = {
+  userId: string;
+  name: string;
+  incoming: boolean;
+};
+
 export type RoomAccess = {
   id: string;
   kind: RoomKind;
@@ -151,6 +157,26 @@ export async function listRooms(member: Member): Promise<RoomSummary[]> {
 export async function totalUnread(member: Member): Promise<number> {
   const rooms = await listRooms(member);
   return rooms.reduce((sum, room) => sum + room.unread, 0);
+}
+
+/** Private chats still waiting for someone to accept. Incoming requests come first. */
+export async function listPendingChats(member: Member): Promise<PendingChatRequest[]> {
+  const [chats, people] = await Promise.all([
+    listDirectChats(getDb(), member.groupId, member.userId),
+    listMembers(getDb(), member.groupId, ["active"]),
+  ]);
+  const names = new Map(people.map((person) => [person.userId, personName(person)]));
+  return chats
+    .filter((chat) => chat.status === "pending")
+    .map((chat) => {
+      const userId = chat.userLow === member.userId ? chat.userHigh : chat.userLow;
+      return {
+        userId,
+        name: names.get(userId) ?? "Member",
+        incoming: chat.requesterId !== member.userId,
+      };
+    })
+    .sort((a, b) => Number(b.incoming) - Number(a.incoming) || a.name.localeCompare(b.name));
 }
 
 /** The event room for one event, if this member may use it. */

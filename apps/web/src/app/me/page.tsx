@@ -81,6 +81,7 @@ export default async function MePage() {
       <ProfileSettings
         locale={locale}
         initial={{
+          userId: member.userId,
           displayName: member.displayName,
           profileFruit:
             profile?.profileFruit && isProfileFruit(profile.profileFruit)

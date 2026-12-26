@@ -52,7 +52,7 @@ export function PostForm({
           <Label htmlFor="category">Category</Label>
           <select
             id="category"
-            className="flex h-11 w-full rounded-lg border border-border bg-card px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            className="flex h-11 w-full rounded-lg border border-border bg-card px-3 text-base focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             value={category}
             onChange={(e) => setCategory(e.target.value as PostCategory)}
           >

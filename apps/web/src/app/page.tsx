@@ -9,9 +9,10 @@ import { EventSummaryCard } from "@/components/event-summary-card";
 import { HomeCarousel } from "@/components/home-carousel";
 import { Logo } from "@/components/logo";
 import { MeetupStudyStrip } from "@/components/meetup-study-strip";
+import { PendingChats } from "@/components/pending-chats";
 import { PublicIntro } from "@/components/public-intro";
 import { loadPosts } from "@/lib/board";
-import { listRooms } from "@/lib/chat";
+import { listPendingChats, listRooms } from "@/lib/chat";
 import { COPY } from "@/lib/copy";
 import { currentLocale } from "@/lib/current-locale";
 import { getDb } from "@/lib/db";
@@ -53,11 +54,12 @@ export default async function HomePage({
 
   if (session && membership) {
     const member = await memberOrRedirect();
-    const [group, lists, rooms, posts] = await Promise.all([
+    const [group, lists, rooms, posts, pendingChats] = await Promise.all([
       findGroup(getDb(), membership.groupId),
       loadEventLists(member),
       listRooms(member),
       loadPosts(member, null, 4),
+      listPendingChats(member),
     ]);
     const upcoming = lists.upcoming.filter((event) => !event.cancelled).slice(0, 3);
     const [study, recentPhotos] = await Promise.all([
@@ -158,12 +160,21 @@ export default async function HomePage({
               {copy.all}
             </Link>
           </div>
-          {locale === "en" ? <KoreanHint>아직 읽지 않은 대화</KoreanHint> : null}
-          {newChats.length === 0 ? (
+          {locale === "en" ? (
+            <KoreanHint>아직 읽지 않은 대화와 수락을 기다리는 채팅이에요.</KoreanHint>
+          ) : null}
+          {pendingChats.length > 0 ? (
+            <PendingChats
+              requests={pendingChats}
+              locale={locale}
+              hostChat={member.role === "host"}
+            />
+          ) : null}
+          {newChats.length === 0 && pendingChats.length === 0 ? (
             <p className="text-sm text-muted-foreground">
               {locale === "ko" ? "새 메시지가 없어요." : "No new messages."}
             </p>
-          ) : (
+          ) : newChats.length === 0 ? null : (
             <ul className="divide-y divide-border rounded-lg border border-border bg-card">
               {newChats.map((room) => (
                 <li key={room.id}>

@@ -46,7 +46,7 @@ export function MemberDirectory({
         <input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="flex h-11 w-full rounded-lg border border-border bg-card px-3 text-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+          className="flex h-11 w-full rounded-lg border border-border bg-card px-3 text-base focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           autoComplete="off"
         />
       </label>

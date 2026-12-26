@@ -35,6 +35,10 @@ const FRUIT_NAME: Record<Locale, Record<ProfileFruit, string>> = {
   },
 };
 
+export function fruitLabel(locale: Locale, fruit: ProfileFruit): string {
+  return FRUIT_NAME[locale][fruit];
+}
+
 export function FruitPicker({
   locale,
   legend,
@@ -71,6 +75,7 @@ export function FruitPicker({
                 aria-label={names[fruit]}
                 checked={selected}
                 onChange={() => onChange(fruit)}
+                onClick={() => onChange(fruit)}
                 className="sr-only"
               />
               <FruitIcon fruit={fruit} />

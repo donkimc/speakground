@@ -11,6 +11,8 @@ import { FruitIcon } from "@/components/fruit-icon";
 import { PlaceMap } from "@/components/place-map";
 import { loadAiTalk } from "@/lib/ai-talk";
 import { eventRoomId } from "@/lib/chat";
+import { currentLocale } from "@/lib/current-locale";
+import { loadEventComments } from "@/lib/event-comments";
 import { loadEventFiles } from "@/lib/event-files";
 import { type EventPerson, loadEventDetail } from "@/lib/events";
 import { memberOrRedirect } from "@/lib/member";
@@ -18,6 +20,7 @@ import { resolvePlacePoint } from "@/lib/places";
 import { studyLink } from "@/lib/study";
 
 import { EventActions } from "./event-actions";
+import { EventComments } from "./event-comments";
 import { InviteMember } from "./invite-member";
 import { MakeHost } from "./make-host";
 import { RemovePerson } from "./remove-person";
@@ -29,12 +32,14 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const event = await loadEventDetail(member, id, { recordVisit: true });
   if (!event) notFound();
-  const [chatRoomId, study, place, talk, files] = await Promise.all([
+  const [chatRoomId, study, place, talk, files, comments, locale] = await Promise.all([
     eventRoomId(member, event.id),
     studyLink(member, event.id),
     resolvePlacePoint(event.location, event.latitude, event.longitude),
     loadAiTalk(member, event.id),
     loadEventFiles(member, event.id),
+    loadEventComments(member, event.id),
+    currentLocale(),
   ]);
 
   const seats =
@@ -263,6 +268,7 @@ export default async function EventPage({ params }: { params: Promise<{ id: stri
           </ol>
         </section>
       ) : null}
+      <EventComments eventId={event.id} initial={comments} locale={locale} />
       <AppNav />
     </main>
   );

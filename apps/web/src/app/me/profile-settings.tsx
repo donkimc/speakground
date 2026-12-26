@@ -9,9 +9,10 @@ import {
 } from "@fluentloop/core";
 import { Button, Input, KoreanHint, Label } from "@fluentloop/ui";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 
-import { FruitPicker } from "@/components/fruit-picker";
+import { FruitIcon } from "@/components/fruit-icon";
+import { fruitLabel, FruitPicker } from "@/components/fruit-picker";
 
 async function encodePicture(file: File): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
@@ -36,6 +37,7 @@ export function ProfileSettings({
 }: {
   locale: Locale;
   initial: {
+    userId: string;
     displayName: string;
     profileFruit: ProfileFruit;
     hasCustomPicture: boolean;
@@ -56,8 +58,19 @@ export function ProfileSettings({
   const [emailInvites, setEmailInvites] = useState(initial.emailInvites);
   const [emailGroup, setEmailGroup] = useState(initial.emailGroup);
   const [picture, setPicture] = useState<File | null>(null);
+  const [levelOpen, setLevelOpen] = useState(false);
+  const [pictureOpen, setPictureOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const pictureInput = useRef<HTMLInputElement>(null);
+  const ko = locale === "ko";
+  const pictureSummary = picture
+    ? picture.name
+    : fruit
+      ? fruitLabel(locale, fruit)
+      : ko
+        ? "내 사진"
+        : "Your photo";
 
   return (
     <form
@@ -123,67 +136,123 @@ export function ProfileSettings({
           onChange={(event) => setDisplayName(event.target.value)}
         />
       </div>
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium">
-          {locale === "ko" ? "영어 레벨" : "English level"}
-        </legend>
-        <p className="text-sm text-muted-foreground">
-          {locale === "ko"
-            ? "퀴즈를 잘 보면 한 단계 올라가고, 많이 틀리면 한 단계 내려갑니다."
-            : "A strong quiz moves you up one step. A weak quiz moves you down one step."}
-        </p>
-        {locale === "en" ? (
-          <KoreanHint>퀴즈를 잘 보면 한 단계 올라가고, 많이 틀리면 한 단계 내려갑니다.</KoreanHint>
+      <div className="space-y-2">
+        <Button
+          type="button"
+          variant="secondary"
+          className="w-full justify-between"
+          aria-expanded={levelOpen}
+          aria-controls="english-level-choices"
+          onClick={() => setLevelOpen((open) => !open)}
+        >
+          <span>{ko ? "영어 레벨" : "English level"}</span>
+          <span>{englishLevel}</span>
+        </Button>
+        {levelOpen ? (
+          <fieldset id="english-level-choices" className="space-y-2">
+            <legend className="sr-only">{ko ? "영어 레벨" : "English level"}</legend>
+            <p className="text-sm text-muted-foreground">
+              {ko
+                ? "퀴즈를 잘 보면 한 단계 올라가고, 많이 틀리면 한 단계 내려갑니다."
+                : "A strong quiz moves you up one step. A weak quiz moves you down one step."}
+            </p>
+            {locale === "en" ? (
+              <KoreanHint>
+                퀴즈를 잘 보면 한 단계 올라가고, 많이 틀리면 한 단계 내려갑니다.
+              </KoreanHint>
+            ) : null}
+            <div className="grid grid-cols-5 gap-2">
+              {LEVEL_BANDS.map((band) => {
+                const selected = englishLevel === band;
+                return (
+                  <label
+                    key={band}
+                    className={
+                      selected
+                        ? "flex min-h-11 cursor-pointer items-center justify-center rounded-[14px] border-2 border-accent-foreground bg-accent px-1 py-2 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+                        : "flex min-h-11 cursor-pointer items-center justify-center rounded-[14px] border-2 border-border bg-card px-1 py-2 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
+                    }
+                  >
+                    <input
+                      type="radio"
+                      name="english-level"
+                      value={band}
+                      checked={selected}
+                      onChange={() => setEnglishLevel(band)}
+                      onClick={() => setLevelOpen(false)}
+                      className="sr-only"
+                    />
+                    {band}
+                  </label>
+                );
+              })}
+            </div>
+          </fieldset>
         ) : null}
-        <div className="grid grid-cols-5 gap-2">
-          {LEVEL_BANDS.map((band) => {
-            const selected = englishLevel === band;
-            return (
-              <label
-                key={band}
-                className={
-                  selected
-                    ? "flex min-h-11 cursor-pointer items-center justify-center rounded-[14px] border-2 border-accent-foreground bg-accent px-1 py-2 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
-                    : "flex min-h-11 cursor-pointer items-center justify-center rounded-[14px] border-2 border-border bg-card px-1 py-2 text-sm font-semibold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring"
-                }
-              >
-                <input
-                  type="radio"
-                  name="english-level"
-                  value={band}
-                  checked={selected}
-                  onChange={() => setEnglishLevel(band)}
-                  className="sr-only"
-                />
-                {band}
-              </label>
-            );
-          })}
-        </div>
-      </fieldset>
-      <FruitPicker
-        locale={locale}
-        legend={locale === "ko" ? "프로필 그림" : "Profile picture"}
-        name="settings-fruit"
-        value={picture ? null : fruit}
-        onChange={(next) => {
-          setFruit(next);
-          setPicture(null);
-          setFileKey((key) => key + 1);
-        }}
-      />
-      <div className="space-y-1">
-        <Label htmlFor="settings-picture">
-          {locale === "ko" ? "또는 사진을 올리세요" : "Or upload your own picture"}
-        </Label>
+      </div>
+      <div className="space-y-2">
+        <Button
+          type="button"
+          variant="secondary"
+          className="w-full justify-between"
+          aria-expanded={pictureOpen}
+          aria-controls="profile-picture-choices"
+          onClick={() => setPictureOpen((open) => !open)}
+        >
+          <span className="flex items-center gap-2">
+            {picture ? null : fruit ? (
+              <FruitIcon fruit={fruit} className="size-8" />
+            ) : initial.hasCustomPicture ? (
+              // Custom pictures are served only to members of this group.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={`/api/profile/${initial.userId}`}
+                alt=""
+                width={32}
+                height={32}
+                className="size-8 rounded-full object-cover"
+              />
+            ) : null}
+            {ko ? "프로필 그림" : "Profile picture"}
+          </span>
+          <span className="truncate">{pictureSummary}</span>
+        </Button>
+        {pictureOpen ? (
+          <div id="profile-picture-choices">
+            <FruitPicker
+              locale={locale}
+              legend={ko ? "프로필 그림" : "Profile picture"}
+              name="settings-fruit"
+              value={picture ? null : fruit}
+              onChange={(next) => {
+                setFruit(next);
+                setPicture(null);
+                setFileKey((key) => key + 1);
+                setPictureOpen(false);
+              }}
+            />
+          </div>
+        ) : null}
         <input
+          ref={pictureInput}
           id="settings-picture"
           key={fileKey}
           type="file"
           accept="image/*"
-          className="text-sm"
-          onChange={(event) => setPicture(event.target.files?.[0] ?? null)}
+          className="sr-only"
+          onChange={(event) => {
+            setPicture(event.target.files?.[0] ?? null);
+            setPictureOpen(false);
+          }}
         />
+        <Button
+          type="button"
+          variant="secondary"
+          className="w-full"
+          onClick={() => pictureInput.current?.click()}
+        >
+          {ko ? "사진 올리기" : "Upload your own picture"}
+        </Button>
       </div>
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">

@@ -91,8 +91,19 @@
   * {
     @apply border-border;
   }
+  html,
+  body {
+    overflow-x: clip;
+  }
   body {
     @apply bg-background text-foreground antialiased;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not(
+      [type="hidden"]
+    ):not([type="button"]):not([type="submit"]),
+  textarea,
+  select {
+    font-size: 1rem;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ring;

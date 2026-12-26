@@ -95,7 +95,7 @@ const privacy: Record<Locale, InfoPageCopy> = {
     sections: [
       {
         heading: "What we store",
-        body: "We store your email, nickname, profile picture, meetup replies, chat, posts, photos you upload, which posts and meetups you opened or liked, and your sign-in times. Other members see the read, visit, and like counts, nicknames, and whether they can chat with you. The host can also see last login, meetup participation, English level, study counts, and sign-in times. We do not sell this information.",
+        body: "We store your email, nickname, profile picture, meetup replies, meetup comments, chat, posts, photos you upload, which posts and meetups you opened or liked, and your sign-in times. Other members see the read, visit, and like counts, nicknames, and whether they can chat with you. The host can also see last login, meetup participation, English level, study counts, and sign-in times. We do not sell this information.",
       },
       {
         heading: "Cookies",
@@ -116,7 +116,7 @@ const privacy: Record<Locale, InfoPageCopy> = {
     sections: [
       {
         heading: "저장하는 것",
-        body: "이메일, 별명, 프로필 그림, 모임 답변, 채팅, 글, 올린 사진, 어떤 글과 모임을 열거나 좋아했는지, 로그인한 때를 저장합니다. 다른 멤버는 읽음, 방문, 좋아요 수, 별명, 대화할 수 있는지를 봅니다. 호스트는 마지막 로그인, 모임 참여, 영어 레벨, 공부 횟수, 로그인한 때도 볼 수 있습니다. 이 정보를 팔지 않습니다.",
+        body: "이메일, 별명, 프로필 그림, 모임 답변, 모임 댓글, 채팅, 글, 올린 사진, 어떤 글과 모임을 열거나 좋아했는지, 로그인한 때를 저장합니다. 다른 멤버는 읽음, 방문, 좋아요 수, 별명, 대화할 수 있는지를 봅니다. 호스트는 마지막 로그인, 모임 참여, 영어 레벨, 공부 횟수, 로그인한 때도 볼 수 있습니다. 이 정보를 팔지 않습니다.",
       },
       {
         heading: "쿠키",
