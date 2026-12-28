@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, type SQL, sql } from "drizzle-orm";
 
 import type { Database } from "./client";
 import { agentActions, agentTokens, groupMembers, groups, user } from "./schema";
@@ -20,6 +20,14 @@ export async function insertAgentToken(
 
 /** The token with its owner's profile and membership in the token's group. */
 export async function findAgentTokenByHash(db: Database, tokenHash: string) {
+  return findAgentToken(db, eq(agentTokens.tokenHash, tokenHash));
+}
+
+export async function findAgentTokenById(db: Database, groupId: string, id: string) {
+  return findAgentToken(db, and(eq(agentTokens.groupId, groupId), eq(agentTokens.id, id)));
+}
+
+async function findAgentToken(db: Database, where: SQL | undefined) {
   const rows = await db
     .select({
       token: agentTokens,
@@ -46,7 +54,7 @@ export async function findAgentTokenByHash(db: Database, tokenHash: string) {
         eq(groupMembers.userId, agentTokens.userId),
       ),
     )
-    .where(eq(agentTokens.tokenHash, tokenHash))
+    .where(where)
     .limit(1);
   return rows[0] ?? null;
 }
@@ -76,6 +84,21 @@ export async function revokeAgentToken(db: Database, groupId: string, id: string
     .set({ revokedAt: now })
     .where(
       and(eq(agentTokens.groupId, groupId), eq(agentTokens.id, id), isNull(agentTokens.revokedAt)),
+    )
+    .returning({ id: agentTokens.id });
+  return rows.length > 0;
+}
+
+/** Permanently delete a revoked token and its action history. Active tokens stay. */
+export async function deleteRevokedAgentToken(db: Database, groupId: string, id: string) {
+  const rows = await db
+    .delete(agentTokens)
+    .where(
+      and(
+        eq(agentTokens.groupId, groupId),
+        eq(agentTokens.id, id),
+        isNotNull(agentTokens.revokedAt),
+      ),
     )
     .returning({ id: agentTokens.id });
   return rows.length > 0;
@@ -156,10 +179,35 @@ export async function listAgentActions(db: Database, groupId: string, limit = 20
       targetId: agentActions.targetId,
       createdAt: agentActions.createdAt,
       tokenName: agentTokens.name,
+      uploadWaiting: sql<boolean>`coalesce(${agentActions.result} ->> 'status' = 'waiting_for_upload', false)`,
+      uploadedPhotoId: sql<
+        string | null
+      >`case when ${agentActions.tool} = 'upload_photo' and ${agentActions.result} ->> 'kind' = 'photo' then ${agentActions.result} ->> 'id' else null end`,
     })
     .from(agentActions)
     .innerJoin(agentTokens, eq(agentActions.tokenId, agentTokens.id))
     .where(eq(agentActions.groupId, groupId))
     .orderBy(desc(agentActions.createdAt))
     .limit(limit);
+}
+
+/** An action by the request id of one token. */
+export async function findAgentActionByRequest(
+  db: Database,
+  groupId: string,
+  tokenId: string,
+  requestId: string,
+) {
+  const rows = await db
+    .select()
+    .from(agentActions)
+    .where(
+      and(
+        eq(agentActions.groupId, groupId),
+        eq(agentActions.tokenId, tokenId),
+        eq(agentActions.requestId, requestId),
+      ),
+    )
+    .limit(1);
+  return rows[0] ?? null;
 }

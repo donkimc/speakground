@@ -17,6 +17,11 @@ export const AGENT_HOST_TOOLS = [
   "send_message",
   "get_study_pack_spec",
   "publish_study_pack",
+  "list_event_media",
+  "upload_pdf",
+  "upload_photo",
+  "update_photo_caption",
+  "get_upload_status",
 ] as const;
 
 export const AGENT_PRACTICE_TOOLS = [

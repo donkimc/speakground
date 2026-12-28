@@ -36,3 +36,37 @@ export async function findEventFile(
     .limit(1);
   return rows[0] ?? null;
 }
+
+/** Point an existing file at new content. False when another change happened first. */
+export async function replaceEventFile(
+  db: Database,
+  input: {
+    groupId: string;
+    eventId: string;
+    id: string;
+    previousKey: string;
+    name: string;
+    contentType: string;
+    byteSize: number;
+    bucketKey: string;
+  },
+) {
+  const rows = await db
+    .update(eventFiles)
+    .set({
+      name: input.name,
+      contentType: input.contentType,
+      byteSize: input.byteSize,
+      bucketKey: input.bucketKey,
+    })
+    .where(
+      and(
+        eq(eventFiles.groupId, input.groupId),
+        eq(eventFiles.eventId, input.eventId),
+        eq(eventFiles.id, input.id),
+        eq(eventFiles.bucketKey, input.previousKey),
+      ),
+    )
+    .returning({ id: eventFiles.id });
+  return rows.length > 0;
+}

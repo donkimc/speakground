@@ -17,6 +17,11 @@ const TOOL_LABEL: Record<string, string> = {
   create_event: "Created an event",
   update_event: "Updated an event",
   save_handout: "Saved a handout",
+  prepare_pdf_upload: "Created a PDF upload link",
+  prepare_photo_upload: "Created a photo upload link",
+  upload_pdf: "Uploaded a PDF",
+  upload_photo: "Uploaded a photo",
+  update_photo_caption: "Updated a photo caption",
   create_post: "Published a post",
   send_message: "Sent a message",
   publish_study_pack: "Published a study pack",
@@ -77,15 +82,21 @@ export function AgentConnections({ view }: { view: AgentConnectionsView }) {
     }
   }
 
-  async function revoke(token: AgentTokenItem) {
+  async function revoke(token: AgentTokenItem, permanent = false) {
     setConfirming(null);
     setPending(token.id);
     setError(null);
     try {
-      const response = await fetch(`/api/host/agent-tokens/${token.id}`, { method: "DELETE" });
+      const response = await fetch(
+        `/api/host/agent-tokens/${token.id}${permanent ? "?permanent=true" : ""}`,
+        { method: "DELETE" },
+      );
       const data = (await response.json().catch(() => ({}))) as { error?: string };
       if (!response.ok) {
-        setError(data.error ?? "Could not revoke the connection.");
+        setError(
+          data.error ??
+            (permanent ? "Could not delete the connection." : "Could not revoke the connection."),
+        );
         return;
       }
       if (created?.id === token.id) setCreated(null);
@@ -137,7 +148,7 @@ export function AgentConnections({ view }: { view: AgentConnectionsView }) {
           </Select>
           <p id="agent-scope-help" className="text-sm text-muted-foreground">
             {scope === "host"
-              ? "Events, handouts, board posts, group and event chat, and study packs."
+              ? "Events, handouts, PDF files, photos, board posts, group and event chat, and study packs."
               : "Daily practice sets only."}
           </p>
         </div>
@@ -249,6 +260,45 @@ export function AgentConnections({ view }: { view: AgentConnectionsView }) {
                   onClick={() => setConfirming(token.id)}
                 >
                   {pending === token.id ? "Revoking…" : "Revoke"}
+                </Button>
+              ) : token.status === "revoked" && confirming === token.id ? (
+                <div className="space-y-2">
+                  <p className="text-sm">
+                    This permanently deletes the connection and its activity history. Content it
+                    published stays on SpeakGround.
+                  </p>
+                  <KoreanHint>
+                    연결과 활동 기록이 영구적으로 삭제돼요. 게시한 내용은 그대로 남아요.
+                  </KoreanHint>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={pending !== null}
+                      onClick={() => void revoke(token, true)}
+                    >
+                      Yes, delete
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setConfirming(null)}
+                    >
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              ) : token.status === "revoked" ? (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  aria-label={`Delete ${token.name}`}
+                  disabled={pending !== null}
+                  onClick={() => setConfirming(token.id)}
+                >
+                  {pending === token.id ? "Deleting…" : "Delete"}
                 </Button>
               ) : null}
             </li>

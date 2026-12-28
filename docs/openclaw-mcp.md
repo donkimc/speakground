@@ -74,17 +74,22 @@ OpenClaw shows each tool as `<server>__<tool>`, for example `speakground__create
 
 ### Host work
 
-| Tool                  | What it does                                                         |
-| --------------------- | -------------------------------------------------------------------- |
-| `list_events`         | Lists upcoming or past meetups with seat counts.                     |
-| `get_event`           | Returns one meetup's details and handout.                            |
-| `create_event`        | Creates a meetup. Needs `title` and `startsAt` (`YYYY-MM-DDTHH:MM`). |
-| `update_event`        | Changes only the fields you send.                                    |
-| `save_handout`        | Saves the Markdown handout, up to 80,000 characters.                 |
-| `create_post`         | Publishes a board post.                                              |
-| `send_message`        | Sends to the group chat, or to a meetup's chat with `eventId`.       |
-| `get_study_pack_spec` | Returns the meetup details, instructions, and study pack schema.     |
-| `publish_study_pack`  | Checks and publishes a finished study pack.                          |
+| Tool                   | What it does                                                         |
+| ---------------------- | -------------------------------------------------------------------- |
+| `list_events`          | Lists upcoming or past meetups with seat counts.                     |
+| `get_event`            | Returns one meetup's details and handout.                            |
+| `create_event`         | Creates a meetup. Needs `title` and `startsAt` (`YYYY-MM-DDTHH:MM`). |
+| `update_event`         | Changes only the fields you send.                                    |
+| `save_handout`         | Saves the Markdown handout, up to 80,000 characters.                 |
+| `create_post`          | Publishes a board post.                                              |
+| `send_message`         | Sends to the group chat, or to a meetup's chat with `eventId`.       |
+| `get_study_pack_spec`  | Returns the meetup details, instructions, and study pack schema.     |
+| `publish_study_pack`   | Checks and publishes a finished study pack.                          |
+| `list_event_media`     | Lists a meetup's files and photos, or the newest album photos.       |
+| `upload_pdf`           | Attaches a PDF to a meetup, or replaces one with `replaceFileId`.    |
+| `upload_photo`         | Adds a photo, or replaces one with `replacePhotoId`.                 |
+| `update_photo_caption` | Changes a photo's caption.                                           |
+| `get_upload_status`    | Checks whether a file sent to an upload link was published.          |
 
 ### Daily practice
 
@@ -97,6 +102,17 @@ OpenClaw shows each tool as `<server>__<tool>`, for example `speakground__create
 Times and dates are Korea time. Daily practice accepts today through seven days ahead and defaults to tomorrow.
 
 Write tools accept an optional `requestId`. If a call fails without an answer, send it again with the same `requestId` and SpeakGround returns the first result. Each token can make 60 calls a minute and 2,000 a day.
+
+### PDF files and photos
+
+Call `upload_pdf` with `eventId` and `fileName`, or `upload_photo` with an optional `eventId` and `caption`. The tool returns a single-use upload link that expires after 15 minutes.
+
+- OpenClaw and other agents that can run commands use the returned `curl` command, replacing the placeholder with the path to the local file.
+- If the agent cannot send the file, such as a custom Claude connector, open the returned `browserUrl` and choose the file there.
+
+The file is published as soon as the upload succeeds. PDFs can be up to 8 MB. Photos can be JPEG, PNG, or WebP up to 16 MB; SpeakGround resizes them and removes location metadata. To add a photo to a meetup, the host must be going to that meetup, as on the website.
+
+Small files can also be sent directly as `contentBase64`. Use `list_event_media` to find the id of a file or photo you want to replace.
 
 Keep your own meetup preparation prompt in OpenClaw, for example as a skill in your workspace.
 
@@ -126,4 +142,4 @@ SpeakGround still makes its own sets when one is missing. A learner who opens pr
 
 ## 6. Turn off access
 
-Revoke the token under **AI connections** in Host tools. The same section shows when each token was last used and the recent actions.
+Revoke the token under **AI connections** in Host tools. The same section shows when each token was last used and the recent actions. A revoked token can then be deleted, which also deletes its activity history. Published content remains.

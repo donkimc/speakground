@@ -4,10 +4,11 @@ import { createMcpHandler, McpServer } from "@modelcontextprotocol/server";
 import type { Agent } from "../agent-auth";
 import { loadWebEnv } from "../env";
 import { hostTools } from "./host-tools";
+import { mediaTools } from "./media-tools";
 import { practiceTools } from "./practice-tools";
 import { callTool, type McpTool } from "./tool";
 
-export const MCP_TOOLS: readonly McpTool[] = [...hostTools, ...practiceTools];
+export const MCP_TOOLS: readonly McpTool[] = [...hostTools, ...mediaTools, ...practiceTools];
 
 export function toolsForAgent(agent: Agent): McpTool[] {
   return MCP_TOOLS.filter((tool) => canUseAgentTool(agent.scope, tool.name));

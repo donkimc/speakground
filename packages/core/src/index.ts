@@ -1,4 +1,5 @@
 export * from "./agent";
+export * from "./agent-upload";
 export * from "./attendance";
 export * from "./board";
 export * from "./calendar";

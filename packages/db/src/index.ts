@@ -1,7 +1,10 @@
 export {
   type AgentActionRow,
   type AgentTokenRow,
+  deleteRevokedAgentToken,
+  findAgentActionByRequest,
   findAgentTokenByHash,
+  findAgentTokenById,
   finishAgentAction,
   insertAgentToken,
   listAgentActions,
@@ -79,7 +82,13 @@ export {
   listUserAiTalkProgress,
 } from "./event-ai";
 export { insertEventComment, listEventComments } from "./event-comments";
-export { type EventFileRow, findEventFile, insertEventFile, listEventFiles } from "./event-files";
+export {
+  type EventFileRow,
+  findEventFile,
+  insertEventFile,
+  listEventFiles,
+  replaceEventFile,
+} from "./event-files";
 export { addEventHost, listEventHostIds, removeEventHost } from "./event-hosts";
 export { insertEventInvite, isEventInvitee, listEventInvites } from "./event-invites";
 export {
@@ -162,6 +171,8 @@ export {
   latestEventPhotoIds,
   listPhotos,
   type PhotoRow,
+  replacePhoto,
+  updatePhotoCaption,
 } from "./photos";
 export {
   insertPlacementSession,

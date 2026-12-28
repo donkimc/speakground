@@ -8,6 +8,7 @@ import type { Member } from "../member";
 
 export type ToolContext = {
   member: Member;
+  tokenId: string;
   /** Absolute site link for a path such as `/events/123`. */
   link: (path: string) => string;
   now: Date;
@@ -119,6 +120,7 @@ export async function callTool(
 
   const context: ToolContext = {
     member,
+    tokenId: agent.tokenId,
     link: (path) => new URL(path, options.origin).toString(),
     now: options.now ?? new Date(),
   };

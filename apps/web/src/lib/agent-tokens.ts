@@ -9,6 +9,7 @@ import {
   formatEventTime,
 } from "@fluentloop/core";
 import {
+  deleteRevokedAgentToken,
   insertAgentToken,
   listAgentActions,
   listAgentTokens,
@@ -60,6 +61,8 @@ function actionLink(tool: string, targetId: string | null): string | null {
   if (tool === "create_event" || tool === "update_event" || tool === "save_handout") {
     return `/events/${targetId}`;
   }
+  if (tool === "upload_pdf") return `/events/${targetId}`;
+  if (tool === "update_photo_caption") return `/album/${targetId}`;
   return null;
 }
 
@@ -84,11 +87,24 @@ export async function loadAgentConnections(member: Member): Promise<AgentConnect
     })),
     actions: actions.map((action) => ({
       id: action.id,
-      tool: action.tool,
+      tool: action.uploadWaiting
+        ? action.tool === "upload_pdf"
+          ? "prepare_pdf_upload"
+          : "prepare_photo_upload"
+        : action.tool,
       status: action.status,
       tokenName: action.tokenName,
       when: formatEventTime(action.createdAt),
-      link: action.status === "ok" ? actionLink(action.tool, action.targetId) : null,
+      link:
+        action.status !== "ok"
+          ? null
+          : action.tool === "upload_photo"
+            ? action.uploadedPhotoId
+              ? `/album/${action.uploadedPhotoId}`
+              : action.targetId
+                ? `/events/${action.targetId}`
+                : null
+            : actionLink(action.tool, action.targetId),
     })),
   };
 }
@@ -123,4 +139,8 @@ export async function createAgentToken(
 
 export async function removeAgentToken(member: Member, id: string): Promise<boolean> {
   return revokeAgentToken(getDb(), member.groupId, id, new Date());
+}
+
+export async function deleteRevokedToken(member: Member, id: string): Promise<boolean> {
+  return deleteRevokedAgentToken(getDb(), member.groupId, id);
 }

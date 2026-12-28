@@ -1,7 +1,7 @@
 import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 
 import type { Database } from "./client";
-import { events, homeSlides, photos, user } from "./schema";
+import { events, homeSlides, photoComments, photos, user } from "./schema";
 
 export type PhotoRow = typeof photos.$inferSelect;
 
@@ -113,4 +113,69 @@ export async function findPhotosInGroup(db: Database, groupId: string, ids: read
     .from(photos)
     .leftJoin(user, eq(photos.uploaderId, user.id))
     .where(and(eq(photos.groupId, groupId), inArray(photos.id, [...ids])));
+}
+
+/**
+ * Replace a photo with a new one, so cached copies of the old image are not shown.
+ * Comments and homepage slides move to the new photo.
+ */
+export async function replacePhoto(
+  db: Database,
+  oldId: string,
+  row: typeof photos.$inferInsert,
+  caption: string | undefined,
+) {
+  return db.transaction(async (tx) => {
+    const old = await tx
+      .select()
+      .from(photos)
+      .where(and(eq(photos.groupId, row.groupId), eq(photos.id, oldId), isNull(photos.deletedAt)))
+      .for("update");
+    const previous = old[0];
+    if (!previous) return null;
+    await tx.insert(photos).values({
+      ...row,
+      eventId: previous.eventId,
+      uploaderId: previous.uploaderId,
+      createdAt: previous.createdAt,
+      caption: caption ?? previous.caption,
+    });
+    await tx
+      .update(photos)
+      .set({ deletedAt: new Date() })
+      .where(and(eq(photos.groupId, row.groupId), eq(photos.id, oldId)));
+    await tx
+      .update(photoComments)
+      .set({ photoId: row.id })
+      .where(and(eq(photoComments.groupId, row.groupId), eq(photoComments.photoId, oldId)));
+    await tx
+      .update(homeSlides)
+      .set({
+        photoId: row.id,
+        ...(caption !== undefined ? { alt: caption || "Meetup photo" } : {}),
+      })
+      .where(and(eq(homeSlides.groupId, row.groupId), eq(homeSlides.photoId, oldId)));
+    return { bucketKey: previous.bucketKey, thumbKey: previous.thumbKey };
+  });
+}
+
+export async function updatePhotoCaption(
+  db: Database,
+  groupId: string,
+  photoId: string,
+  caption: string,
+) {
+  return db.transaction(async (tx) => {
+    const rows = await tx
+      .update(photos)
+      .set({ caption })
+      .where(and(eq(photos.groupId, groupId), eq(photos.id, photoId), isNull(photos.deletedAt)))
+      .returning({ id: photos.id });
+    if (rows.length === 0) return false;
+    await tx
+      .update(homeSlides)
+      .set({ alt: caption || "Meetup photo" })
+      .where(and(eq(homeSlides.groupId, groupId), eq(homeSlides.photoId, photoId)));
+    return true;
+  });
 }
