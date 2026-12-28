@@ -28,6 +28,7 @@ export const ACTIONS = [
   "study.manage",
   "photos.upload",
   "photos.moderate",
+  "agent.manage",
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 
@@ -47,6 +48,7 @@ const MINIMUM_ROLE: Record<Action, Role> = {
   "study.manage": "cohost",
   "photos.upload": "member",
   "photos.moderate": "cohost",
+  "agent.manage": "host",
 };
 
 const RANK: Record<Role, number> = { member: 0, cohost: 1, host: 2 };

@@ -7,6 +7,7 @@ import {
   findStudyPack,
   listPublishedPackEventIds,
   saveDraftPack,
+  savePublishedPack,
   saveQuizResponse,
   setPackPublished,
 } from "./study-packs";
@@ -58,5 +59,19 @@ describe("study packs", () => {
     expect(pack?.content).toEqual({ v: 2 });
     expect(pack?.voicePrompt).toBe("Talk about travel.");
     expect(await findQuizResponse(db, "e1", "ann")).toBeNull();
+  });
+
+  it("publishes an imported pack unless members have scores", async () => {
+    const { db, draft } = await setup();
+    const imported = { ...draft, content: { v: 3 }, voicePrompt: "Talk." };
+    expect(await savePublishedPack(db, { ...imported, groupId: "other" })).toBe("missing");
+    expect(await savePublishedPack(db, imported)).toBe("saved");
+    const pack = await findStudyPack(db, "main", "e1");
+    expect(pack?.status).toBe("published");
+    expect(pack?.publishedAt).toBeInstanceOf(Date);
+    await saveQuizResponse(db, { eventId: "e1", userId: "ann", answers: [0], score: 1 });
+    expect(await savePublishedPack(db, { ...imported, content: { v: 4 } })).toBe("scored");
+    expect((await findStudyPack(db, "main", "e1"))?.content).toEqual({ v: 3 });
+    expect((await findQuizResponse(db, "e1", "ann"))?.score).toBe(1);
   });
 });

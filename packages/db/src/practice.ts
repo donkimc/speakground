@@ -45,19 +45,58 @@ export async function findDailySet(db: Database, level: string, practiceDate: st
   return rows[0] ?? null;
 }
 
-export async function insertDailySet(
+export async function listDailySetsForDate(db: Database, practiceDate: string) {
+  return db
+    .select({
+      id: dailySets.id,
+      level: dailySets.level,
+      topic: dailySets.topic,
+      promptId: dailySets.promptId,
+      model: dailySets.model,
+      createdAt: dailySets.createdAt,
+    })
+    .from(dailySets)
+    .where(eq(dailySets.practiceDate, practiceDate));
+}
+
+type DailySetInput = {
+  id: string;
+  level: string;
+  topic: string;
+  practiceDate: string;
+  items: unknown;
+  writing: unknown;
+  promptId: string;
+  model: string;
+};
+
+/** Save an imported set. Returns null when a set exists and may not be replaced. */
+export async function importDailySet(
   db: Database,
-  input: {
-    id: string;
-    level: string;
-    topic: string;
-    practiceDate: string;
-    items: unknown;
-    writing: unknown;
-    promptId: string;
-    model: string;
-  },
-) {
+  input: DailySetInput,
+  replace: boolean,
+): Promise<string | null> {
+  const insert = db.insert(dailySets).values(input);
+  const target = [dailySets.level, dailySets.practiceDate];
+  const rows = await (
+    replace
+      ? insert.onConflictDoUpdate({
+          target,
+          set: {
+            topic: input.topic,
+            items: input.items,
+            writing: input.writing,
+            promptId: input.promptId,
+            model: input.model,
+            createdAt: new Date(),
+          },
+        })
+      : insert.onConflictDoNothing({ target })
+  ).returning({ id: dailySets.id });
+  return rows[0]?.id ?? null;
+}
+
+export async function insertDailySet(db: Database, input: DailySetInput) {
   await db
     .insert(dailySets)
     .values({

@@ -190,6 +190,13 @@
       "when": 1760710000000,
       "tag": "0025_event_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1760720000000,
+      "tag": "0026_agent_access",
+      "breakpoints": true
     }
   ]
 }

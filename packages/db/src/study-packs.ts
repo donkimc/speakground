@@ -64,6 +64,59 @@ export async function saveDraftPack(
   });
 }
 
+/**
+ * Save a finished pack as published. Refuses when members already have scores,
+ * because replacing the pack would leave those scores against the wrong answers.
+ */
+export async function savePublishedPack(
+  db: Database,
+  input: {
+    eventId: string;
+    groupId: string;
+    topic: string;
+    content: unknown;
+    promptId: string;
+    model: string;
+    voicePrompt: string;
+  },
+): Promise<"saved" | "missing" | "scored"> {
+  return db.transaction(async (tx) => {
+    const event = await tx
+      .select({ id: events.id })
+      .from(events)
+      .where(and(eq(events.groupId, input.groupId), eq(events.id, input.eventId)))
+      .for("update");
+    if (event.length === 0) return "missing";
+    await tx
+      .select({ eventId: eventStudyPacks.eventId })
+      .from(eventStudyPacks)
+      .where(eq(eventStudyPacks.eventId, input.eventId))
+      .for("update");
+    const scores = await tx
+      .select({ userId: studyQuizResponses.userId })
+      .from(studyQuizResponses)
+      .where(eq(studyQuizResponses.eventId, input.eventId))
+      .limit(1);
+    if (scores.length > 0) return "scored";
+    const now = new Date();
+    const values = {
+      topic: input.topic,
+      content: input.content,
+      promptId: input.promptId,
+      model: input.model,
+      voicePrompt: input.voicePrompt,
+      status: "published",
+      createdAt: now,
+      publishedAt: now,
+    };
+    await tx
+      .insert(eventStudyPacks)
+      .values({ eventId: input.eventId, groupId: input.groupId, ...values })
+      .onConflictDoUpdate({ target: eventStudyPacks.eventId, set: values });
+    return "saved";
+  });
+}
+
 export async function setPackPublished(
   db: Database,
   groupId: string,

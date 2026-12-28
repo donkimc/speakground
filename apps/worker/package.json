@@ -10,6 +10,8 @@
   "dependencies": {
     "@fluentloop/ai": "workspace:*",
     "@fluentloop/core": "workspace:*",
+    "@fluentloop/db": "workspace:*",
+    "@fluentloop/evals": "workspace:*",
     "tsx": "^4.23.16",
     "zod": "^4.6.7"
   }

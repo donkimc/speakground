@@ -297,6 +297,27 @@ export async function loadEventLists(member: Member) {
   };
 }
 
+/** Event rows with seat counts and no member details. */
+export async function loadEventRows(member: Member, when: "upcoming" | "past", limit: number) {
+  const list = when === "past" ? listPastEvents : listUpcomingEvents;
+  const rows = await list(getDb(), member.groupId, new Date(), limit, eventViewer(member));
+  const going = await countGoing(
+    getDb(),
+    rows.map((row) => row.id),
+  );
+  return rows.map((row) => ({ row, going: going.get(row.id) ?? 0 }));
+}
+
+export async function saveEventHandout(member: Member, eventId: string, handout: string) {
+  const parsed = handoutField.safeParse(handout);
+  if (!parsed.success) {
+    return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Check the handout." };
+  }
+  const saved = await updateEvent(getDb(), member.groupId, eventId, { handoutMd: parsed.data });
+  if (!saved) return { ok: false as const, error: "This event no longer exists." };
+  return { ok: true as const, length: parsed.data.length };
+}
+
 export async function loadNextEvent(member: Member): Promise<EventSummary | null> {
   const row = await findNextEvent(getDb(), member.groupId, new Date(), eventViewer(member));
   if (!row) return null;

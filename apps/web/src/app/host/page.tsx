@@ -3,10 +3,12 @@ import { KoreanHint } from "@fluentloop/ui";
 
 import { ActivityBar } from "@/components/activity-bar";
 import { AppNav } from "@/components/app-nav";
+import { loadAgentConnections } from "@/lib/agent-tokens";
 import { loadHostHomeSlides } from "@/lib/home-slides";
 import { loadHostView, loadReports } from "@/lib/host";
 import { memberOrRedirect } from "@/lib/member";
 
+import { AgentConnections } from "./agent-connections";
 import { GroupSettingsForm } from "./group-settings-form";
 import { HomeSlideList } from "./home-slide-list";
 import { HostTools } from "./host-tools";
@@ -18,10 +20,12 @@ export default async function HostPage() {
   const actor = await memberOrRedirect("members.review");
   const canEditGroup = can(actor.role, "active", "group.settings");
   const canEditSlides = can(actor.role, "active", "photos.moderate");
-  const [view, reports, homeSlides] = await Promise.all([
+  const canManageAgents = can(actor.role, "active", "agent.manage");
+  const [view, reports, homeSlides, agents] = await Promise.all([
     loadHostView(actor, canEditGroup),
     loadReports(actor),
     canEditSlides ? loadHostHomeSlides(actor.groupId) : Promise.resolve(null),
+    canManageAgents ? loadAgentConnections(actor) : Promise.resolve(null),
   ]);
 
   return (
@@ -44,6 +48,7 @@ export default async function HostPage() {
           <HomeSlideList slides={homeSlides ?? []} unavailable={homeSlides === null} />
         ) : null}
         {view.settings ? <GroupSettingsForm initial={view.settings} /> : null}
+        {agents ? <AgentConnections view={agents} /> : null}
       </div>
       <AppNav />
     </main>

@@ -906,6 +906,59 @@ export const accountRelations = relations(account, ({ one }) => ({
   }),
 }));
 
+/** A bearer token an AI agent uses for the MCP endpoint. Only its SHA-256 hash is stored. */
+export const agentTokens = pgTable(
+  "agent_tokens",
+  {
+    id: text("id").primaryKey(),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** "host" or "practice" (see core AGENT_SCOPES). */
+    scope: text("scope").notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    tokenPrefix: text("token_prefix").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    lastUsedAt: timestamp("last_used_at", { withTimezone: true }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    minuteStart: timestamp("minute_start", { withTimezone: true }),
+    minuteCount: integer("minute_count").notNull().default(0),
+    dayStart: timestamp("day_start", { withTimezone: true }),
+    dayCount: integer("day_count").notNull().default(0),
+  },
+  (table) => [index("agent_tokens_group_idx").on(table.groupId, table.createdAt)],
+);
+
+/** One write made through the MCP endpoint. `request_id` makes retries safe. */
+export const agentActions = pgTable(
+  "agent_actions",
+  {
+    id: text("id").primaryKey(),
+    tokenId: text("token_id")
+      .notNull()
+      .references(() => agentTokens.id, { onDelete: "cascade" }),
+    groupId: text("group_id")
+      .notNull()
+      .references(() => groups.id, { onDelete: "cascade" }),
+    tool: text("tool").notNull(),
+    requestId: text("request_id"),
+    /** "pending", "ok", or "error". */
+    status: text("status").notNull(),
+    targetId: text("target_id"),
+    result: jsonb("result"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("agent_actions_token_request_idx").on(table.tokenId, table.requestId),
+    index("agent_actions_group_created_idx").on(table.groupId, table.createdAt),
+  ],
+);
+
 export const schema = {
   user,
   session,
@@ -950,6 +1003,8 @@ export const schema = {
   notebookEntries,
   itemFeedback,
   curriculumNodes,
+  agentTokens,
+  agentActions,
   userRelations,
   sessionRelations,
   accountRelations,

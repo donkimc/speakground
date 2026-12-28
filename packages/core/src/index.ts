@@ -1,3 +1,4 @@
+export * from "./agent";
 export * from "./attendance";
 export * from "./board";
 export * from "./calendar";

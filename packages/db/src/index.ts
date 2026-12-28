@@ -1,3 +1,15 @@
+export {
+  type AgentActionRow,
+  type AgentTokenRow,
+  findAgentTokenByHash,
+  finishAgentAction,
+  insertAgentToken,
+  listAgentActions,
+  listAgentTokens,
+  recordAgentUse,
+  revokeAgentToken,
+  startAgentAction,
+} from "./agent";
 export { checkIn, listAttendance, listUserAttendance, removeAttendance } from "./attendance";
 export {
   type CommentRow,
@@ -163,10 +175,12 @@ export {
   findDailySet,
   findPracticeResponse,
   findSkillEstimate,
+  importDailySet,
   insertDailySet,
   insertPracticeResponse,
   listCompletedPractice,
   listCompletedPracticeDates,
+  listDailySetsForDate,
   listSkillEstimates,
   listSkillRatings,
   savePracticeWriting,
@@ -195,6 +209,7 @@ export {
   listPublishedPackEventIds,
   listUserQuizProgress,
   saveDraftPack,
+  savePublishedPack,
   saveQuizResponse,
   setPackPublished,
   type StudyPackRow,

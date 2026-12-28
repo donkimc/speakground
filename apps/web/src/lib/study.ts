@@ -9,6 +9,7 @@ import {
 } from "@fluentloop/ai";
 import {
   adjustLevelFromScore,
+  AGENT_IMPORT_PROMPT_ID,
   can,
   canSeeMeetupStudy,
   entryFromCard,
@@ -32,11 +33,13 @@ import {
   voicePrompt,
 } from "@fluentloop/core";
 import {
+  type EventRow,
   findQuizResponse,
   findRsvp,
   findStudyPack,
   listNotebook,
   saveDraftPack,
+  savePublishedPack,
   saveQuizResponse,
   setPackPublished,
 } from "@fluentloop/db";
@@ -284,6 +287,57 @@ export async function loadStudy(member: Member, eventId: string): Promise<StudyV
   };
 }
 
+function packVoicePrompt(event: EventRow, brief: string): string {
+  return voicePrompt({
+    title: event.title,
+    topic: event.topic.trim() || event.title,
+    details: event.handoutMd.trim() || event.description,
+    instructions: brief,
+    level: "A2 to C1",
+    format: event.format === "online" ? "online" : "in_person",
+    attendance: null,
+  });
+}
+
+/** Publish a pack an outside agent wrote. It must pass the same checks as a generated pack. */
+export async function importStudyPack(
+  member: Member,
+  eventId: string,
+  content: unknown,
+  model = "mcp-agent",
+): Promise<Result> {
+  const event = await visibleEvent(member, eventId);
+  if (!event) return { ok: false, status: 404, error: "This event no longer exists." };
+  const parsed = studyPackSchema.safeParse(content);
+  if (!parsed.success) {
+    const error = parsed.error.issues
+      .slice(0, 12)
+      .map((issue) => `${issue.path.join(".") || "pack"}: ${issue.message}`)
+      .join("\n");
+    return { ok: false, status: 400, error };
+  }
+  const problems = studyPackProblems(parsed.data);
+  if (problems.length > 0) return { ok: false, status: 400, error: problems.join("\n") };
+  const saved = await savePublishedPack(getDb(), {
+    eventId,
+    groupId: member.groupId,
+    topic: event.topic.trim(),
+    content: parsed.data,
+    promptId: AGENT_IMPORT_PROMPT_ID,
+    model,
+    voicePrompt: packVoicePrompt(event, ""),
+  });
+  if (saved === "missing") return { ok: false, status: 404, error: "This event no longer exists." };
+  if (saved === "scored") {
+    return {
+      ok: false,
+      status: 409,
+      error: "Members have already practiced this study pack, so it cannot be replaced.",
+    };
+  }
+  return { ok: true };
+}
+
 /** Generate (or regenerate) the pack as a draft. Only packs that pass the checks are saved. */
 export async function generateStudyPack(
   member: Member,
@@ -350,7 +404,6 @@ export async function generateStudyPack(
       }),
     );
     if (problems.length === 0) {
-      const notes = event.handoutMd.trim() || event.description;
       await saveDraftPack(db, {
         eventId,
         groupId: member.groupId,
@@ -358,15 +411,7 @@ export async function generateStudyPack(
         content: result.data,
         promptId: STUDY_PACK_PROMPT_ID,
         model: result.model,
-        voicePrompt: voicePrompt({
-          title: event.title,
-          topic: topic || event.title,
-          details: notes,
-          instructions: brief,
-          level: "A2 to C1",
-          format: event.format === "online" ? "online" : "in_person",
-          attendance: null,
-        }),
+        voicePrompt: packVoicePrompt(event, brief),
       });
       return { ok: true };
     }
